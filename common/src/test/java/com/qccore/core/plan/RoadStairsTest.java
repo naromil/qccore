@@ -65,6 +65,15 @@ class RoadStairsTest {
         assertTrue(reach.stream().anyMatch(p -> p.getY() == 17 && p.getX() >= 32), "the upper street is reachable");
         assertTrue(reach.contains(new BlockPos(30, 9, 2)), "lanes 1-4 run on level under the upper street");
         assertTrue(result.notes().stream().noneMatch(n -> n.contains("no stair")), result.notes().toString());
+        // the top steps climb into the cell over the stair cell (y 16..), which no road headroom reaches:
+        // their headroom and the exit are cleared in the world too (a hillside would wall them in)
+        for (int z = 5; z <= 7; z++) {
+            for (int y = 17; y <= 19; y++) {
+                assertTrue(result.cleared().contains(new BlockPos(23, y, z)), "headroom over the top step at y " + y);
+            }
+            assertTrue(result.cleared().contains(new BlockPos(20, 16, z)), "the plane over step 5, under steps 6-8");
+            assertFalse(result.cleared().contains(new BlockPos(23, 16, z)), "the top step itself is placed");
+        }
     }
 
     @Test
@@ -83,6 +92,7 @@ class RoadStairsTest {
         for (int x = 3; x <= 5; x++) {
             for (int z = 4; z <= 5; z++) {
                 assertFalse(b.containsKey(new BlockPos(x, 16, z)), "well at " + x + ", " + z);
+                assertTrue(result.cleared().contains(new BlockPos(x, 16, z)), "the well is cleared in the world at " + x + ", " + z);
             }
         }
         // the 3-wide level lane beside it (z 1..3) stays open at walk height through the cell

@@ -128,6 +128,10 @@ public final class PlanCompiler {
                 }
             }
         }
+        // a road stair's headroom, approach, exit and well (T35), which reach past the road headroom above
+        for (BlockPos p : district.cleared()) {
+            air.add(anchor.offset(p));
+        }
         Map<BlockPos, BlockState> ground = new LinkedHashMap<>();
         boolean noGround = plan.ground == null || plan.ground.isBlank();
         BlockState groundState = noGround ? null : BlockIds.parse(plan.ground);

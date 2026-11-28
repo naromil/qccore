@@ -38,10 +38,14 @@ public final class District {
      * roles, unknown design values); notes worth showing (doors onto nothing, unreachable units,
      * collisions); per style, the roles its buildings and roads reached; and the door sides of every
      * generated unit (plan cell -> side bits, bit0 = NORTH, bit1 = EAST, bit2 = SOUTH, bit3 = WEST, as in
-     * {@link Surroundings#doors()}), so an apply can record them.
+     * {@link Surroundings#doors()}), so an apply can record them; {@code cleared} are the plan-local
+     * positions a road stair needs free (its headroom, approach, exit and a switchback's well), which the
+     * compiler clears in the world like road headroom: the top steps climb into the cell over the stair
+     * cell, which the road headroom (local y 1..7 of road cells) does not reach.
      */
     public record Result(Map<BlockPos, String> blocks, List<String> problems, List<String> notes,
-                         Map<String, Set<String>> reached, Map<String, Set<String>> missing, Map<Cell, Integer> doors) {
+                         Map<String, Set<String>> reached, Map<String, Set<String>> missing, Map<Cell, Integer> doors,
+                         Set<BlockPos> cleared) {
     }
 
     private District() {
@@ -403,17 +407,11 @@ public final class District {
                 doors.merge(new Cell(d.u().x(), d.u().s(), d.u().z()), 1 << d.side().ordinal(), (x, y) -> x | y);
             }
         }
-        return new Result(out, problems, notes, reached, missing, doors);
+        Set<BlockPos> cleared = new HashSet<>(stairs.cleared());
+        cleared.removeAll(out.keySet());
+        return new Result(out, problems, notes, reached, missing, doors, cleared);
     }
 
-    /**
-     * The door steps no outward piece may land on: the whole 3-wide approach (a 3..5, y 1..2, one block
-     * out) of every door, planned or standing, mapped to {@code "*"} (nobody). The building's own pieces
-     * give way too (T34; the user's #31 answer: sills and outward pieces never on any door step, old or
-     * new): a door the tweak tool puts on a windowed face kept that face's window sills at a 3 and a 5,
-     * and a 3-wide doorway is all walking column. A door's own portal stands in the wall plane and its
-     * canopy at y 5, so neither is touched.
-     */
     /** Whether a stair of {@code stairs} is laid in road style {@code name} (so its flight role is needed). */
     private static boolean stairsNeed(RoadStairs.Result stairs, QcPlan plan, String name) {
         for (Cell cell : stairs.stairCells()) {
@@ -424,6 +422,14 @@ public final class District {
         return false;
     }
 
+    /**
+     * The door steps no outward piece may land on: the whole 3-wide approach (a 3..5, y 1..2, one block
+     * out) of every door, planned or standing, mapped to {@code "*"} (nobody). The building's own pieces
+     * give way too (T34; the user's #31 answer: sills and outward pieces never on any door step, old or
+     * new): a door the tweak tool puts on a windowed face kept that face's window sills at a 3 and a 5,
+     * and a 3-wide doorway is all walking column. A door's own portal stands in the wall plane and its
+     * canopy at y 5, so neither is touched.
+     */
     static Map<BlockPos, String> doorZones(Map<String, Building> made, Surroundings around) {
         Map<BlockPos, String> zone = new HashMap<>();
         for (Map.Entry<String, Building> entry : made.entrySet()) {
