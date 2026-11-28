@@ -14,6 +14,7 @@ import com.qccore.net.QcPackets.QcUndoC2S;
 import com.qccore.core.nbt.PlanCodec;
 import com.qccore.core.plan.QcPlan;
 import com.qccore.world.QcPlanService;
+import com.qccore.world.QcSurvival;
 import com.qccore.world.QcUndoService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -151,7 +152,7 @@ public final class QcServerNetworking {
      * Collects the chunks of a plan request and runs it once the last chunk arrived. A chunk of
      * another transfer, one out of order or one announcing a different total restarts the collection
      * (and is refused unless it is a valid first chunk); the remaining chunks of a refused transfer
-     * are dropped without another reply. A player out of creative is refused at the first chunk,
+     * are dropped without another reply. A player who may not build (adventure, spectator) is refused at the first chunk,
      * before anything is buffered.
      */
     private static void receivePlanChunk(ServerPlayer player, QcPlanC2S packet) {
@@ -168,10 +169,10 @@ public final class QcServerNetworking {
                 send(player, new QcResultS2C(false, "the plan request was malformed"));
                 return;
             }
-            if (!player.isCreative()) {
+            if (!QcSurvival.mayApply(player)) {
                 // refused before any byte is buffered or decoded; QcPlanService.apply checks it again
                 TRANSFERS.remove(id);
-                send(player, new QcResultS2C(false, "creative mode is required to build into the world"));
+                send(player, new QcResultS2C(false, QcPlanService.NO_BUILDING));
                 return;
             }
             transfer = new Transfer(packet.transfer(), packet.total());

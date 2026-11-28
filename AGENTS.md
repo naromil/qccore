@@ -4,7 +4,8 @@ QCCore is a **Minecraft 1.20.1 mod for Fabric and Forge** (mod id `qccore`, pack
 from one loader-neutral code base in Mojang's names (see *Multi-loader layout* below). It is an in-world editor for QC
 buildings: players build a multi-layer **plan** with the crosshair (Effortless-Building-style tools and shapes,
 keybinds, wireframes and ghost blocks) out of **buildings** and **roads**, choose the blocks of every role in a block
-chooser, then export it as a vanilla structure `.nbt` or, in creative, apply it to the world in one undoable step.
+chooser, then export it as a vanilla structure `.nbt` or apply it to the world in one step (undoable in creative; in
+survival only when the player's inventory holds every block, which the apply takes, T40).
 
 **The QC rules come from qckit, not QCSimple.** The newest rules live in the user's `naromil/worldedit` repo
 (`~/Tools/worldedit`: `builds/QCSYSTEM.md`, the `quarterchunk-buildings` skill, `quarterchunk/qckit/` - `building.py`,
@@ -208,15 +209,28 @@ Server/client split:
   keeps), `placeBlocks`, `clearBlocks`, `fillAir` (only replaceable blocks), `restore`, `fits`, writing with
   `Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE` and skipping positions outside `Level.isInWorldBounds`/the height limits. Every
   write method has an overload taking an undo map (first previous state per position).
-- `QcPlanService.apply` (creative, `validate`, compile, fit check) writes clears -> footprint of **full-mask units
+- `QcPlanService.apply` (creative or survival, never adventure/spectator: `QcSurvival.mayApply`; `validate`, compile,
+  fit check; outside creative `QcSurvival.bill` counts the plan's blocks against the inventory, all or nothing, see
+  below) writes clears -> footprint of **full-mask units
   only** (partial units add to what stands) -> blocks -> ground, registers index records and pushes a
   `QcUndoService` entry (per player, in memory, 10 entries / 1.5M blocks, block-entity contents not restored;
   `/qc undo` or `QcUndoC2S`). Undo swaps an entry with the world, so its inverse lands on a per-player redo stack
   (`/qc redo` or `QcRedoC2S`, same limits); a new apply drops the redo stack. Plans travel as gzip NBT split into
   `QcPlanC2S` chunks of 30000 bytes (vanilla caps a C2S payload at 32767), reassembled per player in
-  `QcServerNetworking`: the first chunk fixes the transfer's total (<= 256 chunks) and is refused outside creative
-  before anything is buffered, and the reassembled bytes are inflated under a 32 MiB `NbtAccounter` budget
+  `QcServerNetworking`: the first chunk fixes the transfer's total (<= 256 chunks) and is refused for players who
+  may not build (adventure, spectator) before anything is buffered, and the reassembled bytes are inflated under a 32 MiB `NbtAccounter` budget
   (`QcServerNetworking.decode`), never with the unbounded `NbtIo.readCompressed`.
+- **Survival apply (T40, the user: "qccore can apply build in survival if the player has the necessary blocks. if
+  not, output what is lacking.")**: `world/QcSurvival` + registry-free `core/plan/BlockBill`. A position already
+  holding exactly the planned state is free; ground fill costs only where it is placed. One item per block, except
+  upper halves of doors/tall plants and bed heads (0), double slabs (2), candles/pickles/eggs/snow layers (their
+  count), potted plants (flower pot + plant); items come from `Block.asItem`, else the pick-block stack. Water is
+  free; a block with no item (lava, fire) refuses the apply by name, as does replacing anything survival cannot
+  break (`getDestroySpeed < 0`, checked over placed, cleared and whole-cell positions). A shortfall places nothing:
+  the result names the four most missing kinds ("not enough blocks, missing 40 Bricks, ... (+N more kinds); full
+  list in chat") and chat gets one line per kind. Blocks the apply takes down are not given back; `/qc undo` and
+  redo stay creative-only (an undo would hand back blocks the player may have mined since). The legacy
+  `/qc build` (`QcBuildService`) is still creative-only.
 - `QcUnitIndex extends SavedData`, state id `qccore_units`, holding
   `Map<ResourceLocation dimension, LinkedHashMap<BlockPos origin, QcUnitRecord>>`. `QcServerNetworking` pushes every unit
   within 128 blocks of a player (nearest first, capped 4096) on join, after a successful build or apply, and every 40

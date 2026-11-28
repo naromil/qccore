@@ -4,6 +4,7 @@ import com.qccore.core.QcResult;
 import com.qccore.core.QcUnit;
 import com.qccore.core.UnitPos;
 import com.qccore.core.palette.BlockPalette;
+import com.qccore.core.plan.BlockBill;
 import com.qccore.core.plan.Cell;
 import com.qccore.core.plan.ComponentMask;
 import com.qccore.core.plan.Join;
@@ -48,8 +49,8 @@ public final class QcPlanService {
     }
 
     public static QcResult apply(ServerPlayer player, BlockPos anchor, QcPlan planned, BlockPalette palette) {
-        if (!player.isCreative()) {
-            return new QcResult(false, "creative mode is required to build into the world");
+        if (!QcSurvival.mayApply(player)) {
+            return new QcResult(false, NO_BUILDING);
         }
         QcResult problem = validate(planned, palette);
         if (problem != null) {
@@ -76,6 +77,16 @@ public final class QcPlanService {
         }
         if (!QcWorldOps.fits(world, positions)) {
             return new QcResult(false, "the plan does not fit inside this world's height");
+        }
+        // outside creative the blocks come from the inventory, all or nothing (T40)
+        BlockBill bill = null;
+        if (!player.isCreative()) {
+            bill = QcSurvival.bill(world, compiled, fullOrigins(plan, anchor));
+            QcResult unpaid = unpaid(player, bill);
+            if (unpaid != null) {
+                return unpaid;
+            }
+            QcSurvival.take(player, bill);
         }
 
         ResourceLocation dimension = world.dimension().location();
@@ -130,12 +141,49 @@ public final class QcPlanService {
         if (rebuilt > 0) {
             message += "; rebuilt " + rebuilt + " standing unit(s) of the same building so the parts join";
         }
+        if (bill != null) {
+            message += "; used " + bill.total() + " block(s) from your inventory (undo needs creative)";
+        }
         if (!compiled.notes().isEmpty()) {
             message += "; note: " + QcResult.first(compiled.notes());
         }
         LOGGER.info("qccore: {} applied a plan ({}) at {} in {}, {} blocks changed", player.getName().getString(),
                 planned.summary(), anchor, dimension, undo.size());
         return new QcResult(true, message);
+    }
+
+    /** The refusal for adventure and spectator players, who may not build at all. */
+    public static final String NO_BUILDING = "this game mode cannot build into the world";
+
+    /**
+     * Why a survival player cannot pay for {@code bill}, or {@code null} when the inventory holds
+     * every block. A shortfall goes to chat in full (one line per kind); the result names the most
+     * missing few.
+     */
+    private static QcResult unpaid(ServerPlayer player, BlockBill bill) {
+        if (!bill.unbreakable().isEmpty()) {
+            return new QcResult(false, "the plan would replace " + names(bill.unbreakable())
+                    + ", which survival cannot break; move the plan or build it in creative");
+        }
+        if (!bill.noItem().isEmpty()) {
+            return new QcResult(false, "the plan places " + names(bill.noItem())
+                    + ", which no inventory item places; choose another block or build in creative");
+        }
+        Map<String, Integer> missing = bill.missing(QcSurvival.have(player));
+        if (missing.isEmpty()) {
+            return null;
+        }
+        QcSurvival.tell(player, missing);
+        String more = missing.size() > BlockBill.SHOWN ? "; full list in chat" : "";
+        return new QcResult(false, "not enough blocks, missing " + BlockBill.summary(missing, BlockBill.SHOWN, QcSurvival::name) + more);
+    }
+
+    private static String names(Set<String> blocks) {
+        List<String> out = new ArrayList<>();
+        for (String block : blocks) {
+            out.add(QcSurvival.blockName(block));
+        }
+        return String.join(", ", out);
     }
 
     /** The plan-level checks; {@code null} when the plan may be applied or exported. */

@@ -6,7 +6,7 @@ Minecraft 1.20.1 mod for **Fabric** and **Forge**, built from one shared code ba
 
 QCCore is an Effortless-Building-style tool for **QC Units** (9x9x9 cells on an 8-block pitch that
 share their boundary planes). You queue up modifications as a **plan**, see them as wireframes and
-ghost blocks, and only then **apply** the whole plan to the world in one step (creative only, undoable)
+ghost blocks, and only then **apply** the whole plan to the world in one step (in creative, undoable; in survival when your inventory holds the blocks, which it uses up)
 or **export** it as a vanilla structure `.nbt`.
 
 The QC rules are those of **qckit** (`naromil/worldedit`: `builds/QCSYSTEM.md`, `quarterchunk/qckit/`), ported

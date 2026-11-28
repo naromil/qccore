@@ -202,7 +202,7 @@ public class QcToolsScreen extends Screen {
 			commit();
 			onClose();
 			QcInteraction.apply();
-		}).accent(QcUi.APPLY).primary().tip("Build the plan in the world (K or Enter); creative only, undoable"));
+		}).accent(QcUi.APPLY).primary().tip("Build the plan in the world (K or Enter); in survival it takes the blocks from your inventory; /qc undo in creative"));
 	}
 
 	/** Building card (building, assign and erase tools): the building the building tool adds to, its design and blocks. */

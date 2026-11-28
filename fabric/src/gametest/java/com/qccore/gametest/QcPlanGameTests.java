@@ -3,6 +3,7 @@ package com.qccore.gametest;
 import com.qccore.core.QcResult;
 import com.qccore.core.palette.BlockPalette;
 import com.qccore.core.palette.Defaults;
+import com.qccore.core.plan.BlockBill;
 import com.qccore.core.plan.Cell;
 import com.qccore.core.plan.ComponentMask;
 import com.qccore.core.plan.PlanCompiler;
@@ -11,6 +12,7 @@ import com.qccore.core.plan.BuildingSpec;
 import com.qccore.core.qc.BlockChoice;
 import com.qccore.core.qc.Roles;
 import com.qccore.world.QcPlanService;
+import com.qccore.world.QcSurvival;
 import com.qccore.world.QcUndoService;
 import com.qccore.world.QcScanService;
 import com.qccore.world.QcUnitIndex;
@@ -392,6 +394,94 @@ public class QcPlanGameTests implements FabricGameTest {
             throw new AssertionError("an empty style was not refused as expected: " + refused.message());
         }
         ctx.succeed();
+    }
+
+    /**
+     * T40: outside creative an apply pays for its blocks from the inventory, all or nothing. With an
+     * empty inventory it is refused with what is missing and nothing is written; given exactly the
+     * bill (plus five spare bricks) it builds, uses up the bill and leaves the spares. Adventure
+     * players may not apply at all.
+     */
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void survivalApplyPaysFromTheInventory(GameTestHelper ctx) {
+        ServerLevel world = ctx.getLevel();
+        BlockPos anchor = ctx.absolutePos(BlockPos.ZERO).offset(0, 40, 1300);
+        clearIndex(world, anchor.offset(8, 8, 8));
+        QcPlan plan = twoStoreyHouse("bricks", 0, 1);
+        BlockPalette palette = new BlockPalette();
+        Defaults.applyTo(palette);
+        ServerPlayer player = survivalPlayer(ctx);
+        BlockPos post = anchor.offset(0, 8 + 4, 0);
+        BlockState before = world.getBlockState(post);
+
+        QcResult refused = QcPlanService.apply(player, anchor, plan, palette);
+        if (refused.ok() || !refused.message().startsWith("not enough blocks, missing ")) {
+            throw new AssertionError("an empty inventory was not refused as expected: " + refused.message());
+        }
+        if (!world.getBlockState(post).equals(before)) {
+            throw new AssertionError("a refused survival apply changed the world at " + post.toShortString());
+        }
+
+        BlockBill bill = QcSurvival.bill(world, PlanCompiler.compile(plan, palette, anchor), QcPlanService.fullOrigins(plan, anchor));
+        if (bill.need().isEmpty() || !bill.noItem().isEmpty() || !bill.unbreakable().isEmpty()) {
+            throw new AssertionError("unexpected bill for the house: " + bill.need() + " / " + bill.noItem() + " / " + bill.unbreakable());
+        }
+        if (bill.need().getOrDefault("minecraft:spruce_door", 0) < 1) {
+            throw new AssertionError("the bill has no door: " + bill.need());
+        }
+        net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+        for (java.util.Map.Entry<String, Integer> entry : bill.need().entrySet()) {
+            net.minecraft.world.item.Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new ResourceLocation(entry.getKey()));
+            int left = entry.getValue();
+            while (left > 0) {
+                int n = Math.min(left, item.getMaxStackSize());
+                if (!inventory.add(new net.minecraft.world.item.ItemStack(item, n))) {
+                    throw new AssertionError("the bill does not fit an inventory: " + bill.need());
+                }
+                left -= n;
+            }
+        }
+        inventory.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BRICKS, 5));
+        int spare = QcSurvival.have(player).getOrDefault("minecraft:bricks", 0) - bill.need().getOrDefault("minecraft:bricks", 0);
+
+        QcResult result = QcPlanService.apply(player, anchor, plan, palette);
+        if (!result.ok() || !result.message().contains("block(s) from your inventory")) {
+            throw new AssertionError("a paid survival apply was refused: " + result.message());
+        }
+        expect(world, post, Blocks.SPRUCE_LOG, "corner post of the survival house");
+        java.util.Map<String, Integer> left = QcSurvival.have(player);
+        for (String item : bill.need().keySet()) {
+            int expected = item.equals("minecraft:bricks") ? spare : 0;
+            if (left.getOrDefault(item, 0) != expected) {
+                throw new AssertionError(item + ": expected " + expected + " left after the apply, found " + left.getOrDefault(item, 0));
+            }
+        }
+
+        ServerPlayer adventurer = survivalPlayer(ctx);
+        adventurer.getAbilities().mayBuild = false;
+        assertRefused(QcPlanService.apply(adventurer, anchor.offset(0, 0, 40), plan, palette), QcPlanService.NO_BUILDING);
+        clearIndex(world, anchor.offset(8, 8, 8));
+        ctx.succeed();
+    }
+
+    /** A survival player with a real (embedded) connection, so chat messages to it go somewhere. */
+    private static ServerPlayer survivalPlayer(GameTestHelper ctx) {
+        ServerPlayer player = new ServerPlayer(ctx.getLevel().getServer(), ctx.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-survival-player")) {
+            @Override
+            public boolean isCreative() {
+                return false;
+            }
+
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+        };
+        net.minecraft.network.Connection connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        ctx.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player);
+        return player;
     }
 
     private static void expect(ServerLevel world, BlockPos pos, net.minecraft.world.level.block.Block block, String what) {
