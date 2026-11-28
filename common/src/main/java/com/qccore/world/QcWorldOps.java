@@ -125,10 +125,12 @@ public final class QcWorldOps {
     /**
      * Natural terrain a new unit's shell may clear: the scanner's terrain blocks (ground, stone, sand,
      * water...), leaves and anything replaceable (grass, flowers, snow layers). Anything else is taken
-     * as built by someone and stays.
+     * as built by someone and stays, and so does anything survival cannot break (bedrock is terrain to
+     * the scanner, but a shell or a clear beside a standing building is a tidy-up and must not open the
+     * world floor or the Nether roof; a survival apply could not pay for it either, T40).
      */
     static boolean natural(BlockState state) {
-        if (state.isAir()) {
+        if (state.isAir() || state.getBlock().defaultDestroyTime() < 0) {
             return false;
         }
         if (state.canBeReplaced() || state.is(BlockTags.LEAVES)) {

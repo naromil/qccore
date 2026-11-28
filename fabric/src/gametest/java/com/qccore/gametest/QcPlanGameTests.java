@@ -422,7 +422,23 @@ public class QcPlanGameTests implements FabricGameTest {
             throw new AssertionError("a refused survival apply changed the world at " + post.toShortString());
         }
 
-        BlockBill bill = QcSurvival.bill(world, PlanCompiler.compile(plan, palette, anchor), QcPlanService.fullOrigins(plan, anchor));
+        // bedrock in the 2-block terrain shell beside the house: the shell only tidies natural terrain,
+        // and never takes down what survival cannot break (a hole in the world floor or the Nether roof)
+        PlanCompiler.Compiled compiled = PlanCompiler.compile(plan, palette, anchor);
+        BlockPos bedrock = null;
+        for (int y = 9; y <= 15 && bedrock == null; y++) {
+            for (int z = 0; z <= 8 && bedrock == null; z++) {
+                BlockPos p = anchor.offset(-2, y, z);
+                if (!compiled.blocks().containsKey(p) && !compiled.air().contains(p)) {
+                    bedrock = p;
+                }
+            }
+        }
+        if (bedrock == null) {
+            throw new AssertionError("no free shell position west of the house");
+        }
+        world.setBlock(bedrock, Blocks.BEDROCK.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        BlockBill bill = QcSurvival.bill(world, compiled, QcPlanService.fullOrigins(plan, anchor));
         if (bill.need().isEmpty() || !bill.noItem().isEmpty() || !bill.unbreakable().isEmpty()) {
             throw new AssertionError("unexpected bill for the house: " + bill.need() + " / " + bill.noItem() + " / " + bill.unbreakable());
         }
@@ -449,6 +465,8 @@ public class QcPlanGameTests implements FabricGameTest {
             throw new AssertionError("a paid survival apply was refused: " + result.message());
         }
         expect(world, post, Blocks.SPRUCE_LOG, "corner post of the survival house");
+        expect(world, bedrock, Blocks.BEDROCK, "bedrock in the terrain shell");
+        world.setBlock(bedrock, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
         java.util.Map<String, Integer> left = QcSurvival.have(player);
         for (String item : bill.need().keySet()) {
             int expected = item.equals("minecraft:bricks") ? spare : 0;
