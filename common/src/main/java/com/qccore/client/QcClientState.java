@@ -80,6 +80,9 @@ public final class QcClientState {
 	/** The dimension the reported units and the session belong to. */
 	public static ResourceLocation dimension;
 
+	/** Plans left in other dimensions of the current world, restored on return ({@link #switchDimension}). */
+	static final QcParkedPlans parked = new QcParkedPlans();
+
 	/** The pending HUD message and the ticks it stays on screen. */
 	public static String message;
 	public static int messageTicks;
@@ -113,6 +116,41 @@ public final class QcClientState {
 		dimension = null;
 		message = null;
 		messageTicks = 0;
+	}
+
+	/**
+	 * Moves the session from dimension {@code from} to {@code to} (either may be {@code null}: no
+	 * world). A plan with anything in it waits in {@code from} for the player's return, the session
+	 * is reset, and a plan waiting in {@code to} comes back, inactive (G edits it, kept in place).
+	 * Styles chosen meanwhile stay, as on any reset. Plan undo history is not kept. Leaving the
+	 * world forgets every waiting plan, since the next world may have the same dimensions.
+	 *
+	 * @return the HUD message to show, or {@code null}
+	 */
+	static String switchDimension(ResourceLocation from, ResourceLocation to) {
+		String left = from != null && to != null
+				? parked.park(from, new QcParkedPlans.Session(anchor, alignA, alignB, alignC, plan, building))
+				: null;
+		boolean hadSession = from != null;
+		reset();
+		dimension = to;
+		if (to == null) {
+			parked.clear();
+			return null;
+		}
+		QcParkedPlans.Session back = parked.take(to);
+		if (back != null) {
+			QcPlan restored = back.plan();
+			restored.styles().putAll(plan.styles());
+			plan = restored;
+			anchor = back.anchor();
+			alignA = back.alignA();
+			alignB = back.alignB();
+			alignC = back.alignC();
+			building = back.building();
+			changed();
+		}
+		return QcParkedPlans.message(left, back, hadSession);
 	}
 
 	/** Records the plan before an edit so it can be undone; call before every mutation. */

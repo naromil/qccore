@@ -295,7 +295,11 @@ Server/client split:
 - `QcClientState` is the static single-session state (`active`, `overlayVisible`, `anchor`, `alignA/B/C`, `layers`,
   `palette`, `nearbyUnits`, `dimension`, `message`) plus the planning state (`plan`, `planVersion`, `history`, `tool`,
   `shape`, `points`, `componentMask`, `modifiers`, `roadStyle(s)`, `template*`, `blockPreview`), read by the renderer,
-  HUD, screens and keybinds. Every plan edit goes through `QcInteraction.edit` (snapshot, run, push to `QcHistory`
+  HUD, screens and keybinds. A dimension change (`QcInteraction.syncDimension` -> `QcClientState.switchDimension`)
+  resets the session but parks a non-empty plan with its anchor, lattice and active building in `QcParkedPlans`,
+  keyed by dimension, and brings it back (inactive, styles chosen meanwhile kept, no plan undo history) when the
+  player returns, so a portal trip for blocks does not lose the plan; leaving the world forgets every parked plan.
+  Every plan edit goes through `QcInteraction.edit` (snapshot, run, push to `QcHistory`
   only if it changed, bump `planVersion`). A successful apply empties the plan (`QcInteraction.planApplied`, one
   undoable step, settings kept via `QcPlan.emptied`), since its units and roads now stand in the world and a second K
   would build them again; a plan edited while the apply was on its way (`QcHistory.revision` moved) is kept, and K
@@ -487,6 +491,7 @@ Paths are relative to `common/src/main/java/com/qccore/`, except where a project
 | `core/palette/BlockPalette.java` | the nine components in the exported order, `isConfigured()`, `applyDefaultConfig()` |
 | `client/QcInteraction.java` | crosshair logic: `enterEditorMode`, `reanchor`, `adoptNearbyLattice`, `cursor`, `click`, keybind pump `onClientTick` |
 | `client/QcClientState.java` | the static client session (layers, palette, anchor, lattice, `nearbyUnits`, HUD message) and `reset()` |
+| `client/QcParkedPlans.java` | plans parked in other dimensions of the current world until the player returns (`switchDimension`) |
 | `client/QcUi.java` | the shared screen/HUD toolkit: theme colours, `panel`, `titleBar`, `status`, `Chip`, `Stepper`, tool colours, icons, tooltips |
 | `client/QcHud.java` | the editor HUD panel (Left Alt swaps it for the controls list read from the live key bindings) and the fading message toast above the hotbar |
 | `client/QcOverlayRenderer.java` | the overlay after the translucent pass via `getBuffer(RenderType.lines())` + `LevelRenderer.renderLineBox`, flushed by itself; cells, plates, cursor, markers |

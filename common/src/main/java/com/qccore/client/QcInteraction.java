@@ -48,7 +48,6 @@ import net.minecraft.world.phys.Vec3;
  * edit is a step of {@link QcClientState#history}.
  */
 public final class QcInteraction {
-	private static final String WORLD_MESSAGE = "QC: editor reset (changed dimension)";
 
 	/** How close a reported unit has to be before the anchor adopts its lattice. */
 	private static final double LATTICE_RANGE = 48.0;
@@ -743,18 +742,17 @@ public final class QcInteraction {
 	}
 
 	/**
-	 * Drops the session when the client's level is no longer the one the session belongs to. Runs
+	 * Moves the session when the client's level is no longer the one the session belongs to: a plan
+	 * waits in its dimension for the player's return ({@link QcClientState#switchDimension}). Runs
 	 * every tick and before a unit index is stored, so an index of the new dimension that arrives
 	 * before the next tick cannot keep the old dimension's plan alive.
 	 */
 	static void syncDimension(Minecraft client) {
 		ResourceLocation current = client.level == null ? null : client.level.dimension().location();
 		if (!Objects.equals(current, QcClientState.dimension)) {
-			boolean hadSession = QcClientState.dimension != null;
-			QcClientState.reset();
-			QcClientState.dimension = current;
-			if (hadSession) {
-				QcClientState.say(WORLD_MESSAGE);
+			String message = QcClientState.switchDimension(QcClientState.dimension, current);
+			if (message != null) {
+				QcClientState.say(message);
 			}
 		}
 	}
