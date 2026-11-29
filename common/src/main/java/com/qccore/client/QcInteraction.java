@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -680,7 +681,10 @@ public final class QcInteraction {
 	public static void onClientTick(Minecraft client) {
 		syncDimension(client);
 		USE_GATE.endTick(client.options.keyUse.isDown());
-		if (QcClientState.messageTicks > 0 && --QcClientState.messageTicks == 0) {
+		// a line said as the level changes (a portal trip) waits out the "Loading terrain" screen,
+		// which covers the HUD and can stay up for seconds while the new chunks arrive
+		if (!(client.screen instanceof ReceivingLevelScreen)
+				&& QcClientState.messageTicks > 0 && --QcClientState.messageTicks == 0) {
 			QcClientState.message = null;
 		}
 		while (QcKeys.editor.consumeClick()) {

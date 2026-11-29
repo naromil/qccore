@@ -307,7 +307,8 @@ Server/client split:
   packet doesn't say what it answers, so `QcRequests` queues every apply/undo/redo request sent and the server
   answers each with exactly one result, in order: keep it that way, or tag the result packet. `QcKeys` holds thirteen keybinds (G editor, Y re-anchor, H duplicate
   layer, J export, K apply, I components, O overlay, B tools, V shape, N tool, Z undo/Shift redo, R turn
-  template, M ghosts) in category `key.categories.qccore`. Input arrives through the loader glue (Fabric `MinecraftClientMixin`,
+  template, M ghosts) in category `key.categories.qccore`. The HUD toast's countdown waits while `ReceivingLevelScreen`
+  covers it (portal trips). Input arrives through the loader glue (Fabric `MinecraftClientMixin`,
   Forge input events, see the table above) while a session is active and no screen is open, forwarding to
   `QcInteraction.click(...)`.
 
