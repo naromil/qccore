@@ -677,7 +677,11 @@ public final class QcInteraction {
 		return null;
 	}
 
-	/** The keybind pump: world guard, keybinds and the HUD message lifetime. */
+	/**
+	 * The keybind pump: world guard, keybinds and the HUD message lifetime. Out of the editor the plan
+	 * is not drawn, so the keys that edit it or change its tools (Y, H, Z, N, V, R, M, O) are drained
+	 * and do nothing; G, B, J, I and K still answer (K says to enter the editor first).
+	 */
 	public static void onClientTick(Minecraft client) {
 		syncDimension(client);
 		USE_GATE.endTick(client.options.keyUse.isDown());
@@ -701,7 +705,9 @@ public final class QcInteraction {
 			}
 		}
 		while (QcKeys.duplicateLayer.consumeClick()) {
-			edit(() -> duplicateLayer(client));
+			if (QcClientState.active) {
+				edit(() -> duplicateLayer(client));
+			}
 		}
 		while (QcKeys.save.consumeClick()) {
 			client.setScreen(new QcSaveScreen());
@@ -713,22 +719,33 @@ public final class QcInteraction {
 			client.setScreen(new QcConfigScreen());
 		}
 		while (QcKeys.overlay.consumeClick()) {
-			QcClientState.overlayVisible = !QcClientState.overlayVisible;
+			if (QcClientState.active) {
+				QcClientState.overlayVisible = !QcClientState.overlayVisible;
+			}
 		}
 		while (QcKeys.tools.consumeClick()) {
 			client.setScreen(new QcToolsScreen());
 		}
 		while (QcKeys.shape.consumeClick()) {
+			if (!QcClientState.active) {
+				continue;
+			}
 			QcClientState.shape = QcClientState.shape.next();
 			QcClientState.points.clear();
 			QcClientState.say("QC: shape " + QcClientState.shape.label());
 		}
 		while (QcKeys.tool.consumeClick()) {
+			if (!QcClientState.active) {
+				continue;
+			}
 			QcClientState.tool = QcClientState.tool.next();
 			QcClientState.points.clear();
 			QcClientState.say("QC: tool " + QcClientState.tool.label());
 		}
 		while (QcKeys.undo.consumeClick()) {
+			if (!QcClientState.active) {
+				continue;
+			}
 			if (modifierDown(client, GLFW.GLFW_KEY_LEFT_SHIFT, GLFW.GLFW_KEY_RIGHT_SHIFT)) {
 				redo();
 			} else {
@@ -736,10 +753,16 @@ public final class QcInteraction {
 			}
 		}
 		while (QcKeys.rotate.consumeClick()) {
+			if (!QcClientState.active) {
+				continue;
+			}
 			QcClientState.templateRotation = (QcClientState.templateRotation + 1) % 4;
 			QcClientState.say("QC: template rotation " + QcClientState.templateRotation * 90 + " deg");
 		}
 		while (QcKeys.preview.consumeClick()) {
+			if (!QcClientState.active) {
+				continue;
+			}
 			QcClientState.blockPreview = !QcClientState.blockPreview;
 			QcClientState.say("QC: block preview " + (QcClientState.blockPreview ? "on" : "off"));
 		}

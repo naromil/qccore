@@ -26,7 +26,8 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
 
 1. Press **G** to enter the editor: the lattice is anchored at your feet (layer 1 = your cell), or
    on the lattice of a nearby QC building. **Y** re-anchors at the crosshair. Leaving and re-entering
-   the editor keeps a non-empty plan where it was; only **Y** moves it.
+   the editor keeps a non-empty plan where it was; only **Y** moves it. Out of the editor the plan is
+   hidden and the keys that edit it (**Y H Z N V R M O**) do nothing; **B**, **J**, **I** and **K** still work.
 2. Pick a **tool** (**N** cycles, or **B** for the tools screen, where **1-9** pick a tool directly) and a
    **shape** (**V** cycles). The HUD panel in the top-left corner shows the tool, shape progress, plan and
    cursor; **hold Left Alt** to see every control with your current key bindings. Every control in the
