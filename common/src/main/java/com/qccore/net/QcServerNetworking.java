@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -193,6 +194,11 @@ public final class QcServerNetworking {
             if (!"apply".equals(action) || anchor.length != 3) {
                 throw new IllegalArgumentException("unknown plan action '" + action + "'");
             }
+            String elsewhere = elsewhere(request, player.serverLevel().dimension().location());
+            if (elsewhere != null) {
+                send(player, new QcResultS2C(false, elsewhere));
+                return;
+            }
             QcResult result = QcPlanService.apply(player, new BlockPos(anchor[0], anchor[1], anchor[2]), plan, palette);
             if (!result.ok()) {
                 LOGGER.warn("qccore: plan request from {} refused: {}", player.getName().getString(), result.message());
@@ -205,6 +211,23 @@ public final class QcServerNetworking {
             LOGGER.warn("qccore: rejected plan request from {}: {}", player.getName().getString(), e.toString());
             send(player, new QcResultS2C(false, "the plan request was malformed"));
         }
+    }
+
+    /**
+     * Why a plan request made in another dimension is refused, or {@code null} when it belongs here.
+     * A player who presses K while a portal carries them away (or whose chunked request is still
+     * arriving) would otherwise get the plan built at the same coordinates in the new dimension. A
+     * request without a dimension (older clients) is not checked.
+     */
+    static String elsewhere(CompoundTag request, ResourceLocation here) {
+        if (!request.contains("dimension", Tag.TAG_STRING)) {
+            return null;
+        }
+        ResourceLocation made = ResourceLocation.tryParse(request.getString("dimension"));
+        if (here.equals(made)) {
+            return null;
+        }
+        return "the plan was made in " + request.getString("dimension") + ", not here; nothing was built";
     }
 
     /**

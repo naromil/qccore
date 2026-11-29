@@ -2,6 +2,7 @@ package com.qccore.net;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
@@ -9,6 +10,8 @@ import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
@@ -45,5 +48,20 @@ class PlanRequestDecodeTest {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         NbtIo.writeCompressed(tag, out);
         return out.toByteArray();
+    }
+
+    @Test
+    void requestFromAnotherDimensionIsRefused() {
+        ResourceLocation nether = new ResourceLocation("minecraft", "the_nether");
+        CompoundTag request = new CompoundTag();
+        request.putString("action", "apply");
+        assertNull(QcServerNetworking.elsewhere(request, nether), "a request without a dimension is not checked");
+
+        request.putString("dimension", "minecraft:the_nether");
+        assertNull(QcServerNetworking.elsewhere(request, nether));
+
+        request.putString("dimension", "minecraft:overworld");
+        String refused = QcServerNetworking.elsewhere(request, nether);
+        assertTrue(refused != null && refused.contains("minecraft:overworld"), String.valueOf(refused));
     }
 }

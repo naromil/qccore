@@ -323,7 +323,7 @@ Six packets in `net/QcPackets`, all loader-neutral `QcPacket` records (`write(Fr
 | `core/nbt/PaletteCodec` | `{"framework","row","column","wall","floor":<String id>, "innerWall"\|"gate"\|"outerWall"\|"innerColumn":<structure tag, omitted when empty>}` |
 | `world/QcUnitRecord` | `{"pos":[x,y,z],"w":<byte>,"g":<byte>}`; `QcIndexS2C` wraps a list of them as `{"units":[record, …]}` |
 | `core/nbt/PlanCodec` | `{"units":LayersCodec,"masks":[{x,y,z,m}],"clears":[{x,y,z}],"clearMargin","ground","roads":[{x,y,z,s}],"roadStyles":{name:style}}`, `y` = layer |
-| `QcPlanC2S` request | gzip of `{"action":"apply","anchor":[x,y,z],"plan":PlanCodec,"palette":PaletteCodec}` |
+| `QcPlanC2S` request | gzip of `{"action":"apply","anchor":[x,y,z],"dimension":"minecraft:overworld","plan":PlanCodec,"palette":PaletteCodec}`; the server refuses a request whose `dimension` is not the player's (a K pressed as a portal carries them away); a request without one is not checked |
 | templates / kits | `<gameDir>/qccore/templates/<name>.qct.nbt` = gzip `{"qcTemplate":1,"plan","palette"}` (plan normalised to min cell `(0,1,0)`); `<gameDir>/qccore/kits/<name>.json` = palette ids + structure file names, road styles, ground |
 | saved styles | `<gameDir>/qccore/styles.nbt` = gzip `{name: BlockChoice nbt}` of the plan's non-empty styles, written by `QcSavedStyles.save` when the block chooser is removed, read once per launch on the first G (`restoreOnce`, fills only missing/empty styles) |
 | `core/nbt/StructureNbt` | `{DataVersion,size,palette,blocks,entities}`; `size` and each `pos` are int **lists**, both list and int-array form are read |
@@ -349,7 +349,7 @@ Bit layout of `w`/`g`, identical in `LayersCodec`, `QcUnitRecord` and `QcOverlay
 | `common/src/main/java/com/qccore/core/qc/` | the qckit port: `Building`, `Facades`, `Roofs`, `Templates`, `Design`, `Roles`/`Role`, `BlockChoice`, `Presets`, `StyleReader`, `BlockStr`, `District` (registries for templates, facades, roofs, role sets and batch presets) |
 | `common/src/main/java/com/qccore/core/plan/` | the plan model: `QcPlan`, `Cell`, `BuildShape`, `Modifiers`, `ComponentMask` (legacy), `Flags`, `BuildingSpec`, `RoadKit`, `BlockIds`, `PlanCompiler` |
 | `common/src/test/java/com/qccore/core/` | JUnit tests over registry-free logic (`plan/` holds the shape, plan and road tests) |
-| `common/src/test/java/com/qccore/net/` | `PlanRequestDecodeTest`: the bounded inflate of a plan request |
+| `common/src/test/java/com/qccore/net/` | `PlanRequestDecodeTest`: the bounded inflate of a plan request, and the refusal of one made in another dimension |
 | `common/src/test/java/com/qccore/client/` | `QcHistoryTest`: the registry-free plan undo/redo history; `QcRequestsTest`: results matched to requests, history revision, `QcPlan.emptied` |
 | `fabric/src/gametest/java/com/qccore/gametest/` | 12 gametests plus `TestFixtures` (fixtures + golden plumbing) |
 | `fabric/src/gametest/resources/` | the `qccore-gametest` mod metadata and `golden/unit-{export,import}-baseline.txt` |

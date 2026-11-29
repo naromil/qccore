@@ -25,6 +25,11 @@ public final class QcPlanTransfer {
 		CompoundTag request = new CompoundTag();
 		request.putString("action", "apply");
 		request.putIntArray("anchor", new int[]{anchor.getX(), anchor.getY(), anchor.getZ()});
+		if (QcClientState.dimension != null) {
+			// the plan's coordinates belong to this dimension: a portal trip before the server reads
+			// the request must not build them in the other one
+			request.putString("dimension", QcClientState.dimension.toString());
+		}
 		request.put("plan", PlanCodec.toNbt(plan));
 		request.put("palette", PaletteCodec.toNbt(palette));
 		byte[] bytes;
