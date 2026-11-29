@@ -225,7 +225,8 @@ Server/client split:
   holding exactly the planned state is free; ground fill costs only where it is placed. One item per block, except
   upper halves of doors/tall plants and bed heads (0), double slabs (2), candles/pickles/eggs/snow layers (their
   count), potted plants (flower pot + plant); items come from `Block.asItem`, else the pick-block stack. Water is
-  free; a block with no item (lava, fire) refuses the apply by name, as does replacing anything survival cannot
+  free; items are paid from the main inventory and the off-hand, never from the armour slots (a worn carved pumpkin
+  stays on); a block with no item (lava, fire) refuses the apply by name, as does replacing anything survival cannot
   break (`getDestroySpeed < 0`, checked over placed, cleared and whole-cell positions). A shortfall places nothing:
   the result names the four most missing kinds ("not enough blocks, missing 40 Bricks, ... (+N more kinds); full
   list in chat") and chat gets one line per kind. Blocks the apply takes down are not given back; `/qc undo` and

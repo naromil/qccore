@@ -458,6 +458,8 @@ public class QcPlanGameTests implements FabricGameTest {
             }
         }
         inventory.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BRICKS, 5));
+        // what the player wears is never counted or taken (a block on the head slot, like a carved pumpkin)
+        inventory.armor.set(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BRICKS, 7));
         int spare = QcSurvival.have(player).getOrDefault("minecraft:bricks", 0) - bill.need().getOrDefault("minecraft:bricks", 0);
 
         QcResult result = QcPlanService.apply(player, anchor, plan, palette);
@@ -467,6 +469,9 @@ public class QcPlanGameTests implements FabricGameTest {
         expect(world, post, Blocks.SPRUCE_LOG, "corner post of the survival house");
         expect(world, bedrock, Blocks.BEDROCK, "bedrock in the terrain shell");
         world.setBlock(bedrock, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        if (!inventory.armor.get(3).is(net.minecraft.world.item.Items.BRICKS) || inventory.armor.get(3).getCount() != 7) {
+            throw new AssertionError("the apply took from the head slot: " + inventory.armor.get(3));
+        }
         java.util.Map<String, Integer> left = QcSurvival.have(player);
         for (String item : bill.need().keySet()) {
             int expected = item.equals("minecraft:bricks") ? spare : 0;

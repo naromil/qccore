@@ -2,8 +2,10 @@ package com.qccore.world;
 
 import com.qccore.core.plan.BlockBill;
 import com.qccore.core.plan.PlanCompiler;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -86,16 +88,25 @@ public final class QcSurvival {
         return bill;
     }
 
-    /** Item id -> count over the player's whole inventory (main, armour and off-hand slots). */
+    /**
+     * Item id -> count over the slots an apply may pay from: the main inventory (hotbar included) and
+     * the off-hand. What the player wears is never counted or taken: a carved pumpkin or a head on
+     * the head slot is a block, and losing it to a K would be a surprise.
+     */
     public static Map<String, Integer> have(ServerPlayer player) {
         Map<String, Integer> out = new HashMap<>();
-        Inventory inventory = player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
+        for (ItemStack stack : payable(player.getInventory())) {
             if (!stack.isEmpty()) {
                 out.merge(id(stack.getItem()), stack.getCount(), Integer::sum);
             }
         }
+        return out;
+    }
+
+    /** The main inventory, then the off-hand; never the armour slots. */
+    private static List<ItemStack> payable(Inventory inventory) {
+        List<ItemStack> out = new ArrayList<>(inventory.items);
+        out.addAll(inventory.offhand);
         return out;
     }
 
@@ -105,8 +116,10 @@ public final class QcSurvival {
         for (Map.Entry<String, Integer> entry : bill.need().entrySet()) {
             Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(entry.getKey()));
             int left = entry.getValue();
-            for (int slot = 0; slot < inventory.getContainerSize() && left > 0; slot++) {
-                ItemStack stack = inventory.getItem(slot);
+            for (ItemStack stack : payable(inventory)) {
+                if (left <= 0) {
+                    break;
+                }
                 if (stack.is(item)) {
                     int used = Math.min(left, stack.getCount());
                     stack.shrink(used);
