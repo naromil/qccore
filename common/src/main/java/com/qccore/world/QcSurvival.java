@@ -11,12 +11,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
@@ -53,9 +54,10 @@ public final class QcSurvival {
     /**
      * What applying {@code compiled} at its positions would cost in {@code world}. {@code cleared}
      * are the unit origins whose whole 9x9x9 cell the apply clears first (their unbreakable blocks
-     * count as well).
+     * count as well). The server's apply passes its level; the editor HUD passes the client's, to show
+     * the shortfall before K is pressed.
      */
-    public static BlockBill bill(ServerLevel world, PlanCompiler.Compiled compiled, Collection<BlockPos> cleared) {
+    public static BlockBill bill(BlockGetter world, PlanCompiler.Compiled compiled, Collection<BlockPos> cleared) {
         BlockBill bill = new BlockBill();
         for (Map.Entry<BlockPos, BlockState> entry : compiled.blocks().entrySet()) {
             BlockState now = world.getBlockState(entry.getKey());
@@ -93,7 +95,7 @@ public final class QcSurvival {
      * the off-hand. What the player wears is never counted or taken: a carved pumpkin or a head on
      * the head slot is a block, and losing it to a K would be a surprise.
      */
-    public static Map<String, Integer> have(ServerPlayer player) {
+    public static Map<String, Integer> have(Player player) {
         Map<String, Integer> out = new HashMap<>();
         for (ItemStack stack : payable(player.getInventory())) {
             if (!stack.isEmpty()) {
@@ -151,13 +153,13 @@ public final class QcSurvival {
         }
     }
 
-    private static void breaks(ServerLevel world, BlockPos pos, BlockState now, BlockBill bill) {
+    private static void breaks(BlockGetter world, BlockPos pos, BlockState now, BlockBill bill) {
         if (!now.isAir() && now.getDestroySpeed(world, pos) < 0) {
             bill.unbreakable(BuiltInRegistries.BLOCK.getKey(now.getBlock()).toString());
         }
     }
 
-    private static void pay(ServerLevel world, BlockPos pos, BlockState state, BlockBill bill) {
+    private static void pay(BlockGetter world, BlockPos pos, BlockState state, BlockBill bill) {
         if (state.isAir() || state.is(Blocks.WATER) || state.is(Blocks.BUBBLE_COLUMN)) {
             return;
         }
@@ -174,7 +176,7 @@ public final class QcSurvival {
         item(world, pos, state, bill, count);
     }
 
-    private static void item(ServerLevel world, BlockPos pos, BlockState state, BlockBill bill, int count) {
+    private static void item(BlockGetter world, BlockPos pos, BlockState state, BlockBill bill, int count) {
         Item item = state.getBlock().asItem();
         if (item == Items.AIR) {
             // blocks without an item of their own (water cauldron, wall variants of mods) pick as one

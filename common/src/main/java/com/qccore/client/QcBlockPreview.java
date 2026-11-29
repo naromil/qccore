@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.qccore.core.QcResult;
+import com.qccore.core.plan.BlockBill;
 import com.qccore.core.plan.Cell;
 import com.qccore.core.plan.Join;
 import com.qccore.core.plan.PlanCompiler;
@@ -17,6 +18,7 @@ import com.qccore.core.plan.RoadJoin;
 import com.qccore.core.plan.Surroundings;
 import com.qccore.world.QcPlanService;
 import com.qccore.world.QcSurroundings;
+import com.qccore.world.QcSurvival;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -66,6 +68,9 @@ public final class QcBlockPreview {
 	/** Standing blocks the apply takes down from the parts it rebuilds, with their state when compiled. */
 	private static Map<BlockPos, BlockState> removed = Map.of();
 	private static String problem;
+	/** The last compile and the unit origins whose cells its apply clears, for {@link #bill}. */
+	private static PlanCompiler.Compiled compiled;
+	private static List<BlockPos> cleared = List.of();
 
 	/** Camera travel, in blocks, before the baked ghost mesh is rebuilt round the new position. */
 	private static final double REBUILD_MOVE = 16.0;
@@ -144,6 +149,8 @@ public final class QcBlockPreview {
 		version = QcClientState.planVersion;
 		anchor = QcClientState.anchor;
 		removed = Map.of();
+		compiled = null;
+		cleared = List.of();
 		if (anchor == null || QcClientState.plan.isEmpty()) {
 			blocks = Map.of();
 			problem = null;
@@ -165,11 +172,49 @@ public final class QcBlockPreview {
 			if (level != null) {
 				removed = takenDown(level, QcClientState.plan, joined, around, compiled);
 			}
+			QcBlockPreview.compiled = compiled;
+			cleared = QcPlanService.fullOrigins(joined, anchor);
 		} catch (RuntimeException e) {
 			blocks = Map.of();
 			removed = Map.of();
+			compiled = null;
+			cleared = List.of();
 			problem = "preview failed: " + e.getMessage();
 		}
+	}
+
+	/**
+	 * Ticks between two bills of an unchanged plan, so blocks placed or mined by hand show up (as the
+	 * ghost mesh does). The inventory side is compared every frame by the HUD, so gathered blocks
+	 * count at once.
+	 */
+	private static final int BILL_TICKS = REBUILD_TICKS;
+	private static BlockBill bill;
+	private static int billVersion = -1;
+	private static BlockPos billAnchor;
+	private static long billTick;
+
+	/**
+	 * What K would cost a survival player right now ({@link QcSurvival#bill}, as the server counts it),
+	 * against the client's view of the world: {@code null} without a compiled plan or while it has a
+	 * problem (K would refuse it for that first). Recounted when the plan changes and every
+	 * {@link #BILL_TICKS}; a full count reads every planned position and cleared cell, too much for
+	 * every frame of a big plan. Blocks in chunks the client hasn't
+	 * loaded count as missing from the world, so far away the server may find a little less to pay.
+	 */
+	public static BlockBill bill(BlockGetter level, long gameTime) {
+		refresh();
+		if (compiled == null || problem != null || !compiled.problems().isEmpty()) {
+			return null;
+		}
+		if (bill == null || billVersion != version || !java.util.Objects.equals(billAnchor, anchor)
+				|| gameTime - billTick >= BILL_TICKS || gameTime < billTick) {
+			bill = QcSurvival.bill(level, compiled, cleared);
+			billVersion = version;
+			billAnchor = anchor;
+			billTick = gameTime;
+		}
+		return bill;
 	}
 
 	/**

@@ -2,14 +2,19 @@ package com.qccore.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.qccore.client.QcInteraction.Cursor;
+import com.qccore.core.plan.BlockBill;
 import com.qccore.core.plan.BuildShape;
 import com.qccore.core.plan.Modifiers;
+import com.qccore.world.QcSurvival;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.lwjgl.glfw.GLFW;
@@ -108,6 +113,10 @@ public final class QcHud {
 		int takenDown = QcBlockPreview.removedCount();
 		rows.add(new Row("blocks", QcBlockPreview.size() + (takenDown > 0 ? "  ·  " + takenDown + " removed (red)" : "")
 				+ "  ·  ghosts " + (QcClientState.blockPreview ? "on" : "off"), QcUi.MUTED));
+		Row bill = billRow(client);
+		if (bill != null) {
+			rows.add(bill);
+		}
 		rows.add(new Row("cursor", cursorText(client), QcUi.MUTED));
 		rows.add(new Row("lattice", latticeText(), QcUi.MUTED));
 		return rows;
@@ -208,6 +217,43 @@ public final class QcHud {
 			count += roles.size();
 		}
 		return count == 0 ? null : count + " role(s) without a block · B → Blocks";
+	}
+
+	/**
+	 * Outside creative, what K would take from the inventory or what it still lacks, so a survival
+	 * player sees the shortfall while gathering instead of only after pressing K (T40: "if not, output
+	 * what is lacking"). {@code null} in creative, for a game mode that cannot build, and while roles
+	 * are unset (the unset row says what to do first).
+	 */
+	private static Row billRow(Minecraft client) {
+		LocalPlayer player = client.player;
+		if (player == null || client.level == null || player.isCreative() || !player.getAbilities().mayBuild
+				|| unsetText() != null) {
+			return null;
+		}
+		BlockBill bill = QcBlockPreview.bill(client.level, client.level.getGameTime());
+		if (bill == null) {
+			return null;
+		}
+		if (!bill.unbreakable().isEmpty()) {
+			return new Row("bill", "replaces " + blockNames(bill.unbreakable()) + ": creative only", QcUi.ERROR);
+		}
+		if (!bill.noItem().isEmpty()) {
+			return new Row("bill", "places " + blockNames(bill.noItem()) + " (no item): creative only", QcUi.ERROR);
+		}
+		Map<String, Integer> missing = bill.missing(QcSurvival.have(player));
+		if (missing.isEmpty()) {
+			return new Row("bill", bill.total() + " block(s), all in your inventory", QcUi.OK);
+		}
+		return new Row("bill", "missing " + BlockBill.summary(missing, 2, QcSurvival::name), QcUi.WARN);
+	}
+
+	private static String blockNames(Set<String> blocks) {
+		List<String> out = new ArrayList<>();
+		for (String block : blocks) {
+			out.add(QcSurvival.blockName(block));
+		}
+		return String.join(", ", out);
 	}
 
 	private static String modifiersText() {

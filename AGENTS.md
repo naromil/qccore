@@ -231,7 +231,12 @@ Server/client split:
   the result names the four most missing kinds ("not enough blocks, missing 40 Bricks, ... (+N more kinds); full
   list in chat") and chat gets one line per kind. Blocks the apply takes down are not given back; `/qc undo` and
   redo stay creative-only (an undo would hand back blocks the player may have mined since). The legacy
-  `/qc build` (`QcBuildService`) is still creative-only.
+  `/qc build` (`QcBuildService`) is still creative-only. Before K, the editor HUD's **bill** row (survival only,
+  hidden while roles are unset) runs the same `QcSurvival.bill` on the client's level over the ghost preview's
+  compile (`QcBlockPreview.bill`, recounted on a plan change and every 100 ticks; the inventory side every frame):
+  "missing 40 Bricks, 12 Spruce Planks (+N more kinds)" in yellow, "N block(s), all in your inventory" in green,
+  or the creative-only refusal in red. `QcSurvival.bill/have` take a `BlockGetter`/`Player` for that; the server
+  stays the authority (chunks the client hasn't loaded read as air there, so the HUD may count a little more).
 - `QcUnitIndex extends SavedData`, state id `qccore_units`, holding
   `Map<ResourceLocation dimension, LinkedHashMap<BlockPos origin, QcUnitRecord>>`. `QcServerNetworking` pushes every unit
   within 128 blocks of a player (nearest first, capped 4096) on join, after a successful build or apply, and every 40
