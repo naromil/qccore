@@ -132,6 +132,19 @@ public final class QcBlockPreview {
 		}
 	}
 
+	/**
+	 * Whether the plan touches too many cells to be compiled on the client: no ghosts, block count,
+	 * bill or unset roles then, and only K counts it.
+	 */
+	public static boolean tooBig() {
+		return QcClientState.plan.cells().size() > CELL_LIMIT;
+	}
+
+	/** How many cells a plan may touch and still be previewed. */
+	public static int cellLimit() {
+		return CELL_LIMIT;
+	}
+
 	/** How many blocks the plan places, as last compiled. */
 	public static int size() {
 		return blocks.size();

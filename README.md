@@ -94,7 +94,7 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
    (copies + a step in cells along x / layer / z). They apply to every shape and to templates.
 5. **Undo/redo** plan edits with **Z** / **Shift+Z** (100 steps). **H** copies the aimed layer one up.
 6. **K** applies the plan to the world. Outside creative, the HUD's **bill** row says beforehand what K would
-   take from your inventory, or which blocks are still missing (most missing first), and updates as you gather them. **/qc undo** (or "Undo apply" in the tools screen)
+   take from your inventory, or which blocks are still missing (most missing first), and updates as you gather them (a plan over 1024 cells is too big to preview, so only K counts it). **/qc undo** (or "Undo apply" in the tools screen)
    reverts the last 10 applies (in memory; block-entity contents are not restored), and **/qc redo**
    (or "Redo apply") puts an undone apply back until the next apply.
    **J** exports the plan as `.nbt` to the schematics folder, sparse by default, or with the clearing

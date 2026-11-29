@@ -111,8 +111,13 @@ public final class QcHud {
 		}
 		rows.add(new Row("plan", QcUi.planSummary(), QcUi.TEXT));
 		int takenDown = QcBlockPreview.removedCount();
-		rows.add(new Row("blocks", QcBlockPreview.size() + (takenDown > 0 ? "  ·  " + takenDown + " removed (red)" : "")
-				+ "  ·  ghosts " + (QcClientState.blockPreview ? "on" : "off"), QcUi.MUTED));
+		if (QcBlockPreview.tooBig()) {
+			// nothing was compiled, so "0" would read as an empty plan
+			rows.add(new Row("blocks", "not previewed: over " + QcBlockPreview.cellLimit() + " cells", QcUi.WARN));
+		} else {
+			rows.add(new Row("blocks", QcBlockPreview.size() + (takenDown > 0 ? "  ·  " + takenDown + " removed (red)" : "")
+					+ "  ·  ghosts " + (QcClientState.blockPreview ? "on" : "off"), QcUi.MUTED));
+		}
 		Row bill = billRow(client);
 		if (bill != null) {
 			rows.add(bill);
@@ -231,6 +236,9 @@ public final class QcHud {
 				|| unsetText() != null) {
 			return null;
 		}
+		if (QcBlockPreview.tooBig()) {
+			return new Row("bill", "not counted here; K counts it and says what is missing", QcUi.WARN);
+		}
 		BlockBill bill = QcBlockPreview.bill(client.level, client.level.getGameTime());
 		if (bill == null) {
 			return null;
@@ -242,6 +250,9 @@ public final class QcHud {
 			return new Row("bill", "places " + blockNames(bill.noItem()) + " (no item): creative only", QcUi.ERROR);
 		}
 		Map<String, Integer> missing = bill.missing(QcSurvival.have(player));
+		if (bill.total() == 0) {
+			return new Row("bill", "nothing to pay: every block already stands", QcUi.OK);
+		}
 		if (missing.isEmpty()) {
 			return new Row("bill", bill.total() + " block(s), all in your inventory", QcUi.OK);
 		}
