@@ -93,13 +93,16 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
 4. **Modifiers** (tools screen): mirror east-west and/or north-south through a mirror cell, and an array
    (copies + a step in cells along x / layer / z). They apply to every shape and to templates.
 5. **Undo/redo** plan edits with **Z** / **Shift+Z** (100 steps). **H** copies the aimed layer one up.
+   The tools screen's Plan panel has a button for each of these and for **O**, **M** and **Y** too
+   (Outlines, Ghost blocks, Copy layer, Anchor here), so every editor key can also be clicked. Anchor
+   here moves the whole plan and has no undo, so with a plan it takes a second press.
 6. **K** applies the plan to the world. Outside creative, the HUD's **bill** row says beforehand what K would
    take from your inventory, or which blocks are still missing (most missing first), and updates as you gather them (a plan over 1024 cells is too big to preview, so only K counts it). **/qc undo** (or "Undo apply" in the tools screen)
    reverts the last 10 applies (in memory; block-entity contents are not restored), and **/qc redo**
    (or "Redo apply") puts an undone apply back until the next apply.
    **J** exports the plan as `.nbt` to the schematics folder, sparse by default, or with the clearing
    written as air. Saving over an existing file takes a second press.
-7. **M** toggles the ghost-block preview, **O** the wireframes, **I** opens the lattice, layout import
+7. **M** toggles the ghost-block preview, **O** the wireframes (both also in the tools screen), **I** opens the lattice, layout import
    and the legacy QCSimple palette.
 8. **/qc scan [radius]** (default 32, up to 64) finds QC buildings that already stand round you, built by
    hand, by worldedit's qckit or before the mod was installed, and adds them to the mod's unit memory: the

@@ -19,7 +19,8 @@ import org.lwjgl.glfw.GLFW;
  * The hub of the planning tools (key B), in the spirit of Effortless Building's radial menu: the
  * tool and the build shape, the settings card of the current tool (top right, titled after the tool, T33:
  * Building for the building, assign and erase tools, Road, Clear terrain, Tweak, Template), the mirror and
- * array modifiers, the plan's undo/redo, and the two ways to finish a plan: apply it to the world or export
+ * array modifiers, the plan's undo/redo, the outline and ghost switches, copy layer up and the anchor (the keys O M H
+ * Y, so no editor key lacks a button), and the two ways to finish a plan: apply it to the world or export
  * it as a structure {@code .nbt}.
  *
  * <p>Two columns of panels, every choice visible at once as a chip that lights up when selected,
@@ -46,6 +47,10 @@ public class QcToolsScreen extends Screen {
 	private Cell aimedRoad;
 	/** A word the Road card shows on its status line after a click (the HUD is hidden behind the screen). */
 	private String roadNote;
+	/** What the last Copy layer press did ("Layer 3 ✓", "Layer 2 empty"); the HUD is hidden behind the screen. */
+	private String layerNote;
+	/** Anchor here was pressed once over a non-empty plan; the next press moves it. */
+	private boolean anchorArmed;
 	private int left;
 	private int right;
 	private int top;
@@ -133,6 +138,8 @@ public class QcToolsScreen extends Screen {
 			QcPlatform.sendToServer(new QcRedoC2S());
 			onClose();
 		}).tip("Re-apply what the last world undo removed (/qc redo)"));
+		y += ROW;
+		initViewRows(y, half);
 
 		// 4. The current tool's settings card (T33)
 		switch (this.card) {
@@ -203,6 +210,55 @@ public class QcToolsScreen extends Screen {
 			onClose();
 			QcInteraction.apply();
 		}).accent(QcUi.APPLY).primary().tip("Build the plan in the world (K or Enter); in survival it takes the blocks from your inventory; /qc undo in creative"));
+	}
+
+	/**
+	 * The keys that had no button (O M H Y), so everything the editor keys do can be done here too: the
+	 * outline and ghost switches, copying the cursor layer up and moving the anchor to the crosshair.
+	 * Like the keys they do nothing out of the editor (the plan isn't drawn then), so the chips are off
+	 * and say so. Moving the anchor carries the whole plan along and has no undo, so with a plan it takes
+	 * a second press.
+	 */
+	private void initViewRows(int y, int half) {
+		boolean editing = QcClientState.active;
+		String closed = "Open the editor (G) first: out of it the plan is hidden";
+		Chip outlines = new Chip(this.left + 4, y, half, CHIP_H, "Outlines",
+				() -> QcClientState.overlayVisible = !QcClientState.overlayVisible)
+				.selected(() -> editing && QcClientState.overlayVisible)
+				.tip(editing ? "Wireframes of the plan, the cursor and the shape (O)" : closed);
+		Chip ghosts = new Chip(this.left + 6 + half, y, half, CHIP_H, "Ghost blocks",
+				() -> QcClientState.blockPreview = !QcClientState.blockPreview)
+				.selected(() -> editing && QcClientState.blockPreview)
+				.tip(editing ? "The plan's blocks drawn see-through in the world (M)" : closed);
+		y += ROW;
+		Integer layer = this.cursorCell == null ? null : this.cursorCell.layer();
+		Chip copy = new Chip(this.left + 4, y, half, CHIP_H, "", () -> {
+			this.layerNote = QcInteraction.copyLayerUp(this.minecraft) ? "Layer " + (layer + 1) + " ✓" : "Layer " + layer + " empty";
+		}).label(() -> this.layerNote != null ? this.layerNote
+				: layer == null ? "Copy layer ↑" : "Copy layer " + layer + " ↑")
+				.tip(!editing ? closed : layer == null ? "Aim at a cell before opening this screen"
+						: "Copy layer " + layer + " (units, roads, clears) into layer " + (layer + 1) + ", undoable (H)");
+		Chip anchor = new Chip(this.left + 6 + half, y, half, CHIP_H, "", () -> {
+			if (!QcClientState.plan.isEmpty() && !this.anchorArmed) {
+				this.anchorArmed = true;
+				return;
+			}
+			this.anchorArmed = false;
+			this.layerNote = null;
+			QcInteraction.reanchor(this.minecraft);
+			this.rebuildWidgets();
+		}).label(() -> this.anchorArmed ? "Again: move plan" : "Anchor here")
+				.accent(QcUi.WARN)
+				.tip(editing ? "Move the anchor, and the plan with it, to the crosshair (Y); not undoable,"
+						+ " so with a plan it takes a second press" : closed);
+		outlines.active = editing;
+		ghosts.active = editing;
+		copy.active = editing && layer != null;
+		anchor.active = editing && this.minecraft != null && this.minecraft.hitResult != null;
+		this.addRenderableWidget(outlines);
+		this.addRenderableWidget(ghosts);
+		this.addRenderableWidget(copy);
+		this.addRenderableWidget(anchor);
 	}
 
 	/** Building card (building, assign and erase tools): the building the building tool adds to, its design and blocks. */
@@ -345,7 +401,7 @@ public class QcToolsScreen extends Screen {
 		QcTool tool = QcClientState.tool;
 		QcUi.panel(g, this.font, this.left, this.top, COLUMN, 37, "Tool · " + tool.label(), QcUi.color(tool));
 		QcUi.panel(g, this.font, this.left, this.shapeTop, COLUMN, 48, "Shape", QcUi.ACCENT);
-		QcUi.panel(g, this.font, this.left, this.planTop, COLUMN, 48,
+		QcUi.panel(g, this.font, this.left, this.planTop, COLUMN, 78,
 				this.font.plainSubstrByWidth("Plan · " + QcUi.planSummary(), COLUMN - 10), QcUi.ACCENT);
 		int body = QcUi.HEADER_HEIGHT + 3;
 		renderCard(g, body);

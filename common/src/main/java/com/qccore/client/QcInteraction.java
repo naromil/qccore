@@ -847,6 +847,13 @@ public final class QcInteraction {
 		edit(action);
 	}
 
+	/** H from a screen: copies the cursor layer into the layer above as one undoable edit; false if nothing changed. */
+	public static boolean copyLayerUp(Minecraft client) {
+		boolean[] changed = {false};
+		edit(() -> changed[0] = duplicateLayer(client));
+		return changed[0];
+	}
+
 	/** Copies the cursor layer (units, masks, roads, clears) into the layer above it. */
 	private static boolean duplicateLayer(Minecraft client) {
 		Cursor cursor = cursor(client);

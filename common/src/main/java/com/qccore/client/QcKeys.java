@@ -7,7 +7,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The fourteen editor keybindings; {@link QcInteraction#onClientTick} pumps all of them. */
+/** The thirteen editor keybindings; {@link QcInteraction#onClientTick} pumps all of them. */
 public final class QcKeys {
 	public static final String CATEGORY = "key.categories.qccore";
 
@@ -42,7 +42,7 @@ public final class QcKeys {
 	}
 
 	/**
-	 * Creates the fourteen keybindings once and returns them; the loader glue registers the list with
+	 * Creates the thirteen keybindings once and returns them; the loader glue registers the list with
 	 * its key-mapping API (Fabric {@code KeyBindingHelper}, Forge {@code RegisterKeyMappingsEvent}).
 	 */
 	public static List<KeyMapping> create() {

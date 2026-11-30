@@ -163,7 +163,7 @@ public final class QcHud {
 				{key(QcKeys.preview) + " / " + key(QcKeys.overlay), "ghost blocks / overlay"},
 				{key(QcKeys.build), "apply plan to world"},
 				{key(QcKeys.save), "export plan .nbt"},
-				{key(QcKeys.config), "components & lattice"},
+				{key(QcKeys.config), "lattice & layouts"},
 				{key(QcKeys.reanchor), "re-anchor here"},
 				{key(QcKeys.duplicateLayer), "duplicate layer up"},
 				{key(QcKeys.editor), "leave the editor"},
