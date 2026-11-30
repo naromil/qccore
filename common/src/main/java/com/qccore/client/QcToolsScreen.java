@@ -231,7 +231,10 @@ public class QcToolsScreen extends Screen {
 				.selected(() -> editing && QcClientState.blockPreview)
 				.tip(editing ? "The plan's blocks drawn see-through in the world (M)" : closed);
 		y += ROW;
-		Integer layer = this.cursorCell == null ? null : this.cursorCell.layer();
+		// the layer H copies is the plain cursor's, not the placing target's (which a smart ground aim or a
+		// box's height point can move to another layer), so the label names the layer that is copied
+		QcInteraction.Cursor cursor = this.minecraft == null ? null : QcInteraction.cursor(this.minecraft);
+		Integer layer = cursor == null ? null : cursor.layer();
 		Chip copy = new Chip(this.left + 4, y, half, CHIP_H, "", () -> {
 			this.layerNote = QcInteraction.copyLayerUp(this.minecraft) ? "Layer " + (layer + 1) + " ✓" : "Layer " + layer + " empty";
 		}).label(() -> this.layerNote != null ? this.layerNote
