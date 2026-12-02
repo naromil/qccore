@@ -17,7 +17,8 @@ import net.minecraft.nbt.Tag;
  * <pre>
  * {"units": {@link LayersCodec}, "unitBuildings":[{"x","y","z","b":key}],
  *  "buildings":{key: {"template","style","options":{k: v}}}, "styles":{name: {"kind","blocks":{role: id}}},
- *  "masks":[{"x","y","z","m"}], "doors":[{"x","y","z","d": here bits 0-3 | never bits 4-7}] (optional), "clears":[{"x","y","z"}], "clearMargin":int, "ground":String,
+ *  "masks":[{"x","y","z","m"}], "doors":[{"x","y","z","d": here bits 0-3 | never bits 4-7}] (optional),
+ *  "rooms":[{"x","y","z","r": floorless | hollow | hollow_roof}] (optional), "clears":[{"x","y","z"}], "clearMargin":int, "ground":String,
  *  "roads":[{"x","y","z","s":style}], "decorStyle":String, "decorDensity":0..100, "decorSeed":int}
  * </pre>
  * {@code y} is the editor layer. Masks (legacy units only) equal to all nine components are not
@@ -66,6 +67,15 @@ public final class PlanCodec {
                 doors.add(door);
             }
             tag.put("doors", doors);
+        }
+        if (!plan.rooms().isEmpty()) {
+            ListTag rooms = new ListTag();
+            for (Map.Entry<Cell, String> entry : plan.rooms().entrySet()) {
+                CompoundTag room = cell(entry.getKey());
+                room.putString("r", entry.getValue());
+                rooms.add(room);
+            }
+            tag.put("rooms", rooms);
         }
         ListTag clears = new ListTag();
         for (Cell cell : plan.clears()) {
@@ -131,6 +141,11 @@ public final class PlanCodec {
             if (plan.hasUnit(cell) && bits != 0) {
                 plan.doors().put(cell, bits);
             }
+        }
+        ListTag rooms = tag.getList("rooms", Tag.TAG_COMPOUND);
+        for (int i = 0; i < rooms.size(); i++) {
+            CompoundTag room = rooms.getCompound(i);
+            plan.setRoom(cell(room), room.getString("r"));    // unknown kinds and cells without a unit are dropped
         }
         ListTag clears = tag.getList("clears", Tag.TAG_COMPOUND);
         for (int i = 0; i < clears.size(); i++) {

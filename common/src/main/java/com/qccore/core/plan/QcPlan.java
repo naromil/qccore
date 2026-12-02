@@ -9,6 +9,7 @@ import com.qccore.core.qc.BlockChoice;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -26,6 +27,10 @@ import java.util.Set;
  *       buildings and roads; a template keeps the style names but strips the blocks;</li>
  *   <li>{@link #doors()}: per unit side, a door forced there ({@code here}) or kept out ({@code never});
  *       absent = the design places the doors;</li>
+ *   <li>{@link #rooms()}: bigger rooms (qckit T60/T61), per unit: {@code floorless} (no floor of its own,
+ *       one room with the unit below, framework kept), {@code hollow} (no unit at all: no post or beam
+ *       in the middle of a big room, its ring of units round it) or {@code hollow_roof} (a hollow that,
+ *       with nothing over it, opens straight up into the roof); absent = an ordinary unit;</li>
  *   <li>{@link #masks()}: legacy only - per unit of a {@code qcsimple} building, which of QCSimple's
  *       nine components it builds (absent = all);</li>
  *   <li>{@link #clears()}: unit cells whose terrain is cleared to air (local y 1..8, plus
@@ -45,6 +50,8 @@ public final class QcPlan {
     private final Map<Cell, Integer> masks = new LinkedHashMap<>();
     /** Door overrides per unit: bit {@code side} = a door here, bit {@code side + 4} = never a door here. */
     private final Map<Cell, Integer> doors = new LinkedHashMap<>();
+    /** Bigger rooms per unit: {@link #FLOORLESS}, {@link #HOLLOW} or {@link #HOLLOW_ROOF}. */
+    private final Map<Cell, String> rooms = new LinkedHashMap<>();
     private final Set<Cell> clears = new LinkedHashSet<>();
     private final Map<Cell, String> roads = new LinkedHashMap<>();
     private final Map<Cell, String> unitBuildings = new LinkedHashMap<>();
@@ -69,6 +76,7 @@ public final class QcPlan {
         this.units = units;
         masks.keySet().removeIf(cell -> !hasUnit(cell));
         doors.keySet().removeIf(cell -> !hasUnit(cell));
+        rooms.keySet().removeIf(cell -> !hasUnit(cell));
         unitBuildings.keySet().removeIf(cell -> !hasUnit(cell));
     }
 
@@ -113,6 +121,34 @@ public final class QcPlan {
             doors.put(cell, bits);
         }
         return bits != old;
+    }
+
+    public static final String FLOORLESS = "floorless";
+    public static final String HOLLOW = "hollow";
+    public static final String HOLLOW_ROOF = "hollow_roof";
+    /** The room kinds {@link #setRoom} takes, in the order the tweak screen cycles them ({@code null} first). */
+    public static final List<String> ROOM_KINDS = List.of(FLOORLESS, HOLLOW, HOLLOW_ROOF);
+
+    /** Unit cell -> its room kind; the codec's view, use {@link #setRoom} to edit. */
+    public Map<Cell, String> rooms() {
+        return rooms;
+    }
+
+    /** The room kind of a unit ({@link #FLOORLESS}, {@link #HOLLOW}, {@link #HOLLOW_ROOF}), or {@code null}: an ordinary unit. */
+    public String room(Cell cell) {
+        return rooms.get(cell);
+    }
+
+    /**
+     * Sets the room kind of a planned unit ({@code null}: an ordinary unit). Returns whether anything
+     * changed; a cell without a unit, or an unknown kind, is left alone.
+     */
+    public boolean setRoom(Cell cell, String kind) {
+        if (!hasUnit(cell) || kind != null && !ROOM_KINDS.contains(kind)) {
+            return false;
+        }
+        String old = kind == null ? rooms.remove(cell) : rooms.put(cell, kind);
+        return !java.util.Objects.equals(old, kind);
     }
 
     public Set<Cell> clears() {
@@ -217,6 +253,7 @@ public final class QcPlan {
         layer.remove(cell.pos());
         masks.remove(cell);
         doors.remove(cell);
+        rooms.remove(cell);
         unitBuildings.remove(cell);
         if (layer.isEmpty()) {
             dropEmptyLayer(cell.layer());
@@ -269,12 +306,13 @@ public final class QcPlan {
         return wall ? (gate ? "gate" : "wall") : gate ? "open" : null;
     }
 
-    /** A deep copy (units, flags, door overrides, buildings, masks, clears, roads and styles). */
+    /** A deep copy (units, flags, door overrides, rooms, buildings, masks, clears, roads and styles). */
     public QcPlan copy() {
         QcPlan copy = new QcPlan();
         copy.units = units.copy();
         copy.masks.putAll(masks);
         copy.doors.putAll(doors);
+        copy.rooms.putAll(rooms);
         copy.unitBuildings.putAll(unitBuildings);
         buildings.forEach((k, v) -> copy.buildings.put(k, v.copy()));
         copy.clears.addAll(clears);
@@ -369,6 +407,9 @@ public final class QcPlan {
             }
             out.doors.put(transform.apply(entry.getKey()), bits);
         }
+        for (Map.Entry<Cell, String> entry : rooms.entrySet()) {
+            out.rooms.put(transform.apply(entry.getKey()), entry.getValue());
+        }
         for (Map.Entry<Cell, String> entry : unitBuildings.entrySet()) {
             out.unitBuildings.put(transform.apply(entry.getKey()), entry.getValue());
         }
@@ -417,6 +458,12 @@ public final class QcPlan {
                     doors.remove(cell);
                 } else {
                     doors.put(cell, door);
+                }
+                String room = other.rooms.get(cell);
+                if (room == null) {
+                    rooms.remove(cell);
+                } else {
+                    rooms.put(cell, room);
                 }
                 String building = other.unitBuildings.get(cell);
                 if (building == null) {

@@ -69,7 +69,14 @@ the original QCSimple-port spec, is no longer in the repo.)
   merge, checks), `Decor` (decor.py: street props per building character on frontages, street edges, yards and
   nodes, from the plan's decor style; seeded by `QcPlan.decorSeed`, `decorDensity` 0..100; characters per template
   are a registry). The ground storey of a building is its lowest layer; a column whose lowest unit stands higher is a
-  span. qckit's probe.py (render probes) is not ported; Java's random means decor is deterministic but not qckit's
+  span. **Bigger rooms** (qckit T60/T61, T62 here): `QcPlan.rooms` (cell -> `floorless | hollow | hollow_roof`,
+  PlanCodec key `"rooms"`, optional; set per unit in the tweak screen's Room row) reach `Building` through
+  `Party.room`. A hollow is a building cell with no unit (`Building.voids`): `nb` sees it, `partyKind` is open
+  next to it, no capital stands where all four cells round a crossing are hollow, and `roomPlanes` lays its floor
+  and ceiling over the joints; `hollow_roof` drops the top ceiling under a pitched roof (`roofLights`: a chain from
+  the roof) or makes a flat/garden roof's deck the ceiling. A hollow open to the outside or in a span, and a
+  floorless unit with nothing under it, stay ordinary units with a note (qckit raises). Roles read only where a
+  block is placed (`hang`, `rail`), so plans without rooms compile exactly as before. qckit's probe.py (render probes) is not ported; Java's random means decor is deterministic but not qckit's
   exact arrangement.
 - **Stairs (T35, the user's rules):** flights are 2 wide at least, may take a unit but leave a walkable
   pass-through beside them, have three free blocks over every step and two free blocks before the first step and

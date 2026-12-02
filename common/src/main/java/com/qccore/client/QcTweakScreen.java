@@ -17,8 +17,9 @@ import net.minecraft.network.chat.Component;
 /**
  * The tweak tool's screen for one planned unit (T26, step 1): per side, the partition it shares with
  * a unit of the same building (wall, gate, open, or the design's) and, on an outside ground-storey
- * face, the door (here, never, or auto: the design places the doors). Below, the bulk partition the
- * tweak tool sets with a shape of two or more units. Every change is one undoable plan edit.
+ * face, the door (here, never, or auto: the design places the doors). Then the unit's room (qckit's
+ * bigger rooms: an ordinary unit, floorless, hollow, or hollow and open to the roof). Below, the bulk
+ * partition the tweak tool sets with a shape of two or more units. Every change is one undoable plan edit.
  */
 public class QcTweakScreen extends Screen {
 	private static final int WIDTH = 304;
@@ -36,7 +37,9 @@ public class QcTweakScreen extends Screen {
 	private final Cell cell;
 	private int left;
 	private int top;
+	private int roomTop;
 	private int bulkTop;
+	private static final String[] ROOMS = {null, QcPlan.FLOORLESS, QcPlan.HOLLOW, QcPlan.HOLLOW_ROOF};
 
 	public QcTweakScreen(Cell cell) {
 		super(Component.literal("Tweak unit"));
@@ -51,9 +54,10 @@ public class QcTweakScreen extends Screen {
 	@Override
 	protected void init() {
 		this.left = this.width / 2 - WIDTH / 2;
-		int content = 28 + 4 * ROW + 14 + 6 + 34;
+		int content = 28 + 4 * ROW + 14 + 6 + 34 + 6 + 34;
 		this.top = 18 + Math.max(0, (this.height - 18 - 24 - content) / 2);
-		this.bulkTop = this.top + 28 + 4 * ROW + 14 + 6;
+		this.roomTop = this.top + 28 + 4 * ROW + 14 + 6;
+		this.bulkTop = this.roomTop + 34 + 6;
 		int y = this.top + 28;
 		for (UnitSide side : SIDES) {
 			Cell other = neighbour(side);
@@ -82,6 +86,16 @@ public class QcTweakScreen extends Screen {
 
 		int inner = WIDTH - 8;
 		int quarter = (inner - 6) / 4;
+		y = this.roomTop + QcUi.HEADER_HEIGHT + 4;
+		for (int i = 0; i < ROOMS.length; i++) {
+			String room = ROOMS[i];
+			this.addRenderableWidget(new Chip(this.left + 4 + i * (quarter + 2), y, quarter, CHIP_H,
+					roomName(room), () -> QcInteraction.editFromScreen(() ->
+							QcClientState.plan.setRoom(this.cell, room)))
+					.selected(() -> java.util.Objects.equals(room, QcClientState.plan.room(this.cell)))
+					.accent(QcUi.color(QcTool.TWEAK)).tip(roomTip(room)));
+		}
+
 		y = this.bulkTop + QcUi.HEADER_HEIGHT + 4;
 		for (int i = 0; i < PARTITIONS.length; i++) {
 			QcPlan.Partition partition = PARTITIONS[i];
@@ -130,6 +144,8 @@ public class QcTweakScreen extends Screen {
 		g.drawString(this.font, this.font.plainSubstrByWidth("Doors go on the ground storey, on a road or open face; "
 				+ "\"here\" replaces the design's door.", WIDTH - 12), this.left + 6, y + 2, QcUi.DIM, false);
 
+		QcUi.panel(g, this.font, this.left, this.roomTop, WIDTH, 34, "Room: a bigger room through this unit",
+				QcUi.color(QcTool.TWEAK));
 		QcUi.panel(g, this.font, this.left, this.bulkTop, WIDTH, 34, "Bulk partition: floor, line or box shape",
 				QcUi.color(QcTool.TWEAK));
 		super.render(g, mouseX, mouseY, delta);
@@ -202,6 +218,30 @@ public class QcTweakScreen extends Screen {
 			case GATE -> "A wall with a gate (rooms)";
 			case OPEN -> "No wall (a hall)";
 			case DESIGN -> "The building design's partition";
+		};
+	}
+
+	static String roomName(String room) {
+		if (room == null) {
+			return "unit";
+		}
+		return switch (room) {
+			case QcPlan.FLOORLESS -> "floorless";
+			case QcPlan.HOLLOW -> "hollow";
+			default -> "hollow · roof";
+		};
+	}
+
+	private static String roomTip(String room) {
+		if (room == null) {
+			return "An ordinary unit: its own floor, posts and beams";
+		}
+		return switch (room) {
+			case QcPlan.FLOORLESS -> "No floor of its own: one room with the unit below; the framework stays and shows";
+			case QcPlan.HOLLOW -> "No unit at all, so no post or beam in the room: the units round it make the room "
+					+ "(they must close it in on every side)";
+			default -> "Hollow, and with nothing over it the room opens straight up into the roof "
+					+ "(a flat roof's deck is its ceiling)";
 		};
 	}
 

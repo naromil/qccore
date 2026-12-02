@@ -34,6 +34,15 @@ import net.minecraft.core.BlockPos;
  * plus doors on road faces, a stair flight between storeys, lights, sills, the roof and the crown of
  * thick columns.
  *
+ * <p><b>Bigger rooms</b> (qckit T60/T61, set per unit by {@link Party#room}): a {@code floorless} unit has no
+ * floor of its own, so it is one room with the unit below (the framework stays and shows); a
+ * {@code hollow} cell is a cell of the building with no unit at all, so no post or beam stands in the
+ * middle of a big room: the room is the ring of units round it, a floor on its lowest plane and a
+ * ceiling on its top plane (unless units stand under / over it). A {@code hollow_roof} top hollow has no
+ * ceiling under a pitched roof (the room opens into the roof, a light on a chain from it) and the
+ * deck of a flat or garden roof as its one ceiling. A hollow open to the outside, or a floorless unit
+ * with nothing under it to join, stays an ordinary unit (with a note).
+ *
  * <p>Coordinates are plan-local: unit {@code (cx, s, cz)} ({@code s} = the editor layer) has its
  * origin at {@code (8cx, 8s, 8cz)}. The lowest layer of the building is its ground storey; a column
  * whose lowest unit stands higher is a <em>span</em> (a bridge or an arch over a road), and the road
@@ -72,7 +81,15 @@ public final class Building {
         default String door(Unit u, Side side) {
             return null;
         }
+
+        /** The unit's room kind ({@code floorless | hollow | hollow_roof}), or {@code null}: an ordinary unit. */
+        default String room(Unit u) {
+            return null;
+        }
     }
+
+    static final String CHAIN = "minecraft:chain[axis=y,waterlogged=false]";
+    private static final Set<String> PITCHED = Set.of("hip", "gable", "gambrel", "mansard");
 
     private static final Comparator<Unit> ORDER = Comparator.comparingInt(Unit::x).thenComparingInt(Unit::s)
             .thenComparingInt(Unit::z);
@@ -88,6 +105,12 @@ public final class Building {
     final int groundLayer;
     final Set<Long> cols = new HashSet<>();
     final Set<Long> allcols = new HashSet<>();
+    /** Cells of the building with no unit (hollow): one room with the ring of units round them. */
+    final TreeSet<Unit> voids = new TreeSet<>(ORDER);
+    /** Hollow cells whose top storey opens into the roof ({@code hollow_roof}). */
+    final Set<Unit> roofOpen = new HashSet<>();
+    /** Units with no floor of their own: one room with the unit (or hollow) below. */
+    final Set<Unit> floorless = new HashSet<>();
 
     /** The building's blocks, plan-local; insertion order is write order. */
     public final Map<BlockPos, String> blocks = new LinkedHashMap<>();
@@ -140,6 +163,196 @@ public final class Building {
                 }
             }
         }
+        rooms();
+    }
+
+    // -- bigger rooms (qckit T60/T61) --------------------------------------------------------
+
+    private void rooms() {
+        for (Unit u : units) {
+            String kind = party.room(u);
+            if ("hollow".equals(kind) || "hollow_roof".equals(kind)) {
+                if (base.get(key(u.x, u.z)) != groundLayer) {
+                    notes.add("hollow " + where(u) + " is in a span: kept as a unit");
+                    continue;
+                }
+                voids.add(u);
+                if (kind.equals("hollow_roof")) {
+                    roofOpen.add(u);
+                }
+            }
+        }
+        units.removeAll(voids);
+        for (Unit v : new ArrayList<>(voids)) {
+            for (Side side : Side.ALL) {
+                if (nb(v, side) == null) {
+                    notes.add("hollow " + where(v) + " is open to the " + side
+                            + ": a hollow needs a unit or another hollow on every side; kept as a unit");
+                    voids.remove(v);
+                    roofOpen.remove(v);
+                    units.add(v);
+                    break;
+                }
+            }
+        }
+        for (Unit u : units) {
+            if (!"floorless".equals(party.room(u))) {
+                continue;
+            }
+            Unit under = new Unit(u.x, u.s - 1, u.z);
+            if (units.contains(under) || voids.contains(under)) {
+                floorless.add(u);
+            } else {
+                notes.add("floorless " + where(u) + " has no unit or hollow under it to join: kept its floor");
+            }
+        }
+    }
+
+    private static String where(Unit u) {
+        return "(" + u.x + ", " + u.s + ", " + u.z + ")";
+    }
+
+    /** Units and hollow cells: everything the building's rooms take up. */
+    Set<Unit> cells() {
+        Set<Unit> all = new TreeSet<>(ORDER);
+        all.addAll(units);
+        all.addAll(voids);
+        return all;
+    }
+
+    /**
+     * For a hollow storey with nothing built over it: {@code ceiling} (its own, the roof over it),
+     * {@code open} (no ceiling: the room opens into a pitched roof) or {@code deck} (a flat roof's deck
+     * is the ceiling); {@code null} for a storey that has something over it.
+     */
+    String topKind(Unit v) {
+        Unit up = v.up();
+        if (voids.contains(up) || units.contains(up)) {
+            return null;
+        }
+        String kind = t.str("roof", "hip");
+        if (!roofOpen.contains(v) || !PITCHED.contains(kind) && !kind.equals("flat") && !kind.equals("garden")) {
+            return "ceiling";
+        }
+        return PITCHED.contains(kind) ? "open" : "deck";
+    }
+
+    /** A floor to stand on in u: a unit's own floor, or a hollow's lowest storey. */
+    boolean walkable(Unit u) {
+        if (units.contains(u)) {
+            return !floorless.contains(u);
+        }
+        return voids.contains(u) && !voids.contains(new Unit(u.x, u.s - 1, u.z));
+    }
+
+    /** The floorless units over u (through the rest of its hollow, if u is one), bottom-up: one room with u. */
+    List<Unit> joinedAbove(Unit u) {
+        List<Unit> out = new ArrayList<>();
+        Unit prev = u;
+        Unit w = u.up();
+        while (floorless.contains(w) || voids.contains(prev) && voids.contains(w)) {
+            if (floorless.contains(w)) {
+                out.add(w);
+            }
+            prev = w;
+            w = w.up();
+        }
+        return out;
+    }
+
+    /** A {@code rail} along a floor's edge where it opens onto a taller room: the gallery round a big room. */
+    private void balustrades() {
+        if (voids.isEmpty() && floorless.isEmpty()) {
+            return;
+        }
+        String rail = m.get("rail");
+        if (rail == null) {
+            return;
+        }
+        for (Unit u : cells()) {
+            if (!walkable(u)) {
+                continue;
+            }
+            for (Side side : Side.ALL) {
+                Unit v = nb(u, side);
+                if (v != null && !walkable(v) && partyKind(u, side).equals("open")) {
+                    for (int a = 1; a <= 7; a++) {
+                        BlockPos p = face(u, side, a, 1);
+                        if (!blocks.containsKey(p) && !stairRoom.contains(p)) {
+                            put(p, rail);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** A hollow's floor (its lowest plane, unless units stand under it) and ceiling (its top plane, unless units stand over it). */
+    private void roomPlanes() {
+        for (Unit v : voids) {
+            for (int y : new int[]{0, 8}) {
+                Unit w = new Unit(v.x, v.s + (y == 0 ? -1 : 1), v.z);
+                if (voids.contains(w) || units.contains(w)) {
+                    continue;
+                }
+                String top = y == 8 ? topKind(v) : null;
+                if ("open".equals(top)) {
+                    continue;                           // the room opens into the roof (T61)
+                }
+                String block = "deck".equals(top) ? m.get("deck") : m.get("floor");
+                for (int x = 0; x <= 8; x++) {
+                    for (int z = 0; z <= 8; z++) {
+                        BlockPos p = at(v, x, y, z);
+                        if (!blocks.containsKey(p)) {
+                            put(p, block);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** A hanging light under the ceiling of every top hollow storey. */
+    private void voidLights() {
+        for (Unit v : voids) {
+            Unit up = v.up();
+            if (voids.contains(up) || floorless.contains(up) || "open".equals(topKind(v))) {
+                continue;                               // nothing over it to hang from (yet)
+            }
+            BlockPos p = at(v, 4, 7, 4);
+            if (!blocks.containsKey(p) && !stairRoom.contains(p)) {
+                String h = m.get("hang");               // read only where it hangs: an unset role stays harmless
+                set(p, h != null && BlockStr.base(h).equals("minecraft:lantern") ? BlockStr.LANTERN_HANG : h);
+            }
+        }
+    }
+
+    /** Under a roof a hollow opens into, the light hangs on a chain from the roof's underside. */
+    private void roofLights() {
+        for (Unit v : voids) {
+            if (!"open".equals(topKind(v))) {
+                continue;
+            }
+            BlockPos lamp = at(v, 4, 7, 4);
+            if (blocks.containsKey(lamp)) {
+                continue;
+            }
+            int roof = Integer.MIN_VALUE;
+            for (int y = lamp.getY() + 2; y < lamp.getY() + 40; y++) {
+                if (blocks.containsKey(new BlockPos(lamp.getX(), y, lamp.getZ()))) {
+                    roof = y;
+                    break;
+                }
+            }
+            if (roof == Integer.MIN_VALUE || blocks.containsKey(lamp.above())) {
+                continue;
+            }
+            for (int y = lamp.getY() + 1; y < roof; y++) {
+                set(new BlockPos(lamp.getX(), y, lamp.getZ()), CHAIN);
+            }
+            String h = m.get("hang");
+            set(lamp, h != null && BlockStr.base(h).equals("minecraft:lantern") ? BlockStr.LANTERN_HANG : h);
+        }
     }
 
     // -- topology ---------------------------------------------------------------------------
@@ -158,7 +371,7 @@ public final class Building {
 
     Unit nb(Unit u, Side side) {
         Unit v = new Unit(u.x + side.dx, u.s, u.z + side.dz);
-        return units.contains(v) ? v : null;
+        return units.contains(v) || voids.contains(v) ? v : null;
     }
 
     /** {@code inner | roof} (our own lower roof) {@code | blind} (a neighbour's wall) {@code | road | open}. */
@@ -183,6 +396,9 @@ public final class Building {
 
     /** {@code open | wall | gate} for a shared side, looked up from either unit. */
     String partyKind(Unit u, Side side) {
+        if (voids.contains(u) || voids.contains(nb(u, side))) {
+            return "open";                              // a hollow is one room with its ring
+        }
         String own = party.override(u, side);
         if (own == null) {
             Unit v = nb(u, side);
@@ -266,6 +482,7 @@ public final class Building {
         for (Unit u : units) {
             framework(u);
         }
+        roomPlanes();
         capitals();
         placeDoors();
         if (t.flag("portal")) {
@@ -277,10 +494,12 @@ public final class Building {
         if (t.flag("stairs")) {
             stairs();
         }
+        balustrades();
         if (!t.str("lights", "wall").equals("none")) {
             for (Unit u : units) {
                 lights(u);
             }
+            voidLights();
         }
         if (t.flag("row") && m.get("row") != null) {
             rows();
@@ -298,6 +517,9 @@ public final class Building {
         if (piers.equals("thick")) {
             crown();
         }
+        if (!t.str("lights", "wall").equals("none")) {
+            roofLights();
+        }
         return this;
     }
 
@@ -308,6 +530,9 @@ public final class Building {
     private void floor(Unit u) {
         String floor = m.get("floor");
         for (int y : new int[]{0, 8}) {
+            if (floorless.contains(y == 0 ? u : u.up())) {
+                continue;                               // one room with the unit below / above
+            }
             for (int x = 1; x <= 7; x++) {
                 for (int z = 1; z <= 7; z++) {
                     put(at(u, x, y, z), floor);
@@ -454,12 +679,15 @@ public final class Building {
 
     /** QC inner column: round every crossing of four units that share no wall. */
     private void capitals() {
-        for (Unit u : units) {
+        for (Unit u : cells()) {
             Unit e = nb(u, Side.E);
             Unit s = nb(u, Side.S);
             Unit se = e == null ? null : nb(e, Side.S);
             if (e == null || s == null || se == null) {
                 continue;
+            }
+            if (!units.contains(u) && !units.contains(e) && !units.contains(s) && !units.contains(se)) {
+                continue;                               // no post stands in the middle of a hollow
             }
             if (!partyKind(u, Side.E).equals("open") || !partyKind(u, Side.S).equals("open")
                     || !partyKind(e, Side.S).equals("open") || !partyKind(s, Side.E).equals("open")) {
@@ -587,8 +815,8 @@ public final class Building {
     Map<Unit, Integer> groups(int s) {
         Map<Unit, Integer> gid = new HashMap<>();
         int n = 0;
-        for (Unit u : units) {
-            if (u.s != s || gid.containsKey(u)) {
+        for (Unit u : cells()) {
+            if (u.s != s || gid.containsKey(u) || !walkable(u)) {
                 continue;
             }
             gid.put(u, n);
@@ -598,7 +826,7 @@ public final class Building {
                 Unit q = todo.pop();
                 for (Side side : Side.ALL) {
                     Unit v = nb(q, side);
-                    if (v != null && !gid.containsKey(v) && !partyKind(q, side).equals("wall")) {
+                    if (v != null && !gid.containsKey(v) && walkable(v) && !partyKind(q, side).equals("wall")) {
                         gid.put(v, n);
                         todo.push(v);
                     }
@@ -622,12 +850,19 @@ public final class Building {
             Map<Unit, Integer> gup = groups(s + 1);
             Set<Integer> done = new HashSet<>();
             Set<Integer> reached = new HashSet<>();
-            List<Unit> order = new ArrayList<>(gid.keySet());
+            // from a unit's floor to the floor of the unit over it (hollows and floorless storeys
+            // have none to leave from or land on)
+            List<Unit> order = new ArrayList<>();
+            for (Unit q : gid.keySet()) {
+                if (units.contains(q) && units.contains(q.up()) && walkable(q.up())) {
+                    order.add(q);
+                }
+            }
             order.sort(Comparator.comparingInt(Unit::x).thenComparingInt(Unit::z));
             for (int pass = 0; pass < 2; pass++) {
                 for (Unit u : order) {
                     Unit v = u.up();
-                    if (!units.contains(v) || done.contains(gid.get(u)) && reached.contains(gup.get(v))) {
+                    if (done.contains(gid.get(u)) && reached.contains(gup.get(v))) {
                         continue;
                     }
                     boolean built = pass == 0 ? centreFlight(u) : dogLeg(u, doorSet);
@@ -637,7 +872,11 @@ public final class Building {
                     }
                 }
             }
-            int groups = new HashSet<>(gid.values()).size();
+            Set<Integer> need = new HashSet<>();
+            for (Unit q : order) {
+                need.add(gid.get(q));
+            }
+            int groups = need.size();
             if (done.size() < groups) {
                 notes.add("layer " + s + ": " + (groups - done.size()) + " group(s) with no stair up");
             }
@@ -758,6 +997,9 @@ public final class Building {
                     || !partyKind(v, d).equals("open")) {
                 continue;
             }
+            if (!walkable(behind) || !walkable(ahead)) {
+                continue;                               // it starts and lands on a floor
+            }
             boolean free = true;
             for (int c = 3; c <= 5 && free; c++) {
                 for (int i = 1; i <= 8 && free; i++) {
@@ -869,7 +1111,7 @@ public final class Building {
                 set(face(u, side, 4, 6), light);
             }
         }
-        if (walled < 2 || lights.equals("centre")) {
+        if ((walled < 2 || lights.equals("centre")) && !floorless.contains(u.up())) {   // no ceiling to hang from
             BlockPos p = at(u, 4, 7, 4);
             if (!blocks.containsKey(p) && !stairRoom.contains(p)) {
                 String h = m.get("hang");
@@ -974,7 +1216,7 @@ public final class Building {
     /** Column -> {kind (0 arm, 1 diag), ox, oz, depth} of QCSimple's thick column at layer s. */
     private Map<Long, int[]> thickArms(int s) {
         Set<Long> foot = new HashSet<>();
-        for (Unit u : units) {
+        for (Unit u : cells()) {
             if (u.s == s) {
                 foot.add(key(u.x, u.z));
             }
@@ -1090,8 +1332,9 @@ public final class Building {
     private void roofs() {
         String kind = t.str("roof", "hip");
         Map<Integer, Set<Unit>> byY = new TreeMap<>();
-        for (Unit u : units) {
-            if (!units.contains(u.up())) {
+        Set<Unit> all = cells();
+        for (Unit u : all) {
+            if (!all.contains(u.up())) {
                 byY.computeIfAbsent(u.s * 8 + 8, k -> new LinkedHashSet<>()).add(u);
             }
         }
@@ -1134,7 +1377,7 @@ public final class Building {
     /** Columns a roof at plane Y must not touch: our taller units, a neighbour building within {@code reach}. */
     Set<Long> blocked(Set<Long> f, int y, int reach) {
         List<Unit> taller = new ArrayList<>();
-        for (Unit u : units) {
+        for (Unit u : cells()) {
             if (u.s * 8 >= y) {
                 taller.add(u);
             }
@@ -1656,13 +1899,18 @@ public final class Building {
         }
         while (!todo.isEmpty()) {
             Unit u = todo.pop();
+            // a floorless unit is reached with the room under it; a hollow only on its floor
+            if (!walkable(u)) {
+                continue;
+            }
             List<Unit> next = new ArrayList<>();
             for (Side s : Side.ALL) {
                 Unit v = nb(u, s);
-                if (v != null && !partyKind(u, s).equals("wall")) {
+                if (v != null && !partyKind(u, s).equals("wall") && walkable(v)) {
                     next.add(v);
                 }
             }
+            next.addAll(joinedAbove(u));
             for (Door f : flights) {
                 if (f.u.equals(u)) {
                     next.add(u.up());

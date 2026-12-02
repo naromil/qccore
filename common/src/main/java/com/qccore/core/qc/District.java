@@ -148,6 +148,11 @@ public final class District {
                 public String door(Building.Unit u, Side side) {
                     return plan.door(new Cell(u.x(), u.s(), u.z()), side.unitSide());
                 }
+
+                @Override
+                public String room(Building.Unit u) {
+                    return plan.room(new Cell(u.x(), u.s(), u.z()));
+                }
             };
             Building b = new Building(key, entry.getValue(), design, reader, ctx, party).build();
             made.put(key, b);
