@@ -153,6 +153,22 @@ public final class QcPlan {
         return !java.util.Objects.equals(old, kind);
     }
 
+    /**
+     * Sets the room of every planned unit in {@code cells} (the tweak tool's bulk room, review #106).
+     * {@link #HOLLOW_ROOF} goes only on the cells with nothing of {@code cells} over them; the ones under
+     * them become {@link #HOLLOW}, so a box makes one room open up to the roof. Returns how many changed.
+     */
+    public int setRooms(Set<Cell> cells, String kind) {
+        int changed = 0;
+        for (Cell cell : cells) {
+            String own = HOLLOW_ROOF.equals(kind) && cells.contains(new Cell(cell.x(), cell.layer() + 1, cell.z())) ? HOLLOW : kind;
+            if (setRoom(cell, own)) {
+                changed++;
+            }
+        }
+        return changed;
+    }
+
     /** Road cell -> {@link RoadStair} setting; the codec's view, use {@link #setRoadStair} to edit. */
     public Map<Cell, Integer> roadStairs() {
         return roadStairs;

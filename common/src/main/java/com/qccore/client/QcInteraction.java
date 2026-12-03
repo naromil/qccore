@@ -463,8 +463,19 @@ public final class QcInteraction {
 			}
 			case TWEAK -> {
 				if (valid.size() < 2) {
-					QcClientState.say("QC: the bulk partition needs a shape of two or more units");
+					QcClientState.say("QC: the bulk " + (QcClientState.tweakRoomBulk ? "room" : "partition")
+							+ " needs a shape of two or more units");
 					return false;
+				}
+				if (QcClientState.tweakRoomBulk) {
+					// #106: every unit of the shape gets the room; "hollow · roof" only where nothing of the
+					// shape is over it, the cells under those become plain hollow (one room up to the roof)
+					String room = QcClientState.tweakRoom;
+					int changed = plan.setRooms(valid, room);
+					QcClientState.say("QC: " + changed + " unit(s) set to " + QcTweakScreen.roomName(room)
+							+ (QcPlan.HOLLOW.equals(room) || QcPlan.HOLLOW_ROOF.equals(room)
+									? " (a hollow must be closed in by units on every side; see the notes)" : ""));
+					return changed > 0;
 				}
 				QcPlan.Partition partition = QcClientState.tweakPartition;
 				int changed = plan.partition(valid, partition);

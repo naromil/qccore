@@ -79,7 +79,9 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
    changes get stairs. A street meeting a road one layer up and one cell ahead (or stacked right over it) climbs
    to it by a stair; stair cells are outlined in amber with an arrow up. **Tweak** on a planned road cell sets
    its stair: auto or never, lanes 5-7 or 1-3, straight or switchback. **Clear terrain**: the clear margin and the ground block. **Tweak**: the partition
-   (walls, gates, open, design) a shape of two or more units sets inside it. **Template**: **Templates…**,
+   (walls, gates, open, design) a shape of two or more units sets inside it, or (second row) the room every unit
+   of the shape becomes: unit, floorless, hollow, or hollow · roof (the top units open to the roof, the ones
+   under them hollow), so a 3x3 hall is one box. Hollow cells are outlined as a sky-blue inner box. **Template**: **Templates…**,
    the turn, and the template being stamped. **Design…** sets the
    template and its overrides: roof (hip, gable, gambrel, mansard, flat, garden, none; rise and ridge),
    facades per storey (a mask or a qckit piece such as framed, arched, twin, bay, balcony, timber, arcade;

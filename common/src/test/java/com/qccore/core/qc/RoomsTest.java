@@ -72,6 +72,29 @@ class RoomsTest {
     }
 
     @Test
+    void aBulkHollowRoofBoxEqualsTheHollowsUnderAHollowRoofTop() {
+        // #106: one box over the middle 3x3 of layers 2..3 with "hollow · roof" = hollow on 2, hollow_roof on 3
+        QcPlan bulk = hall("hip");
+        java.util.Set<Cell> box = new java.util.LinkedHashSet<>();
+        for (int x = 1; x <= 3; x++) {
+            for (int z = 1; z <= 3; z++) {
+                for (int s = 2; s <= 3; s++) {
+                    box.add(new Cell(x, s, z));
+                }
+            }
+        }
+        assertEquals(18, bulk.setRooms(box, QcPlan.HOLLOW_ROOF));
+        assertEquals(QcPlan.HOLLOW, bulk.room(new Cell(2, 2, 2)));
+        assertEquals(QcPlan.HOLLOW_ROOF, bulk.room(new Cell(2, 3, 2)));
+        QcPlan byHand = hall("hip");
+        middle(byHand, 2, 2, QcPlan.HOLLOW);
+        middle(byHand, 3, 3, QcPlan.HOLLOW_ROOF);
+        assertEquals(clean(byHand).blocks(), clean(bulk).blocks());
+        assertEquals(0, bulk.setRooms(box, QcPlan.HOLLOW_ROOF), "nothing changes the second time");
+        assertEquals(18, bulk.setRooms(box, null), "and back to units");
+    }
+
+    @Test
     void hollowCellsLeaveNoPostInsideTheRoom() {
         QcPlan plan = hall("hip");
         middle(plan, 1, 3, QcPlan.HOLLOW);

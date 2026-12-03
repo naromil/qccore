@@ -126,6 +126,15 @@ public final class QcOverlayRenderer {
 					return;
 				}
 				boolean current = cursor != null && cursor.layer() == layer;
+				String room = QcClientState.plan.room(Cell.of(cell, layer));
+				if (com.qccore.core.plan.QcPlan.HOLLOW.equals(room) || com.qccore.core.plan.QcPlan.HOLLOW_ROOF.equals(room)) {
+					// #106: a hollow cell is no unit (no posts or beams in the room): an inset box, open to the
+					// roof drawn with its top edges raised to the next floor
+					drawHollow(matrices, vertices, origin, com.qccore.core.plan.QcPlan.HOLLOW_ROOF.equals(room),
+							current ? LAYER_OPAQUE_ALPHA : LAYER_ALPHA);
+					drawn++;
+					continue;
+				}
 				boolean partial = !District.generates(QcClientState.plan, Cell.of(cell, layer));
 				drawBox(matrices, vertices, origin, 8.0,
 						current ? CURSOR_LAYER_RED : partial ? PARTIAL_RED : LAYER_RED,
@@ -218,6 +227,21 @@ public final class QcOverlayRenderer {
 		}
 	}
 
+	private static final float HOLLOW_RED = 0.45F;
+	private static final float HOLLOW_GREEN = 0.85F;
+	private static final float HOLLOW_BLUE = 1.0F;
+
+	/** A hollow cell: a sky-blue box inset 1.5 blocks; open to the roof, a second box over it to its top plane. */
+	private static void drawHollow(PoseStack matrices, VertexConsumer vertices, BlockPos origin, boolean roof, float alpha) {
+		double x = origin.getX(), y = origin.getY(), z = origin.getZ();
+		LevelRenderer.renderLineBox(matrices, vertices, x + 1.5, y + 1.5, z + 1.5, x + 7.5, y + 7.5, z + 7.5,
+				HOLLOW_RED, HOLLOW_GREEN, HOLLOW_BLUE, alpha);
+		if (roof) {
+			LevelRenderer.renderLineBox(matrices, vertices, x + 3.0, y + 7.5, z + 3.0, x + 6.0, y + 9.5, z + 6.0,
+					HOLLOW_RED, HOLLOW_GREEN, HOLLOW_BLUE, alpha);
+		}
+	}
+
 	private static final float STAIR_RED = 1.0F;
 	private static final float STAIR_GREEN = 0.72F;
 	private static final float STAIR_BLUE = 0.18F;
@@ -284,7 +308,9 @@ public final class QcOverlayRenderer {
 			BlockPos origin = QcInteraction.cellOrigin(cell.pos(), cell.layer());
 			switch (tool) {
 				case TWEAK -> {
-					if (preview.size() > 1) {
+					if (preview.size() > 1 && QcClientState.tweakRoomBulk) {
+						drawHollow(matrices, vertices, origin, false, LAYER_OPAQUE_ALPHA);
+					} else if (preview.size() > 1) {
 						drawPartitionPreview(matrices, vertices, cell, origin, preview, tool);
 					} else {
 						drawFrame(matrices, vertices, origin, tool.red, tool.green, tool.blue);

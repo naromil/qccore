@@ -419,10 +419,29 @@ public class QcToolsScreen extends Screen {
 		for (int i = 0; i < partitions.length; i++) {
 			QcPlan.Partition partition = partitions[i];
 			this.addRenderableWidget(new Chip(this.right + 4 + i * (quarter + 2), y, quarter, CHIP_H,
-					QcUi.partitionName(partition), () -> QcClientState.tweakPartition = partition)
-					.selected(() -> QcClientState.tweakPartition == partition).accent(QcUi.color(QcTool.TWEAK))
+					QcUi.partitionName(partition), () -> {
+						QcClientState.tweakPartition = partition;
+						QcClientState.tweakRoomBulk = false;
+					})
+					.selected(() -> !QcClientState.tweakRoomBulk && QcClientState.tweakPartition == partition)
+					.accent(QcUi.color(QcTool.TWEAK))
 					.tip("With a floor, line or box shape, the tweak tool sets every shared side inside it to: "
 							+ QcTweakScreen.partitionTip(partition).toLowerCase(java.util.Locale.ROOT)));
+		}
+		// #106: or the room of every unit in the shape (a 3x3 hollow in one go)
+		y += ROW;
+		String[] rooms = {null, QcPlan.FLOORLESS, QcPlan.HOLLOW, QcPlan.HOLLOW_ROOF};
+		for (int i = 0; i < rooms.length; i++) {
+			String room = rooms[i];
+			this.addRenderableWidget(new Chip(this.right + 4 + i * (quarter + 2), y, quarter, CHIP_H,
+					QcTweakScreen.roomName(room), () -> {
+						QcClientState.tweakRoom = room;
+						QcClientState.tweakRoomBulk = true;
+					})
+					.selected(() -> QcClientState.tweakRoomBulk && java.util.Objects.equals(QcClientState.tweakRoom, room))
+					.accent(QcUi.OK)
+					.tip("With a floor, line or box shape, every unit inside it becomes: " + QcTweakScreen.roomName(room)
+							+ (QcPlan.HOLLOW_ROOF.equals(room) ? " (only the top units of the shape; those under them hollow)" : "")));
 		}
 	}
 
@@ -499,11 +518,9 @@ public class QcToolsScreen extends Screen {
 				g.drawString(this.font, "ground", x, this.top + body + ROW + 3, QcUi.MUTED, false);
 				status = "carves cells; ground fills their floor";
 			}
-			case TWEAK -> {
-				g.drawString(this.font, this.font.plainSubstrByWidth("one unit: a click opens its sides, doors", width),
-						x, this.top + body + ROW + 3, QcUi.MUTED, false);
-				status = "2+ units: sets " + QcUi.partitionName(QcClientState.tweakPartition) + " inside the shape";
-			}
+			case TWEAK -> status = QcClientState.tweakRoomBulk
+					? "2+ units: makes them " + QcTweakScreen.roomName(QcClientState.tweakRoom) + "; 1: opens it"
+					: "2+ units: sets " + QcUi.partitionName(QcClientState.tweakPartition) + " inside; 1: opens it";
 			case TEMPLATE -> {
 				String name = QcClientState.template == null || QcClientState.templateName.isEmpty()
 						? "no template picked → Templates…" : "stamps: " + QcClientState.templateName;

@@ -100,8 +100,12 @@ public class QcTweakScreen extends Screen {
 		for (int i = 0; i < PARTITIONS.length; i++) {
 			QcPlan.Partition partition = PARTITIONS[i];
 			this.addRenderableWidget(new Chip(this.left + 4 + i * (quarter + 2), y, quarter, CHIP_H,
-					QcUi.partitionName(partition), () -> QcClientState.tweakPartition = partition)
-					.selected(() -> QcClientState.tweakPartition == partition).accent(QcUi.color(QcTool.TWEAK))
+					QcUi.partitionName(partition), () -> {
+						QcClientState.tweakPartition = partition;
+						QcClientState.tweakRoomBulk = false;
+					})
+					.selected(() -> !QcClientState.tweakRoomBulk && QcClientState.tweakPartition == partition)
+					.accent(QcUi.color(QcTool.TWEAK))
 					.tip("With a floor, line or box shape, the tweak tool sets every shared side inside it to: "
 							+ partitionTip(partition).toLowerCase(java.util.Locale.ROOT)));
 		}

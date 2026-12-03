@@ -75,7 +75,11 @@ the original QCSimple-port spec, is no longer in the repo.)
   next to it, no capital stands where all four cells round a crossing are hollow, and `roomPlanes` lays its floor
   and ceiling over the joints; `hollow_roof` drops the top ceiling under a pitched roof (`roofLights`: a chain from
   the roof) or makes a flat/garden roof's deck the ceiling. A hollow open to the outside or in a span, and a
-  floorless unit with nothing under it, stay ordinary units with a note (qckit raises). Roles read only where a
+  floorless unit with nothing under it, stay ordinary units with a note (qckit raises). **Bulk rooms** (#106): the
+  Tweak card's second row (unit / floorless / hollow / hollow · roof) makes a shape of 2+ units set rooms instead of
+  partitions (`QcClientState.tweakRoomBulk`/`tweakRoom`, `QcPlan.setRooms`: hollow · roof only on the shape's top
+  cells, hollow under them). Hollow cells are drawn as a sky-blue inset box (plus a stub up for hollow · roof)
+  instead of the unit outline (`QcOverlayRenderer.drawHollow`). Roles read only where a
   block is placed (`hang`, `rail`), so plans without rooms compile exactly as before. qckit's probe.py (render probes) is not ported; Java's random means decor is deterministic but not qckit's
   exact arrangement.
 - **Stairs (T35, the user's rules):** flights are 2 wide at least, may take a unit but leave a walkable
