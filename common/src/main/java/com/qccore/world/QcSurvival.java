@@ -133,6 +133,30 @@ public final class QcSurvival {
         player.containerMenu.broadcastChanges();
     }
 
+    /**
+     * Gives back what an apply took (survival undo, review #80): item id -> count into the inventory, the
+     * rest dropped at the player's feet. Returns how many items that was.
+     */
+    public static int give(ServerPlayer player, Map<String, Integer> items) {
+        int total = 0;
+        for (Map.Entry<String, Integer> entry : items.entrySet()) {
+            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(entry.getKey()));
+            int left = entry.getValue();
+            total += left;
+            while (left > 0) {
+                int count = Math.min(left, item.getMaxStackSize());
+                left -= count;
+                ItemStack stack = new ItemStack(item, count);
+                if (!player.getInventory().add(stack) && !stack.isEmpty()) {
+                    player.drop(stack, false);
+                }
+            }
+        }
+        player.getInventory().setChanged();
+        player.containerMenu.broadcastChanges();
+        return total;
+    }
+
     /** The item's display name ("Spruce Planks"), for the shortfall list. */
     public static String name(String itemId) {
         Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(itemId));

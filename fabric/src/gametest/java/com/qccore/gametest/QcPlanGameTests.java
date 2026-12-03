@@ -480,6 +480,34 @@ public class QcPlanGameTests implements FabricGameTest {
             }
         }
 
+        // #80: a survival undo gives the blocks back, but only while the build stands exactly as placed
+        BlockState postState = world.getBlockState(post);
+        world.setBlock(post, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        QcResult mined = com.qccore.world.QcUndoService.undo(player);
+        if (mined.ok() || !mined.message().contains("changed since")) {
+            throw new AssertionError("a survival undo over a mined block was not refused: " + mined.message());
+        }
+        world.setBlock(post, postState, net.minecraft.world.level.block.Block.UPDATE_ALL);
+        QcResult undone = com.qccore.world.QcUndoService.undo(player);
+        if (!undone.ok() || !undone.message().contains("given back")) {
+            throw new AssertionError("a survival undo of an untouched build was refused: " + undone.message());
+        }
+        if (!world.getBlockState(post).equals(before)) {
+            throw new AssertionError("the survival undo did not restore " + post.toShortString());
+        }
+        java.util.Map<String, Integer> back = QcSurvival.have(player);
+        for (java.util.Map.Entry<String, Integer> entry : bill.need().entrySet()) {
+            int expected = entry.getValue() + (entry.getKey().equals("minecraft:bricks") ? spare : 0);
+            if (back.getOrDefault(entry.getKey(), 0) != expected) {
+                throw new AssertionError(entry.getKey() + ": expected " + expected + " back after the undo, found "
+                        + back.getOrDefault(entry.getKey(), 0));
+            }
+        }
+        QcResult redo = com.qccore.world.QcUndoService.redo(player);
+        if (redo.ok()) {
+            throw new AssertionError("redo in survival would build for free: " + redo.message());
+        }
+
         ServerPlayer adventurer = survivalPlayer(ctx);
         adventurer.getAbilities().mayBuild = false;
         assertRefused(QcPlanService.apply(adventurer, anchor.offset(0, 0, 40), plan, palette), QcPlanService.NO_BUILDING);

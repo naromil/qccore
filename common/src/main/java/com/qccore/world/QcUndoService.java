@@ -28,6 +28,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * {@link #MAX_BLOCKS} recorded positions are kept per player and per stack; the oldest entries are
  * dropped first. Block entity contents (chest inventories, signs) are not recorded, so an undo
  * restores the block but not what was in it.
+ *
+ * <p><b>Survival undo</b> (review #80, option 2): an apply made in survival also remembers what it placed
+ * ({@code placed}: the state it left at every position it changed) and the items it took ({@code paid}). A
+ * survival player may undo it only while every one of those positions still holds exactly what the apply
+ * left there, so blocks mined since can't be paid back a second time; the undo then restores the old blocks
+ * and gives the items back (what doesn't fit is dropped at the player's feet). Applies made in creative,
+ * {@code /qc forget} and redo stay creative-only.
  */
 public final class QcUndoService {
 
@@ -42,8 +49,17 @@ public final class QcUndoService {
     private QcUndoService() {
     }
 
-    /** One applied plan: the dimension, the overwritten states and the replaced index records. */
-    record Entry(ResourceLocation dimension, Map<BlockPos, BlockState> blocks, Map<BlockPos, QcUnitRecord> records) {
+    /**
+     * One applied plan: the dimension, the overwritten states and the replaced index records; for a survival
+     * apply also the states it left ({@code placed}) and the items it took ({@code paid}, item id -> count),
+     * both {@code null} otherwise.
+     */
+    record Entry(ResourceLocation dimension, Map<BlockPos, BlockState> blocks, Map<BlockPos, QcUnitRecord> records,
+            Map<BlockPos, BlockState> placed, Map<String, Integer> paid) {
+
+        Entry(ResourceLocation dimension, Map<BlockPos, BlockState> blocks, Map<BlockPos, QcUnitRecord> records) {
+            this(dimension, blocks, records, null, null);
+        }
     }
 
     /** Records a fresh apply; it becomes the newest undo step and drops everything redoable. */
@@ -98,8 +114,8 @@ public final class QcUndoService {
 
     /** Reverts the player's most recent apply in the dimension the player is in. */
     public static QcResult undo(ServerPlayer player) {
-        if (!player.isCreative()) {
-            return new QcResult(false, "creative mode is required to undo a build");
+        if (!QcSurvival.mayApply(player)) {
+            return new QcResult(false, "undo needs creative or survival mode");
         }
         Deque<Entry> history = HISTORY.get(player.getUUID());
         if (history == null || history.isEmpty()) {
@@ -110,6 +126,19 @@ public final class QcUndoService {
         Entry entry = history.peek();
         if (!entry.dimension().equals(dimension)) {
             return new QcResult(false, "the last apply was in " + entry.dimension());
+        }
+        if (!player.isCreative()) {
+            QcResult refused = survivalRefusal(world, entry);
+            if (refused != null) {
+                return refused;
+            }
+            history.pop();
+            pushTrimmed(REDO, player.getUUID(), swap(world, entry));
+            int items = QcSurvival.give(player, entry.paid());
+            LOGGER.info("qccore: {} undid a survival apply of {} block(s), {} item(s) given back in {}", player.getName().getString(),
+                    entry.blocks().size(), items, dimension);
+            return new QcResult(true, "undid the last apply (" + entry.blocks().size() + " block(s) restored, " + items
+                    + " block item(s) given back; " + history.size() + " more to undo)");
         }
         history.pop();
         pushTrimmed(REDO, player.getUUID(), swap(world, entry));
@@ -146,6 +175,32 @@ public final class QcUndoService {
         }
         return new QcResult(true, "redid the last undone apply (" + entry.blocks().size() + " block(s) written, "
                 + redo.size() + " more to redo)");
+    }
+
+    /**
+     * Why a survival player may not undo {@code entry}, or {@code null} when they may: only a survival
+     * apply, and only while every block it changed still holds what it left there.
+     */
+    static QcResult survivalRefusal(net.minecraft.world.level.BlockGetter world, Entry entry) {
+        if (entry.paid() == null || entry.placed() == null) {
+            return new QcResult(false, entry.blocks().isEmpty() ? "creative mode is required to undo a forget"
+                    : "that apply was made in creative mode; undo it in creative");
+        }
+        int changed = 0;
+        BlockPos first = null;
+        for (Map.Entry<BlockPos, BlockState> placed : entry.placed().entrySet()) {
+            if (!world.getBlockState(placed.getKey()).equals(placed.getValue())) {
+                changed++;
+                if (first == null) {
+                    first = placed.getKey();
+                }
+            }
+        }
+        if (changed > 0) {
+            return new QcResult(false, "can't undo in survival: " + changed + " block(s) of that apply changed since (first at "
+                    + first.toShortString() + "), and its blocks would be paid back twice");
+        }
+        return null;
     }
 
     /**

@@ -140,7 +140,16 @@ public final class QcPlanService {
             previous.put(origin, standing);
             index.put(dimension, origin, laid);
         }
-        QcUndoService.push(player, new QcUndoService.Entry(dimension, undo, previous));
+        // a survival apply also keeps what it left and what it took, for a survival undo (#80)
+        Map<BlockPos, BlockState> placed = null;
+        if (bill != null) {
+            placed = new LinkedHashMap<>();
+            for (BlockPos pos : undo.keySet()) {
+                placed.put(pos, world.getBlockState(pos));
+            }
+        }
+        QcUndoService.push(player, new QcUndoService.Entry(dimension, undo, previous, placed,
+                bill == null ? null : new LinkedHashMap<>(bill.need())));
 
         String message = "applied plan: " + planned.summary() + " at " + anchor.toShortString() + ", "
                 + undo.size() + " block(s) changed (/qc undo reverts it)";
@@ -148,7 +157,7 @@ public final class QcPlanService {
             message += "; rebuilt " + rebuilt + " standing unit(s) of the same building";
         }
         if (bill != null) {
-            message += "; used " + bill.total() + " block(s) from your inventory (undo needs creative)";
+            message += "; used " + bill.total() + " block(s) from your inventory (/qc undo gives them back while the build stands as placed)";
         }
         if (!compiled.notes().isEmpty()) {
             message += "; note: " + QcResult.first(compiled.notes());

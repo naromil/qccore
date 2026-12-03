@@ -236,8 +236,12 @@ Server/client split:
   stays on); a block with no item (lava, fire) refuses the apply by name, as does replacing anything survival cannot
   break (`getDestroySpeed < 0`, checked over placed, cleared and whole-cell positions). A shortfall places nothing:
   the result names the four most missing kinds ("not enough blocks, missing 40 Bricks, ... (+N more kinds); full
-  list in chat") and chat gets one line per kind. Blocks the apply takes down are not given back; `/qc undo` and
-  redo stay creative-only (an undo would hand back blocks the player may have mined since). The legacy
+  list in chat") and chat gets one line per kind. Blocks the apply takes down are not given back (#79: no). **Survival
+  undo** (#80, option 2): a survival apply's undo entry also keeps `placed` (the state it left at every changed
+  position) and `paid` (the bill); `/qc undo` in survival works only for such an entry and only while every
+  position still holds what the apply left (`QcUndoService.survivalRefusal`; so mined blocks are never paid back
+  twice), then restores the old blocks and gives the items back (`QcSurvival.give`, overflow dropped). Undo of a
+  creative apply or a forget, and every redo, stay creative-only. The legacy
   `/qc build` (`QcBuildService`) is still creative-only. Before K, the editor HUD's **bill** row (survival only,
   hidden while roles are unset) runs the same `QcSurvival.bill` on the client's level over the ghost preview's
   compile (`QcBlockPreview.bill`, recounted on a plan change and every 100 ticks; the inventory side every frame):

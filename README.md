@@ -6,7 +6,7 @@ Minecraft 1.20.1 mod for **Fabric** and **Forge**, built from one shared code ba
 
 QCCore is an Effortless-Building-style tool for **QC Units** (9x9x9 cells on an 8-block pitch that
 share their boundary planes). You queue up modifications as a **plan**, see them as wireframes and
-ghost blocks, and only then **apply** the whole plan to the world in one step (in creative, undoable; in survival when your inventory holds the blocks, which it uses up)
+ghost blocks, and only then **apply** the whole plan to the world in one step (undoable; in survival only when your inventory holds the blocks, which it uses up)
 or **export** it as a vanilla structure `.nbt`.
 
 The QC rules are those of **qckit** (`naromil/worldedit`: `builds/QCSYSTEM.md`, `quarterchunk/qckit/`), ported
@@ -103,7 +103,9 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
 6. **K** applies the plan to the world. Outside creative, the HUD's **bill** row says beforehand what K would
    take from your inventory, or which blocks are still missing (most missing first), and updates as you gather them (a plan over 1024 cells is too big to preview, so only K counts it). **/qc undo** (or "Undo apply" in the tools screen)
    reverts the last 10 applies (in memory; block-entity contents are not restored), and **/qc redo**
-   (or "Redo apply") puts an undone apply back until the next apply.
+   (or "Redo apply") puts an undone apply back until the next apply. In survival, undo works on an apply you
+   made in survival while every block it placed still stands as placed: it restores what was there and gives
+   back the blocks it took. Redo needs creative.
    **J** exports the plan as `.nbt` to the schematics folder, sparse by default, or with the clearing
    written as air. Saving over an existing file takes a second press.
 7. **M** toggles the ghost-block preview, **O** the wireframes (both also in the tools screen), **I** opens the lattice, layout import
