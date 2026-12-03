@@ -281,7 +281,19 @@ Server/client split:
   built parts to work with them, because we want them to look like as if they are built at the same time"). This
   narrows the rule above to standing buildings of *another* design. An apply stores with each qckit building cell
   the design signature `core/plan/Join.signature` (template, options, style name, chosen blocks; record key `p`,
-  0 = none, so scanned and legacy cells never join). `Join.join(plan, around)` adds every standing cell of the
+  0 = none, so scanned and legacy cells never join). Since T41 (2026-12-02) the record also keeps the design itself,
+  `core/plan/PartDesign` (spec + style blocks, key `b`; the client push writes each design once, `designs` + `bi`),
+  and the cell's door overrides (`o`) and room (`m`); `Surroundings.Part` carries them, `Join.join` restores them
+  on a joined part, and `Join.alone(plan, cells, around)` builds a rebuilt cell from what its record says stands.
+  **Built buildings back into the plan** (T41/T42): Pick aimed on a built unit sets the next new building's
+  design from the record (`PartDesign.adoptStyle`: the recorded style name if free or equal, else a style
+  with equal blocks, else a numbered copy, so an unchanged design keeps its signature and still joins); the
+  Road card's Pick aimed on a built road adds its recorded style (`RoadJoin.styleName`). Tweak on a built
+  unit runs `Join.takeBack` (the connected cells of that signature, `Surroundings.building`, become one plan
+  building with their flags, doors and rooms) and opens the tweak screen ("built building · K rebuilds N
+  units"). `Join.rebuilt` = joined cells + planned cells whose record keeps a design: their stale outside
+  blocks are taken down (`QcPlanService.stale`) and the preview draws them red. Cells without a recorded
+  design (scanned, older applies) say so and are left alone. `Join.join(plan, around)` adds every standing cell of the
   same signature that touches (6 faces) a plan building, and those connected to it, as units of that building
   with their recorded flags; apply (`QcPlanService`) and the block preview both compile the joined plan, so the
   standing part is cleared and rebuilt with the new one. Apply also takes back what the standing part wrote

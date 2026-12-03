@@ -10,6 +10,7 @@ import com.qccore.core.plan.Cell;
 import com.qccore.core.plan.Flags;
 import com.qccore.core.plan.Join;
 import com.qccore.core.plan.Modifiers;
+import com.qccore.core.plan.PartDesign;
 import com.qccore.core.plan.BuildingSpec;
 import com.qccore.core.plan.QcPlan;
 import com.qccore.core.plan.SmartCursor;
@@ -372,7 +373,26 @@ public final class QcInteraction {
 		QcPlan plan = QcClientState.plan;
 		if (plan.hasUnit(cell)) {
 			client.setScreen(new QcTweakScreen(cell));
-		} else if (plan.roads().containsKey(cell)) {
+			return;
+		}
+		// T42: a built building is taken back into the plan, whole, and K rebuilds it
+		Cell built = aimedBuilt(client);
+		if (built != null) {
+			if (builtDesign(built) == null) {
+				QcClientState.say("QC: can't tweak it: " + NO_DESIGN);
+				return;
+			}
+			Surroundings standing = QcSurroundings.of(QcClientState.nearbyUnits.values(), QcClientState.anchor);
+			String[] key = {null};
+			edit(() -> (key[0] = Join.takeBack(QcClientState.plan, standing, built)) != null);
+			if (key[0] != null && QcClientState.plan.hasUnit(built)) {
+				QcClientState.building = key[0];
+				QcClientState.design = QcClientState.plan.buildings().get(key[0]).copy();
+				client.setScreen(new QcTweakScreen(built));
+			}
+			return;
+		}
+		if (plan.roads().containsKey(cell)) {
 			QcClientState.say("QC: road pieces can't be tweaked yet; aim at a planned unit");
 		} else {
 			QcClientState.say("QC: aim at a planned unit to tweak it (a floor or line shape sets the bulk partition)");
@@ -635,6 +655,37 @@ public final class QcInteraction {
 	public static Cell aimedPlanRoad(Minecraft client) {
 		return aimedPlanCell(client, cell -> QcClientState.plan.roads().containsKey(cell));
 	}
+
+	/**
+	 * The first standing (built) building cell along the crosshair ray that no plan unit covers, or
+	 * {@code null}: the cell Pick aimed and Tweak take a built building from (T41/T42). Whether its record
+	 * keeps a design is for the caller to check ({@code Surroundings.parts()}).
+	 */
+	@Nullable
+	public static Cell aimedBuilt(Minecraft client) {
+		Surroundings standing = QcSurroundings.of(QcClientState.nearbyUnits.values(), QcClientState.anchor);
+		return aimedPlanCell(client, cell -> standing.buildings().contains(cell) && !QcClientState.plan.hasUnit(cell));
+	}
+
+	/** The first standing road cell along the crosshair ray that the plan doesn't use, or {@code null}. */
+	@Nullable
+	public static Cell aimedBuiltRoad(Minecraft client) {
+		Surroundings standing = QcSurroundings.of(QcClientState.nearbyUnits.values(), QcClientState.anchor);
+		return aimedPlanCell(client, cell -> standing.roads().contains(cell) && !QcClientState.plan.roads().containsKey(cell));
+	}
+
+	/** The design recorded on a standing building cell, or {@code null} (scanned, or built before designs were recorded). */
+	@Nullable
+	public static PartDesign builtDesign(Cell cell) {
+		if (cell == null) {
+			return null;
+		}
+		Surroundings.Part part = QcSurroundings.of(QcClientState.nearbyUnits.values(), QcClientState.anchor).parts().get(cell);
+		return part == null ? null : part.design();
+	}
+
+	/** What a built cell without a recorded design can't do, in one line. */
+	public static final String NO_DESIGN = "no design recorded for this building (found by /qc scan or built before 2026-12-02)";
 
 	@Nullable
 	private static Cell aimedPlanCell(Minecraft client, java.util.function.Predicate<Cell> wanted) {

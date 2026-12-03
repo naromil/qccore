@@ -44,7 +44,8 @@ public final class QcSurroundings {
             } else {
                 buildings.add(cell);
                 if (record.part() != 0) {
-                    parts.put(cell, new Surroundings.Part(record.part(), record.walls(), record.gates()));
+                    parts.put(cell, new Surroundings.Part(record.part(), record.walls(), record.gates(),
+                            record.design(), record.doorSet(), record.room()));
                 }
                 if (record.doors() != 0) {
                     doors.put(cell, record.doors() & 0xF);

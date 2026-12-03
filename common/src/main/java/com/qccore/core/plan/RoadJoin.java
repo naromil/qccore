@@ -52,7 +52,8 @@ public final class RoadJoin {
      * The name of {@code style} in the plan: a plan style with exactly these blocks if there is one,
      * otherwise a new {@code standing road N} style added to it.
      */
-    static String styleName(QcPlan plan, BlockChoice style) {
+    /** The plan style with these blocks, else a new {@code standing road N} holding a copy of them. */
+    public static String styleName(QcPlan plan, BlockChoice style) {
         for (Map.Entry<String, BlockChoice> entry : plan.styles().entrySet()) {
             if (entry.getValue().equals(style)) {
                 return entry.getKey();

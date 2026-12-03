@@ -63,14 +63,18 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
    for exactly the aimed cell.
 
    **LMB** cancels a shape in progress, otherwise erases the aimed cell. Walls, gates and open sides
-   between units are set with the **Tweak** tool (there are no Shift/Ctrl wall clicks).
+   between units are set with the **Tweak** tool (there are no Shift/Ctrl wall clicks). Tweak on a *built*
+   unit takes its whole building back into the plan with the design, walls, doors and rooms it was built
+   with; change it there (Tweak, Design…, Blocks…) and **K** rebuilds it. Buildings found by `/qc scan` or
+   built before 2026-12-02 have no recorded design and can't be taken back or picked.
 3. **Buildings and blocks** (tools screen): the top-right card holds the settings of the current tool and is
    titled after it. **Building** (building, assign and erase tools): the top row says which building the building tool
    adds to ("adding to: house B · 6 units", or "next unit: a new house"); **‹ ›** steps through the plan's
-   buildings, **New** makes the next unit start a new one, **Pick aimed** takes the building of the aimed unit.
+   buildings, **New** makes the next unit start a new one, **Pick aimed** takes the building of the aimed unit;
+   aimed at a *built* unit, the next unit starts a new building with that building's design and blocks.
    The line under the buttons says whether the active style still lacks blocks. **Road**: "‹ street · 12 cells ›"
    steps through the plan's road styles, **New** starts another ("street 2"), **Blocks…** opens the chooser on
-   that road style, **Pick aimed** takes the style of the aimed road, and the status line names the lanes
+   that road style, **Pick aimed** takes the style of the aimed road (planned or built), and the status line names the lanes
    still without a block. **Clear terrain**: the clear margin and the ground block. **Tweak**: the partition
    (walls, gates, open, design) a shape of two or more units sets inside it. **Template**: **Templates…**,
    the turn, and the template being stamped. **Design…** sets the

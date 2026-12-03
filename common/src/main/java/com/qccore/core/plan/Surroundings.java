@@ -30,9 +30,45 @@ public record Surroundings(Set<Cell> roads, Map<Cell, Integer> doors, Set<Cell> 
     /**
      * A standing building cell an earlier apply recorded: the {@link Join#signature design signature}
      * of the building it was built as, and its wall/gate flags (layer wire bits). A new building of the
-     * same design that touches it rebuilds it together with itself (see {@link Join}).
+     * same design that touches it rebuilds it together with itself (see {@link Join}). {@code design}
+     * (T41), {@code doorSet} (door override bits) and {@code room} are what the record keeps of the design
+     * and the cell's tweaks; {@code null}/0 for cells applied before they were recorded.
      */
-    public record Part(int signature, int walls, int gates) {
+    public record Part(int signature, int walls, int gates, PartDesign design, int doorSet, String room) {
+
+        public Part(int signature, int walls, int gates) {
+            this(signature, walls, gates, null, 0, null);
+        }
+    }
+
+    /**
+     * The standing cells of one building that {@code start} belongs to: {@code start} and every recorded
+     * part of the same design signature connected to it through a face (any layer), in flood order;
+     * empty when {@code start} has no recorded design.
+     */
+    public java.util.List<Cell> building(Cell start) {
+        Part first = parts.get(start);
+        java.util.List<Cell> out = new java.util.ArrayList<>();
+        if (first == null || first.design() == null) {
+            return out;
+        }
+        Set<Cell> seen = new HashSet<>();
+        java.util.ArrayDeque<Cell> queue = new java.util.ArrayDeque<>();
+        queue.add(start);
+        seen.add(start);
+        int[][] faces = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {0, -1, 0}};
+        while (!queue.isEmpty()) {
+            Cell cell = queue.poll();
+            out.add(cell);
+            for (int[] f : faces) {
+                Cell next = cell.offset(f[0], f[1], f[2]);
+                Part part = parts.get(next);
+                if (part != null && part.signature() == first.signature() && seen.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
+        return out;
     }
 
     /** (dx, dz) of the four sides in bit order N, E, S, W. */

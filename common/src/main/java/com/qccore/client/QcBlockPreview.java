@@ -238,7 +238,7 @@ public final class QcBlockPreview {
 	 */
 	private static Map<BlockPos, BlockState> takenDown(BlockGetter level, QcPlan planned, QcPlan joined,
 			Surroundings around, PlanCompiler.Compiled compiled) {
-		Set<Cell> rebuilt = Join.joined(planned, joined);
+		Set<Cell> rebuilt = Join.rebuilt(planned, joined, around);
 		Set<Cell> roads = new HashSet<>(RoadJoin.join(joined, around).roads().keySet());
 		roads.removeAll(joined.roads().keySet());
 		if (rebuilt.isEmpty() && roads.isEmpty()) {

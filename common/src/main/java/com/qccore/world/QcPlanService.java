@@ -8,6 +8,7 @@ import com.qccore.core.plan.BlockBill;
 import com.qccore.core.plan.Cell;
 import com.qccore.core.plan.ComponentMask;
 import com.qccore.core.plan.Join;
+import com.qccore.core.plan.PartDesign;
 import com.qccore.core.plan.PlanCompiler;
 import com.qccore.core.plan.QcPlan;
 import com.qccore.core.plan.RoadJoin;
@@ -60,7 +61,8 @@ public final class QcPlanService {
         Surroundings around = QcSurroundings.of(QcUnitIndex.get(level).units(level.dimension().location()).values(), anchor);
         // standing parts of the same building are rebuilt with the new part (Join)
         QcPlan plan = Join.join(planned, around);
-        int rebuilt = Join.joined(planned, plan).size();
+        Set<Cell> rebuiltCells = Join.rebuilt(planned, plan, around);
+        int rebuilt = rebuiltCells.size();
         PlanCompiler.Compiled compiled = PlanCompiler.compile(plan, palette, anchor, around);
         if (!compiled.problems().isEmpty()) {
             return new QcResult(false, QcResult.first(compiled.problems()));
@@ -92,7 +94,7 @@ public final class QcPlanService {
         ResourceLocation dimension = world.dimension().location();
         Map<BlockPos, BlockState> undo = new LinkedHashMap<>();
         if (rebuilt > 0) {
-            QcWorldOps.clearBlocks(world, stale(world, plan, Join.joined(planned, plan), palette, anchor, around, compiled), undo);
+            QcWorldOps.clearBlocks(world, stale(world, plan, rebuiltCells, palette, anchor, around, compiled), undo);
         }
         QcWorldOps.clearBlocks(world, compiled.air(), undo);
         // next to a standing building only natural terrain goes; its decoration and roof stay (T32)
@@ -111,7 +113,11 @@ public final class QcPlanService {
                 Cell cell = Cell.of(entry.getKey(), layer);
                 int part = District.generates(plan, cell) ? Join.signature(plan, plan.building(cell)) : 0;
                 // the doors too, so later plans keep the cell in front free and road decor out of the approach
-                index.put(dimension, origin, QcUnitRecord.of(origin, entry.getValue(), part, compiled.doors().getOrDefault(cell, 0)));
+                // and the design itself with the cell's door overrides and room, so the building can be copied
+                // or taken back into a plan and rebuilt as it is (T41/T42)
+                PartDesign design = part == 0 ? null : PartDesign.of(plan, plan.building(cell));
+                index.put(dimension, origin, QcUnitRecord.of(origin, entry.getValue(), part, compiled.doors().getOrDefault(cell, 0),
+                        design, part == 0 ? 0 : plan.doors().getOrDefault(cell, 0), part == 0 ? null : plan.room(cell)));
             }
         }
         // Road cells are recorded too, with their road style, so a later plan joins them without a
@@ -139,7 +145,7 @@ public final class QcPlanService {
         String message = "applied plan: " + planned.summary() + " at " + anchor.toShortString() + ", "
                 + undo.size() + " block(s) changed (/qc undo reverts it)";
         if (rebuilt > 0) {
-            message += "; rebuilt " + rebuilt + " standing unit(s) of the same building so the parts join";
+            message += "; rebuilt " + rebuilt + " standing unit(s) of the same building";
         }
         if (bill != null) {
             message += "; used " + bill.total() + " block(s) from your inventory (undo needs creative)";
@@ -243,7 +249,7 @@ public final class QcPlanService {
             BlockPos anchor, Surroundings around, PlanCompiler.Compiled joined) {
         Set<BlockPos> cells = new HashSet<>(fullOrigins(plan, anchor));
         List<BlockPos> out = new ArrayList<>();
-        PlanCompiler.Compiled alone = PlanCompiler.compile(Join.alone(plan, rebuilt), palette, anchor, around);
+        PlanCompiler.Compiled alone = PlanCompiler.compile(Join.alone(plan, rebuilt, around), palette, anchor, around);
         for (Map.Entry<BlockPos, BlockState> entry : alone.blocks().entrySet()) {
             BlockPos pos = entry.getKey();
             if (!joined.blocks().containsKey(pos) && !insideCells(cells, pos, anchor)

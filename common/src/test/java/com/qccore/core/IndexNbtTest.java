@@ -103,6 +103,44 @@ class IndexNbtTest {
         assertEquals(new QcUnitRecord(plain, 0, 0).toNbt(), read.units(OVERWORLD).get(plain).toNbt(), "no p key when there is no design");
     }
 
+    private static com.qccore.core.plan.PartDesign design(String wall) {
+        com.qccore.core.plan.BuildingSpec spec = new com.qccore.core.plan.BuildingSpec("house", "brick");
+        spec.options.put("roof", "gable");
+        BlockChoice style = new BlockChoice(Roles.BUILDING);
+        style.set("frame", "minecraft:spruce_log");
+        style.set("wall", "minecraft:" + wall);
+        return new com.qccore.core.plan.PartDesign(spec, style);
+    }
+
+    @Test
+    void anAppliedPartKeepsItsDesignDoorsAndRoom() {
+        QcUnitIndex index = new QcUnitIndex();
+        BlockPos part = new BlockPos(0, 64, 0);
+        QcUnit unit = new QcUnit();
+        index.put(OVERWORLD, part, QcUnitRecord.of(part, unit, 77, 0b0100, design("bricks"), 0b0001_0010, "hollow"));
+
+        QcUnitRecord read = QcUnitIndex.read(index.save(new CompoundTag())).units(OVERWORLD).get(part);
+        assertEquals(design("bricks"), read.design());
+        assertEquals("gable", read.design().spec().options.get("roof"));
+        assertEquals(0b0001_0010, read.doorSet());
+        assertEquals("hollow", read.room());
+        assertEquals(design("bricks").signature(), design("bricks").signature());
+        assertFalse(new QcUnitRecord(part, 0, 0).toNbt().contains("b"), "no b key when no design was recorded");
+    }
+
+    @Test
+    void thePushWritesEachDesignOnce() {
+        QcUnit unit = new QcUnit();
+        List<QcUnitRecord> records = List.of(
+                QcUnitRecord.of(new BlockPos(0, 64, 0), unit, 1, 0, design("bricks"), 0, null),
+                QcUnitRecord.of(new BlockPos(8, 64, 0), unit, 1, 0, design("bricks"), 0, "floorless"),
+                QcUnitRecord.of(new BlockPos(16, 64, 0), unit, 2, 0, design("stone"), 0b10, null),
+                new QcUnitRecord(new BlockPos(24, 64, 0), 0, 0));
+        CompoundTag pushed = QcUnitRecord.writeAll(records);
+        assertEquals(2, pushed.getList("designs", 10).size());
+        assertEquals(records, QcUnitRecord.readAll(pushed));
+    }
+
     private static BlockChoice roadStyle(String paving) {
         BlockChoice style = new BlockChoice(Roles.ROAD);
         for (int lane = 1; lane <= 4; lane++) {

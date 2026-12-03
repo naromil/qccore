@@ -156,7 +156,26 @@ public class QcTweakScreen extends Screen {
 		String key = plan.building(this.cell);
 		BuildingSpec spec = key == null ? null : plan.buildings().get(key);
 		String where = "unit " + this.cell.x() + ", " + this.cell.layer() + ", " + this.cell.z();
-		return spec == null ? where : where + " · " + spec.template + " " + key + " (" + QcToolsScreen.units(plan, key) + ")";
+		if (spec == null) {
+			return where;
+		}
+		int built = builtUnits(plan, key);
+		return built > 0 ? "built building · K rebuilds " + built + " unit" + (built == 1 ? "" : "s") + " · " + spec.template + " " + key
+				: where + " · " + spec.template + " " + key + " (" + QcToolsScreen.units(plan, key) + ")";
+	}
+
+	/** Units of building {@code key} that stand built with a recorded design (taken back by the tweak tool, T42). */
+	private static int builtUnits(QcPlan plan, String key) {
+		Map<Cell, com.qccore.core.plan.Surroundings.Part> parts = com.qccore.world.QcSurroundings
+				.of(QcClientState.nearbyUnits.values(), QcClientState.anchor).parts();
+		int n = 0;
+		for (Map.Entry<Cell, String> entry : plan.unitBuildings().entrySet()) {
+			com.qccore.core.plan.Surroundings.Part part = parts.get(entry.getKey());
+			if (key.equals(entry.getValue()) && part != null && part.design() != null) {
+				n++;
+			}
+		}
+		return n;
 	}
 
 	private Cell neighbour(UnitSide side) {

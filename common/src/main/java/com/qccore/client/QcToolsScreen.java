@@ -2,6 +2,7 @@ package com.qccore.client;
 
 import com.qccore.core.plan.BuildShape;
 import com.qccore.core.plan.Cell;
+import com.qccore.core.plan.PartDesign;
 import com.qccore.core.plan.Modifiers;
 import com.qccore.core.plan.QcPlan;
 import com.qccore.client.QcUi.Chip;
@@ -45,6 +46,12 @@ public class QcToolsScreen extends Screen {
 	private Cell aimedUnit;
 	/** The planned road cell under the crosshair when the screen opened (for the Road card's Pick aimed). */
 	private Cell aimedRoad;
+	/** A built building cell under the crosshair when the screen opened and no planned unit was (T41). */
+	private Cell aimedBuilt;
+	/** A built road cell under the crosshair when the screen opened and no planned road was (T41 pick 4). */
+	private Cell aimedBuiltRoad;
+	/** What the last Pick aimed on a built unit did; the HUD is hidden behind the screen. */
+	private String pickNote;
 	/** A word the Road card shows on its status line after a click (the HUD is hidden behind the screen). */
 	private String roadNote;
 	/** What the last Copy layer press did ("Layer 3 ✓", "Layer 2 empty"); the HUD is hidden behind the screen. */
@@ -80,6 +87,8 @@ public class QcToolsScreen extends Screen {
 		this.cursorCell = this.minecraft == null ? null : QcInteraction.target(this.minecraft);
 		this.aimedUnit = this.minecraft == null ? null : QcInteraction.aimedPlanUnit(this.minecraft);
 		this.aimedRoad = this.minecraft == null ? null : QcInteraction.aimedPlanRoad(this.minecraft);
+		this.aimedBuilt = this.minecraft == null || this.aimedUnit != null ? null : QcInteraction.aimedBuilt(this.minecraft);
+		this.aimedBuiltRoad = this.minecraft == null || this.aimedRoad != null ? null : QcInteraction.aimedBuiltRoad(this.minecraft);
 		this.margin = QcClientState.plan.clearMargin;
 		this.left = this.width / 2 - COLUMN - GAP / 2;
 		this.right = this.width / 2 + GAP / 2;
@@ -291,18 +300,35 @@ public class QcToolsScreen extends Screen {
 			commit();
 			this.minecraft.setScreen(new QcBlockChooserScreen(this));
 		}).accent(QcUi.OK).tip("Choose the block of every role of every style, and save or load kits"));
+		PartDesign built = QcInteraction.builtDesign(this.aimedBuilt);
 		this.addRenderableWidget(new Chip(this.right + 8 + 2 * third, y, third, CHIP_H, "Pick aimed", () -> {
 			String key = this.aimedUnit == null ? null : QcClientState.plan.building(this.aimedUnit);
 			if (key != null) {
 				QcClientState.building = key;
 				QcClientState.design = QcClientState.plan.buildings().get(key).copy();
+			} else if (built != null) {
+				// T41: a built unit's recorded design becomes the design of the next new building
+				String[] style = {null};
+				QcInteraction.editFromScreen(() -> {
+					int before = QcClientState.plan.styles().hashCode();
+					style[0] = built.adoptStyle(QcClientState.plan);
+					return QcClientState.plan.styles().hashCode() != before;
+				});
+				QcClientState.building = null;
+				QcClientState.design = built.specFor(style[0]);
+				this.pickNote = "next unit: a new " + built.spec().template + " in '" + style[0] + "'";
+			} else if (this.aimedBuilt != null) {
+				this.pickNote = QcInteraction.NO_DESIGN;
 			}
 		}).selected(() -> this.aimedUnit != null
 				&& QcClientState.activeBuilding() != null
 				&& java.util.Objects.equals(QcClientState.building, QcClientState.plan.building(this.aimedUnit)))
-				.tip(this.aimedUnit == null ? "Aim at a planned unit before opening this screen"
-						: "Make building " + QcClientState.plan.building(this.aimedUnit)
-								+ " (the aimed unit's) the active one"));
+				.tip(this.aimedUnit != null ? "Make building " + QcClientState.plan.building(this.aimedUnit)
+						+ " (the aimed unit's) the active one"
+						: built != null ? "Start a new building with the aimed built " + built.spec().template
+								+ "'s design and blocks (style '" + built.spec().style + "')"
+						: this.aimedBuilt != null ? "The aimed building has " + QcInteraction.NO_DESIGN
+						: "Aim at a planned or built unit before opening this screen"));
 	}
 
 	/**
@@ -331,16 +357,33 @@ public class QcToolsScreen extends Screen {
 				this.minecraft.setScreen(new QcBlockChooserScreen(this, QcClientState.roadStyle));
 			}
 		}).accent(QcUi.OK).tip("Choose the blocks of this road style's lanes"));
+		com.qccore.core.qc.BlockChoice builtRoad = this.aimedBuiltRoad == null ? null
+				: com.qccore.world.QcSurroundings.of(QcClientState.nearbyUnits.values(), QcClientState.anchor)
+						.roadStyles().get(this.aimedBuiltRoad);
 		this.addRenderableWidget(new Chip(this.right + 6 + half, y, half, CHIP_H, "Pick aimed", () -> {
 			String style = this.aimedRoad == null ? null : QcClientState.plan.roads().get(this.aimedRoad);
 			if (style != null) {
 				QcClientState.roadStyle = style;
 				this.roadNote = null;
+			} else if (builtRoad != null) {
+				// T41 pick 4: a built road's record keeps its style; lay it (a plan style with the same blocks, or a copy)
+				String[] name = {null};
+				QcInteraction.editFromScreen(() -> {
+					int before = QcClientState.plan.styles().size();
+					name[0] = com.qccore.core.plan.RoadJoin.styleName(QcClientState.plan, builtRoad);
+					return QcClientState.plan.styles().size() != before;
+				});
+				QcClientState.roadStyle = name[0];
+				this.roadNote = "laying the built road's style '" + name[0] + "'";
+			} else if (this.aimedBuiltRoad != null) {
+				this.roadNote = "no style recorded for this road (found by /qc scan or laid before 2026-11-22)";
 			}
 		}).selected(() -> this.aimedRoad != null
 				&& QcClientState.roadStyle.equals(QcClientState.plan.roads().get(this.aimedRoad)))
-				.tip(this.aimedRoad == null ? "Aim at a planned road before opening this screen"
-						: "Lay the style of the aimed road (" + QcClientState.plan.roads().get(this.aimedRoad) + ")"));
+				.tip(this.aimedRoad != null ? "Lay the style of the aimed road (" + QcClientState.plan.roads().get(this.aimedRoad) + ")"
+						: builtRoad != null ? "Lay the style the aimed built road was laid with"
+						: this.aimedBuiltRoad != null ? "The aimed road has no recorded style (scanned or laid before 2026-11-22)"
+						: "Aim at a planned or built road before opening this screen"));
 	}
 
 	/** Clear terrain card: the clear margin and the ground block (moved here from the old Terrain panel). */
@@ -434,8 +477,8 @@ public class QcToolsScreen extends Screen {
 		int statusY = this.top + body + 2 * ROW + 3;
 		switch (this.card) {
 			case BUILDING -> {
-				status = styleStatus();
-				colour = missingRoles() > 0 ? QcUi.WARN : QcUi.MUTED;
+				status = this.pickNote != null ? this.pickNote : styleStatus();
+				colour = this.pickNote != null || missingRoles() > 0 ? QcUi.WARN : QcUi.MUTED;
 			}
 			case ROAD -> {
 				status = this.roadNote != null ? this.roadNote : roadStatus();

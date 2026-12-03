@@ -86,6 +86,13 @@ public final class Join {
                     out.addUnit(next, building);
                     QcUnit unit = out.units().layer(next.layer()).get(next.pos());
                     LayersCodec.apply(unit, part.walls(), part.gates());
+                    // and the cell's own door overrides and room, when the record kept them
+                    if (part.doorSet() != 0) {
+                        out.doors().put(next, part.doorSet());
+                    }
+                    if (part.room() != null) {
+                        out.setRoom(next, part.room());
+                    }
                     queue.add(next);
                 }
             }
@@ -100,9 +107,44 @@ public final class Join {
      * now the new part, a roof end that is now a ridge).
      */
     public static QcPlan alone(QcPlan joined, Set<Cell> cells) {
+        return alone(joined, cells, Surroundings.NONE);
+    }
+
+    /**
+     * As {@link #alone(QcPlan, Set)}, but a cell whose record keeps its design ({@link Surroundings.Part#design()},
+     * T41) is built from that recorded design, flags, door overrides and room: what actually stands, even
+     * when the plan now gives the cell another design (a built building taken back into the plan and
+     * changed, T42). Cells without a recorded design use the plan's building, as before.
+     */
+    public static QcPlan alone(QcPlan joined, Set<Cell> cells, Surroundings around) {
         QcPlan out = new QcPlan();
         Set<String> used = new HashSet<>();
+        Set<Cell> plain = new java.util.LinkedHashSet<>();
         for (Cell cell : cells) {
+            Surroundings.Part part = around.parts().get(cell);
+            if (part == null || part.design() == null) {
+                plain.add(cell);
+                continue;
+            }
+            String key = "standing " + Integer.toHexString(part.signature());
+            if (!out.buildings().containsKey(key)) {
+                BuildingSpec spec = part.design().spec().copy();
+                spec.style = key;
+                out.buildings().put(key, spec);
+                if (part.design().style() != null) {
+                    out.styles().put(key, part.design().style().copy());
+                }
+            }
+            out.addUnit(cell, key);
+            LayersCodec.apply(out.units().layer(cell.layer()).get(cell.pos()), part.walls(), part.gates());
+            if (part.doorSet() != 0) {
+                out.doors().put(cell, part.doorSet());
+            }
+            if (part.room() != null) {
+                out.setRoom(cell, part.room());
+            }
+        }
+        for (Cell cell : plain) {
             String building = joined.building(cell);
             out.addUnit(cell, building);
             used.add(building);
@@ -120,6 +162,65 @@ public final class Join {
         }
         out.decorDensity = 0;
         return out;
+    }
+
+    /**
+     * The standing cells an apply of {@code planned} (joined to {@code joined}) rebuilds: the ones
+     * {@link #join} added, and planned units on a standing cell whose record keeps its design (a built
+     * building taken back into the plan, T42). What these wrote outside their cells when built is taken
+     * back where the new build doesn't write it again.
+     */
+    public static Set<Cell> rebuilt(QcPlan planned, QcPlan joined, Surroundings around) {
+        Set<Cell> out = joined(planned, joined);
+        for (Cell cell : planned.unitBuildings().keySet()) {
+            Surroundings.Part part = around.parts().get(cell);
+            if (part != null && part.design() != null) {
+                out.add(cell);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Takes a built building back into the plan (T42, review #82): every standing cell of the building
+     * {@code start} belongs to ({@link Surroundings#building}) becomes a unit of one plan building with the
+     * recorded design, wall/gate flags, door overrides and room, so the tweak and design screens edit it
+     * and an apply rebuilds it. A plan building with the same design is reused; cells the plan already
+     * uses are skipped. Returns the building key, or {@code null} when {@code start} has no recorded design.
+     */
+    public static String takeBack(QcPlan plan, Surroundings around, Cell start) {
+        java.util.List<Cell> cells = around.building(start);
+        if (cells.isEmpty()) {
+            return null;
+        }
+        PartDesign design = around.parts().get(start).design();
+        BuildingSpec spec = design.specFor(design.adoptStyle(plan));
+        String key = null;
+        for (Map.Entry<String, BuildingSpec> entry : plan.buildings().entrySet()) {
+            if (entry.getValue().equals(spec)) {
+                key = entry.getKey();
+                break;
+            }
+        }
+        if (key == null) {
+            key = plan.nextBuildingKey();
+            plan.buildings().put(key, spec);
+        }
+        for (Cell cell : cells) {
+            if (plan.hasUnit(cell) || plan.roads().containsKey(cell) || plan.clears().contains(cell)) {
+                continue;
+            }
+            Surroundings.Part part = around.parts().get(cell);
+            plan.addUnit(cell, key);
+            LayersCodec.apply(plan.units().layer(cell.layer()).get(cell.pos()), part.walls(), part.gates());
+            if (part.doorSet() != 0) {
+                plan.doors().put(cell, part.doorSet());
+            }
+            if (part.room() != null) {
+                plan.setRoom(cell, part.room());
+            }
+        }
+        return key;
     }
 
     /** The standing cells {@link #join} added to {@code plan} to give {@code joined}. */

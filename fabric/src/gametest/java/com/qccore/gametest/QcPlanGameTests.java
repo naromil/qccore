@@ -584,6 +584,67 @@ public class QcPlanGameTests implements FabricGameTest {
         ctx.succeed();
     }
 
+    /**
+     * T41/T42: an apply records each cell's design; a plan that takes the built house back from its
+     * records (Join.takeBack, the tweak tool's path) and changes its wall block rebuilds it, block for
+     * block, like the house built fresh with that wall, and the records then name the new design.
+     */
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void aBuiltHouseTakenBackFromItsRecordsIsRebuilt(GameTestHelper ctx) {
+        ServerLevel world = ctx.getLevel();
+        BlockPos built = ctx.absolutePos(BlockPos.ZERO).offset(0, 40, 1700);
+        BlockPos fresh = built.offset(0, 0, 64);
+        clearIndex(world, built);
+        clearIndex(world, fresh);
+        BlockPalette palette = new BlockPalette();
+        Defaults.applyTo(palette);
+        ServerPlayer player = ctx.makeMockServerPlayerInLevel();
+        ResourceLocation dimension = world.dimension().location();
+
+        QcResult first = QcPlanService.apply(player, built, twoStoreyHouse("bricks", 0, 2), palette);
+        QcResult reference = QcPlanService.apply(player, fresh, twoStoreyHouse("stone_bricks", 0, 2), palette);
+        if (!first.ok() || !reference.ok()) {
+            throw new AssertionError("apply was refused: " + first.message() + " / " + reference.message());
+        }
+        QcUnitRecord record = QcUnitIndex.get(world).units(dimension).get(built.offset(0, 8, 0));
+        if (record == null || record.design() == null || !"bricks".equals(BlockStrip.id(record.design().style().get("wall")))) {
+            throw new AssertionError("the record kept no design: " + record);
+        }
+
+        com.qccore.core.plan.Surroundings around = com.qccore.world.QcSurroundings.of(
+                QcUnitIndex.get(world).units(dimension).values(), built);
+        QcPlan plan = new QcPlan();
+        String key = com.qccore.core.plan.Join.takeBack(plan, around, new Cell(1, 2, 0));
+        if (key == null || plan.unitBuildings().size() != 4) {
+            throw new AssertionError("takeBack did not bring the whole house: " + plan.unitBuildings());
+        }
+        plan.styles().get(plan.buildings().get(key).style).set("wall", "stone_bricks");
+        QcResult again = QcPlanService.apply(player, built, plan, palette);
+        if (!again.ok() || !again.message().contains("rebuilt 4 standing unit(s)")) {
+            throw new AssertionError("the taken-back house was not rebuilt: " + again.message());
+        }
+        for (BlockPos p : BlockPos.betweenClosed(built.offset(-3, 5, -3), built.offset(8 * 2 + 3, 8 * 3 + 6, 8 + 3))) {
+            BlockState got = world.getBlockState(p);
+            BlockState want = world.getBlockState(p.offset(0, 0, 64));
+            if (!got.equals(want)) {
+                throw new AssertionError("the rebuilt house differs from a fresh one at +" + p.subtract(built).toShortString()
+                        + ": " + got + " vs " + want);
+            }
+        }
+        QcUnitRecord after = QcUnitIndex.get(world).units(dimension).get(built.offset(0, 8, 0));
+        if (after == null || after.design() == null || !"stone_bricks".equals(BlockStrip.id(after.design().style().get("wall")))) {
+            throw new AssertionError("the record still names the old design: " + after);
+        }
+        ctx.succeed();
+    }
+
+    /** Block ids as styles hold them, without the namespace. */
+    private static final class BlockStrip {
+        static String id(String id) {
+            return id == null ? null : id.startsWith("minecraft:") ? id.substring(10) : id;
+        }
+    }
+
     /** A two-storey qckit house over cells x0..x1-1 (layers 1 and 2), no road, no decor. */
     private static QcPlan twoStoreyHouse(String wall, int x0, int x1) {
         QcPlan plan = new QcPlan();
