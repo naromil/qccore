@@ -45,7 +45,7 @@ public final class District {
      */
     public record Result(Map<BlockPos, String> blocks, List<String> problems, List<String> notes,
                          Map<String, Set<String>> reached, Map<String, Set<String>> missing, Map<Cell, Integer> doors,
-                         Set<BlockPos> cleared) {
+                         Set<BlockPos> cleared, Map<Cell, com.qccore.core.UnitSide> stairs) {
     }
 
     private District() {
@@ -206,7 +206,7 @@ public final class District {
         };
         RoadStairs.Result stairs = RoadStairs.plan(roadStyles,
                 cell -> !plan.hasUnit(cell) && !standingBuildings.contains(cell) && !standingRoads.contains(cell),
-                doorColumns);
+                doorColumns, plan::roadStair);
         notes.addAll(stairs.notes());
         if (!stairs.missing().isEmpty()) {
             for (Map.Entry<Cell, BlockChoice> entry : roadStyles.entrySet()) {
@@ -414,7 +414,7 @@ public final class District {
         }
         Set<BlockPos> cleared = new HashSet<>(stairs.cleared());
         cleared.removeAll(out.keySet());
-        return new Result(out, problems, notes, reached, missing, doors, cleared);
+        return new Result(out, problems, notes, reached, missing, doors, cleared, stairs.climbs());
     }
 
     /** Whether a stair of {@code stairs} is laid in road style {@code name} (so its flight role is needed). */

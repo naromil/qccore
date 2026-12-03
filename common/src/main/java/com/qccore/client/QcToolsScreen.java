@@ -350,17 +350,27 @@ public class QcToolsScreen extends Screen {
 		this.addRenderableWidget(new Chip(this.right + 4 + inner - newW, y, newW, CHIP_H, "New", this::newRoadStyle)
 				.tip("Start a new road style (no blocks yet) for the next roads"));
 		y += ROW;
-		int half = (inner - 2) / 2;
-		this.addRenderableWidget(new Chip(this.right + 4, y, half, CHIP_H, "Blocks…", () -> {
+		this.addRenderableWidget(new Chip(this.right + 4, y, third, CHIP_H, "Blocks…", () -> {
 			commit();
 			if (ensureRoadStyle()) {
 				this.minecraft.setScreen(new QcBlockChooserScreen(this, QcClientState.roadStyle));
 			}
 		}).accent(QcUi.OK).tip("Choose the blocks of this road style's lanes"));
+		// T43 #83 pick 2: the flight block is always in view, with how a stair comes about
+		this.addRenderableWidget(new Chip(this.right + 6 + third, y, third, CHIP_H, "", () -> {
+			commit();
+			if (ensureRoadStyle()) {
+				this.minecraft.setScreen(new QcBlockChooserScreen(this, QcClientState.roadStyle));
+			}
+		}).label(QcToolsScreen::flightLabel).accent(QcUi.color(QcTool.ROAD))
+				.tip("The steps of a road stair (the road style's flight role). A street meeting a road one layer up "
+						+ "and one cell ahead, or stacked right over it, gets a stair; Tweak on a road cell sets "
+						+ "never / side / straight or switchback"));
+		int half = third;
 		com.qccore.core.qc.BlockChoice builtRoad = this.aimedBuiltRoad == null ? null
 				: com.qccore.world.QcSurroundings.of(QcClientState.nearbyUnits.values(), QcClientState.anchor)
 						.roadStyles().get(this.aimedBuiltRoad);
-		this.addRenderableWidget(new Chip(this.right + 6 + half, y, half, CHIP_H, "Pick aimed", () -> {
+		this.addRenderableWidget(new Chip(this.right + 8 + 2 * third, y, half, CHIP_H, "Pick aimed", () -> {
 			String style = this.aimedRoad == null ? null : QcClientState.plan.roads().get(this.aimedRoad);
 			if (style != null) {
 				QcClientState.roadStyle = style;
@@ -656,7 +666,24 @@ public class QcToolsScreen extends Screen {
 		if (style != null && !style.kind().equals(com.qccore.core.qc.Roles.ROAD)) {
 			return "'" + QcClientState.roadStyle + "' is a " + style.kind() + " style → New";
 		}
-		return QcToolCards.roadStatus(roadMissing());
+		java.util.Set<String> missing = roadMissing();
+		int stairs = QcBlockPreview.stairs().size();
+		if (missing.isEmpty() && stairs > 0) {
+			String flight = style == null ? null : style.get("flight");
+			return stairs + " level change" + (stairs == 1 ? "" : "s") + " → stair" + (stairs == 1 ? "" : "s")
+					+ " (flight: " + (flight == null ? "none" : QcUi.shortId(flight)) + ")";
+		}
+		if (missing.isEmpty() && !QcClientState.plan.roads().isEmpty()) {
+			return "a road one layer up beside a street makes a stair";
+		}
+		return QcToolCards.roadStatus(missing);
+	}
+
+	/** The Road card's flight chip: "flight: oak stairs" or "flight: —". */
+	private static String flightLabel() {
+		com.qccore.core.qc.BlockChoice style = QcClientState.plan.styles().get(QcClientState.roadStyle);
+		String flight = style == null ? null : style.get("flight");
+		return "flight: " + (flight == null ? "—" : QcUi.shortId(flight));
 	}
 
 	/** Steps the road tool's style through the plan's road styles; with one or none it says so on the card. */

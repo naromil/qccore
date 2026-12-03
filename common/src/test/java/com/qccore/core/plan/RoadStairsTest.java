@@ -76,6 +76,67 @@ class RoadStairsTest {
         }
     }
 
+    private static QcPlan climb() {
+        QcPlan plan = new QcPlan();
+        plan.styles().put("street", street(true));
+        for (int x = 0; x <= 3; x++) {
+            plan.roads().put(new Cell(x, 1, 0), "street");
+        }
+        for (int x = 3; x <= 5; x++) {
+            plan.roads().put(new Cell(x, 2, 0), "street");
+        }
+        return plan;
+    }
+
+    @Test
+    void aStairCellCanTakeLanesOneToThreeOrBeKeptLevel() throws Exception {
+        // #83 pick 3: lanes 1-3 instead of 5-7
+        QcPlan low = climb();
+        assertTrue(low.setRoadStair(new Cell(2, 1, 0), RoadStair.of(false, RoadStair.SIDE_LOW, 0)));
+        Map<BlockPos, String> b = District.build(low).blocks();
+        assertEquals(24, steps(b));
+        for (int z = 1; z <= 3; z++) {
+            assertTrue(b.get(new BlockPos(16, 9, z)).startsWith("minecraft:road_stairs[facing=east,half=bottom"), "z " + z);
+        }
+        assertFalse(b.getOrDefault(new BlockPos(16, 9, 6), "").startsWith("minecraft:road_stairs"));
+        Set<BlockPos> reach = walk(b, new BlockPos(4, 9, 6), 40);
+        assertTrue(reach.stream().anyMatch(p -> p.getY() == 17 && p.getX() >= 32), "the upper street is reachable");
+
+        // never on the stair cell: the pair is linked by the next cell instead, a switchback under the upper street
+        QcPlan never = climb();
+        never.setRoadStair(new Cell(2, 1, 0), RoadStair.of(true, 0, 0));
+        Map<BlockPos, String> moved = District.build(never).blocks();
+        assertEquals(12, steps(moved), "a switchback instead");
+        assertTrue(moved.keySet().stream().noneMatch(p -> p.getX() > 16 && p.getX() < 24 && p.getY() > 8
+                && moved.get(p).startsWith("minecraft:road_stairs")), "nothing climbs in the cell set to never");
+        // never on both: no stair, and the note says why
+        never.setRoadStair(new Cell(3, 1, 0), RoadStair.of(true, 0, 0));
+        District.Result result = District.build(never);
+        assertEquals(0, steps(result.blocks()));
+        assertTrue(result.notes().stream().anyMatch(n -> n.contains("set to never")), result.notes().toString());
+
+        // only a straight stair wanted under the stacked cell, only a switchback on the stair cell: none
+        QcPlan kind = climb();
+        kind.setRoadStair(new Cell(2, 1, 0), RoadStair.of(false, 0, RoadStair.SWITCHBACK));
+        kind.setRoadStair(new Cell(3, 1, 0), RoadStair.of(false, 0, RoadStair.STRAIGHT));
+        assertEquals(0, steps(District.build(kind).blocks()));
+    }
+
+    @Test
+    void stairSettingsTravelWithThePlan() {
+        QcPlan plan = climb();
+        Cell cell = new Cell(2, 1, 0);
+        int value = RoadStair.of(false, RoadStair.SIDE_LOW, RoadStair.STRAIGHT);
+        plan.setRoadStair(cell, value);
+        assertFalse(plan.setRoadStair(new Cell(9, 1, 9), value), "no road there");
+        assertEquals(value, com.qccore.core.nbt.PlanCodec.fromNbt(com.qccore.core.nbt.PlanCodec.toNbt(plan)).roadStair(cell));
+        assertEquals(value, plan.copy().roadStair(cell));
+        assertEquals(value, plan.transformed(1, false, false, 0, 0, 0).roadStairs().values().iterator().next(), "a turn keeps the side");
+        assertEquals(RoadStair.of(false, RoadStair.SIDE_HIGH, RoadStair.STRAIGHT),
+                plan.transformed(0, true, false, 0, 0, 0).roadStairs().values().iterator().next(), "a mirror swaps it");
+        assertEquals("lanes 1-3 · straight", RoadStair.describe(value));
+    }
+
     @Test
     void aStreetStackedOverAnotherIsReachedByASwitchbackBesideALevelLane() throws Exception {
         QcPlan plan = new QcPlan();

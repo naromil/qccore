@@ -19,7 +19,7 @@ import net.minecraft.nbt.Tag;
  *  "buildings":{key: {"template","style","options":{k: v}}}, "styles":{name: {"kind","blocks":{role: id}}},
  *  "masks":[{"x","y","z","m"}], "doors":[{"x","y","z","d": here bits 0-3 | never bits 4-7}] (optional),
  *  "rooms":[{"x","y","z","r": floorless | hollow | hollow_roof}] (optional), "clears":[{"x","y","z"}], "clearMargin":int, "ground":String,
- *  "roads":[{"x","y","z","s":style}], "decorStyle":String, "decorDensity":0..100, "decorSeed":int}
+ *  "roads":[{"x","y","z","s":style}], "roadStairs":[{"x","y","z","v": RoadStair bits}] (optional), "decorStyle":String, "decorDensity":0..100, "decorSeed":int}
  * </pre>
  * {@code y} is the editor layer. Masks (legacy units only) equal to all nine components are not
  * written.
@@ -91,6 +91,17 @@ public final class PlanCodec {
             roads.add(road);
         }
         tag.put("roads", roads);
+        ListTag stairs = new ListTag();
+        for (Map.Entry<Cell, Integer> entry : plan.roadStairs().entrySet()) {
+            if (entry.getValue() != 0 && plan.roads().containsKey(entry.getKey())) {
+                CompoundTag stair = cell(entry.getKey());
+                stair.putInt("v", entry.getValue());
+                stairs.add(stair);
+            }
+        }
+        if (!stairs.isEmpty()) {
+            tag.put("roadStairs", stairs);
+        }
         return tag;
     }
 
@@ -158,6 +169,11 @@ public final class PlanCodec {
         for (int i = 0; i < roads.size(); i++) {
             CompoundTag road = roads.getCompound(i);
             plan.roads().put(cell(road), road.getString("s"));
+        }
+        ListTag stairs = tag.getList("roadStairs", Tag.TAG_COMPOUND);
+        for (int i = 0; i < stairs.size(); i++) {
+            CompoundTag stair = stairs.getCompound(i);
+            plan.setRoadStair(cell(stair), stair.getInt("v") & 0x1F);    // cells without a road are dropped
         }
         CompoundTag old = tag.getCompound("roadStyles");
         for (String name : old.getAllKeys()) {

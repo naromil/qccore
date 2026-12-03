@@ -110,6 +110,12 @@ public final class QcBlockPreview {
 		return roles == null ? Map.of() : roles.doors();
 	}
 
+	/** The plan's road stair cells and the way each climbs (T43 #83 pick 1); empty when too big to compile. */
+	public static Map<Cell, com.qccore.core.UnitSide> stairs() {
+		ensureRoles();
+		return roles == null ? Map.of() : roles.stairs();
+	}
+
 	/** Per style, every role the plan's buildings and roads reach. */
 	public static Map<String, java.util.Set<String>> reached() {
 		ensureRoles();

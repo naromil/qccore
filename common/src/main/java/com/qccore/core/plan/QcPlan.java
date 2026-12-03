@@ -52,6 +52,8 @@ public final class QcPlan {
     private final Map<Cell, Integer> doors = new LinkedHashMap<>();
     /** Bigger rooms per unit: {@link #FLOORLESS}, {@link #HOLLOW} or {@link #HOLLOW_ROOF}. */
     private final Map<Cell, String> rooms = new LinkedHashMap<>();
+    /** Road cell -> its stair setting ({@link RoadStair}); a cell without one is automatic. */
+    private final Map<Cell, Integer> roadStairs = new LinkedHashMap<>();
     private final Set<Cell> clears = new LinkedHashSet<>();
     private final Map<Cell, String> roads = new LinkedHashMap<>();
     private final Map<Cell, String> unitBuildings = new LinkedHashMap<>();
@@ -149,6 +151,25 @@ public final class QcPlan {
         }
         String old = kind == null ? rooms.remove(cell) : rooms.put(cell, kind);
         return !java.util.Objects.equals(old, kind);
+    }
+
+    /** Road cell -> {@link RoadStair} setting; the codec's view, use {@link #setRoadStair} to edit. */
+    public Map<Cell, Integer> roadStairs() {
+        return roadStairs;
+    }
+
+    /** The stair setting of a road cell ({@link RoadStair}); 0 = automatic. */
+    public int roadStair(Cell cell) {
+        return roads.containsKey(cell) ? roadStairs.getOrDefault(cell, 0) : 0;
+    }
+
+    /** Sets a road cell's stair setting (0 = automatic). Returns whether anything changed; a cell with no road is left alone. */
+    public boolean setRoadStair(Cell cell, int value) {
+        if (!roads.containsKey(cell)) {
+            return false;
+        }
+        Integer old = value == 0 ? roadStairs.remove(cell) : roadStairs.put(cell, value);
+        return (old == null ? 0 : old) != value;
     }
 
     public Set<Cell> clears() {
@@ -313,6 +334,7 @@ public final class QcPlan {
         copy.masks.putAll(masks);
         copy.doors.putAll(doors);
         copy.rooms.putAll(rooms);
+        copy.roadStairs.putAll(roadStairs);
         copy.unitBuildings.putAll(unitBuildings);
         buildings.forEach((k, v) -> copy.buildings.put(k, v.copy()));
         copy.clears.addAll(clears);
@@ -431,6 +453,11 @@ public final class QcPlan {
         for (Map.Entry<Cell, String> entry : roads.entrySet()) {
             out.roads.put(transform.apply(entry.getKey()), entry.getValue());
         }
+        // a stair's side is relative to its climb, so only a mirror changes it
+        boolean mirror = transform.mirrorX() ^ transform.mirrorZ();
+        for (Map.Entry<Cell, Integer> entry : roadStairs.entrySet()) {
+            out.roadStairs.put(transform.apply(entry.getKey()), mirror ? RoadStair.mirrored(entry.getValue()) : entry.getValue());
+        }
         styles.forEach((k, v) -> out.styles.put(k, v.copy()));
         out.decorStyle = decorStyle;
         out.decorDensity = decorDensity;
@@ -481,6 +508,12 @@ public final class QcPlan {
                 removeUnit(entry.getKey());
             }
             roads.put(entry.getKey(), entry.getValue());
+            Integer stair = other.roadStairs.get(entry.getKey());
+            if (stair == null) {
+                roadStairs.remove(entry.getKey());
+            } else {
+                roadStairs.put(entry.getKey(), stair);
+            }
         }
         other.styles.forEach((k, v) -> styles.putIfAbsent(k, v.copy()));
         if ((decorStyle == null || decorStyle.isBlank()) && other.decorStyle != null && !other.decorStyle.isBlank()) {

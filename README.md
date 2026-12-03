@@ -74,8 +74,11 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
    aimed at a *built* unit, the next unit starts a new building with that building's design and blocks.
    The line under the buttons says whether the active style still lacks blocks. **Road**: "‹ street · 12 cells ›"
    steps through the plan's road styles, **New** starts another ("street 2"), **Blocks…** opens the chooser on
-   that road style, **Pick aimed** takes the style of the aimed road (planned or built), and the status line names the lanes
-   still without a block. **Clear terrain**: the clear margin and the ground block. **Tweak**: the partition
+   that road style, **flight** shows (and opens) the block of its stairs, **Pick aimed** takes the style of the
+   aimed road (planned or built), and the status line names the lanes still without a block, or how many level
+   changes get stairs. A street meeting a road one layer up and one cell ahead (or stacked right over it) climbs
+   to it by a stair; stair cells are outlined in amber with an arrow up. **Tweak** on a planned road cell sets
+   its stair: auto or never, lanes 5-7 or 1-3, straight or switchback. **Clear terrain**: the clear margin and the ground block. **Tweak**: the partition
    (walls, gates, open, design) a shape of two or more units sets inside it. **Template**: **Templates…**,
    the turn, and the template being stamped. **Design…** sets the
    template and its overrides: roof (hip, gable, gambrel, mansard, flat, garden, none; rise and ridge),

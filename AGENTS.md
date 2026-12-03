@@ -93,7 +93,14 @@ the original QCSimple-port spec, is no longer in the repo.)
   over a cell gets a **switchback** (2+2 runs, 4-wide landing, a well in the upper paving) beside a 3-wide level
   lane. One stair per pair of connected streets; the steps are the road style's optional `flight` role, reported
   missing only when a plan has a level change; decor keeps out of `RoadStairs.Result.columns`. qckit's road.py
-  has no layers, so this one is QCCore-only for now.
+  has no layers, so this one is QCCore-only for now. **Stair controls** (T43, review #83 picks 1 2 3): per road cell
+  `QcPlan.roadStairs` (`core/plan/RoadStair` bits: never, side 5-7/1-3, kind straight/switchback; PlanCodec key
+  `"roadStairs"`, optional; copied, merged, and mirrored with its side swapped) is read by `RoadStairs.plan(...,
+  settings)`: a never cell gets no stair (the pair may still be linked by another cell; the note says "set to
+  never"), a side or kind limits the choice. `District.Result.stairs` (= `RoadStairs.Result.climbs`, cell -> way
+  up) feeds the overlay (amber box + ramp arrow per stair cell, `QcOverlayRenderer.drawStair`) and the Road card
+  ("2 level changes → stairs (flight: …)", else the hint, and an always-visible **flight** chip). Tweak on a
+  planned road cell opens `QcRoadTweakScreen`.
 - **Domain:** a **QC Unit** is a 9x9x9 block cell with a 7x7x7 interior. Units are spaced **8 blocks apart** on every
   axis, so neighbours *share* the boundary plane (local `0` of one unit is local `8` of the next); unit origins
   satisfy `x = 8*dx + anchorX` (same for `y`, `z`) and unit-local `(x, y, z)` lands at `absX = dx*8 + x`,

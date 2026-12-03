@@ -375,6 +375,11 @@ public final class QcInteraction {
 			client.setScreen(new QcTweakScreen(cell));
 			return;
 		}
+		if (plan.roads().containsKey(cell)) {
+			// T43 #83 pick 3: a planned road cell's stair settings
+			client.setScreen(new QcRoadTweakScreen(cell));
+			return;
+		}
 		// T42: a built building is taken back into the plan, whole, and K rebuilds it
 		Cell built = aimedBuilt(client);
 		if (built != null) {
@@ -392,11 +397,7 @@ public final class QcInteraction {
 			}
 			return;
 		}
-		if (plan.roads().containsKey(cell)) {
-			QcClientState.say("QC: road pieces can't be tweaked yet; aim at a planned unit");
-		} else {
-			QcClientState.say("QC: aim at a planned unit to tweak it (a floor or line shape sets the bulk partition)");
-		}
+		QcClientState.say("QC: aim at a planned or built unit, or a planned road, to tweak it (a floor or line shape sets the bulk partition)");
 	}
 
 	/** Runs a plan edit; when it changed something, the plan before it becomes an undo step. */

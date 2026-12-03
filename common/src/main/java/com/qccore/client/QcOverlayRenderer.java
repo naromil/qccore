@@ -208,6 +208,62 @@ public final class QcOverlayRenderer {
 					origin.getX() + 8.0, origin.getY() + 1.02, origin.getZ() + 8.0,
 					QcTool.ROAD.red, QcTool.ROAD.green, QcTool.ROAD.blue, LAYER_OPAQUE_ALPHA);
 		}
+		// T43 #83 pick 1: a road stair cell gets its own outline and an arrow up the way it climbs
+		for (Map.Entry<Cell, UnitSide> stair : QcBlockPreview.stairs().entrySet()) {
+			BlockPos origin = QcInteraction.cellOrigin(stair.getKey().pos(), stair.getKey().layer());
+			if (far(camera, origin)) {
+				continue;
+			}
+			drawStair(matrices, vertices, origin, stair.getValue());
+		}
+	}
+
+	private static final float STAIR_RED = 1.0F;
+	private static final float STAIR_GREEN = 0.72F;
+	private static final float STAIR_BLUE = 0.18F;
+
+	/** A stair cell: an amber box round the cell and a ramp arrow from the floor behind to the floor above ahead. */
+	private static void drawStair(PoseStack matrices, VertexConsumer vertices, BlockPos origin, UnitSide climb) {
+		double x0 = origin.getX(), y0 = origin.getY(), z0 = origin.getZ();
+		LevelRenderer.renderLineBox(matrices, vertices, x0 + 0.6, y0 + 1.04, z0 + 0.6, x0 + 8.4, y0 + 8.4, z0 + 8.4,
+				STAIR_RED, STAIR_GREEN, STAIR_BLUE, LAYER_OPAQUE_ALPHA);
+		// the ramp, in the cell's middle, from along 1 (y 1) to along 8 (y 8), then the head
+		double[] from = at(origin, climb, 1.0, 4.5);
+		double[] to = at(origin, climb, 8.0, 4.5);
+		double[] left = at(origin, climb, 6.5, 3.0);
+		double[] right = at(origin, climb, 6.5, 6.0);
+		line(matrices, vertices, from[0], y0 + 1.2, from[1], to[0], y0 + 8.6, to[1]);
+		line(matrices, vertices, left[0], y0 + 7.1, left[1], to[0], y0 + 8.6, to[1]);
+		line(matrices, vertices, right[0], y0 + 7.1, right[1], to[0], y0 + 8.6, to[1]);
+	}
+
+	/** (x, z) of a point {@code along} the climb from the plane behind and {@code across} it, in world blocks. */
+	private static double[] at(BlockPos origin, UnitSide climb, double along, double across) {
+		double x = origin.getX(), z = origin.getZ();
+		return switch (climb) {
+			case EAST -> new double[]{x + along, z + across};
+			case WEST -> new double[]{x + 9.0 - along, z + 9.0 - across};
+			case SOUTH -> new double[]{x + 9.0 - across, z + along};
+			case NORTH -> new double[]{x + across, z + 9.0 - along};
+		};
+	}
+
+	/** One line segment in stair colour: a vertex pair in the lines render type, its normal along the segment. */
+	private static void line(PoseStack matrices, VertexConsumer vertices, double ax, double ay, double az,
+			double bx, double by, double bz) {
+		com.mojang.blaze3d.vertex.PoseStack.Pose pose = matrices.last();
+		float dx = (float) (bx - ax), dy = (float) (by - ay), dz = (float) (bz - az);
+		float len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
+		if (len < 1.0E-4F) {
+			return;
+		}
+		dx /= len;
+		dy /= len;
+		dz /= len;
+		vertices.vertex(pose.pose(), (float) ax, (float) ay, (float) az).color(STAIR_RED, STAIR_GREEN, STAIR_BLUE, LAYER_OPAQUE_ALPHA)
+				.normal(pose.normal(), dx, dy, dz).endVertex();
+		vertices.vertex(pose.pose(), (float) bx, (float) by, (float) bz).color(STAIR_RED, STAIR_GREEN, STAIR_BLUE, LAYER_OPAQUE_ALPHA)
+				.normal(pose.normal(), dx, dy, dz).endVertex();
 	}
 
 	/**

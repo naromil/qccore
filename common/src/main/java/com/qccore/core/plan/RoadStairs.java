@@ -44,7 +44,8 @@ public final class RoadStairs {
 
     /** What the stairs add to a road network. */
     public record Result(Map<BlockPos, String> blocks, Set<BlockPos> cleared, Map<Integer, Set<UnitPos>> joined,
-                         Map<Integer, Set<Long>> columns, Set<String> missing, List<String> notes, Set<Cell> stairCells) {
+                         Map<Integer, Set<Long>> columns, Set<String> missing, List<String> notes, Set<Cell> stairCells,
+                         Map<Cell, UnitSide> climbs) {
 
         /** Cells of {@code layer} the street there opens a mouth toward (the cell over a stair cell). */
         public Set<UnitPos> joined(int layer) {
@@ -63,6 +64,16 @@ public final class RoadStairs {
      * @param openings door-approach columns per layer, which a stair never takes
      */
     public static Result plan(Map<Cell, BlockChoice> roads, Predicate<Cell> free, Function<Integer, Set<Long>> openings) {
+        return plan(roads, free, openings, cell -> 0);
+    }
+
+    /**
+     * As {@link #plan(Map, Predicate, Function)}, with each road cell's {@link RoadStair} setting: a cell set to
+     * never gets no stair, a side keeps the flight to lanes 5-7 or 1-3, a kind allows only the straight stair
+     * cell or only the switchback (T43, review #83 pick 3).
+     */
+    public static Result plan(Map<Cell, BlockChoice> roads, Predicate<Cell> free, Function<Integer, Set<Long>> openings,
+            Function<Cell, Integer> settings) {
         Map<BlockPos, String> blocks = new LinkedHashMap<>();
         Set<BlockPos> cleared = new HashSet<>();
         Map<Integer, Set<UnitPos>> joined = new HashMap<>();
@@ -73,6 +84,7 @@ public final class RoadStairs {
         Set<Long> linked = new HashSet<>();
         Map<Long, Cell> wanted = new LinkedHashMap<>();
         Set<Cell> stairCells = new HashSet<>();
+        Map<Cell, UnitSide> climbs = new LinkedHashMap<>();
         List<Cell> order = new ArrayList<>(roads.keySet());
         order.sort((a, b) -> a.layer() != b.layer() ? Integer.compare(a.layer(), b.layer())
                 : a.x() != b.x() ? Integer.compare(a.x(), b.x()) : Integer.compare(a.z(), b.z()));
@@ -80,15 +92,34 @@ public final class RoadStairs {
             Cell above = new Cell(r.x(), r.layer() + 1, r.z());
             Plan made = null;
             Cell upper = null;
+            int setting = settings.apply(r);
+            int sideWanted = RoadStair.side(setting);
+            int kindWanted = RoadStair.kind(setting);
+            if (RoadStair.never(setting)) {
+                // the user keeps this cell level; note the wish so the pair may still be linked elsewhere
+                if (roads.containsKey(above)) {
+                    wanted.putIfAbsent(pair(group, r, above), r);
+                } else if (free.test(above)) {
+                    for (UnitSide d : UnitSide.values()) {
+                        if (roads.containsKey(step(above, d))) {
+                            wanted.putIfAbsent(pair(group, r, step(above, d)), r);
+                        }
+                    }
+                }
+                continue;
+            }
             if (roads.containsKey(above)) {
+                if (kindWanted == RoadStair.STRAIGHT) {
+                    continue;
+                }
                 // a street stacked right over this one: a switchback
                 upper = above;
                 if (linked.contains(pair(group, r, upper))) {
                     continue;
                 }
                 wanted.putIfAbsent(pair(group, r, upper), r);
-                made = switchback(r, roads, openings);
-            } else if (free.test(above)) {
+                made = switchback(r, roads, openings, sideWanted);
+            } else if (free.test(above) && kindWanted != RoadStair.SWITCHBACK) {
                 // a street one layer up and one cell ahead: a stair cell climbing to it
                 for (UnitSide d : UnitSide.values()) {
                     Cell ahead = step(above, d);
@@ -97,7 +128,7 @@ public final class RoadStairs {
                     }
                     upper = ahead;
                     wanted.putIfAbsent(pair(group, r, upper), r);
-                    made = straight(r, d, roads, openings);
+                    made = straight(r, d, roads, openings, sideWanted);
                     if (made != null) {
                         joined.computeIfAbsent(above.layer(), k -> new HashSet<>()).add(above.pos());
                         break;
@@ -110,6 +141,7 @@ public final class RoadStairs {
             // one stair links two streets: the other cells of the same pair stay level
             linked.add(pair(group, r, upper));
             stairCells.add(r);
+            climbs.put(r, made.climb);
             BlockChoice style = roads.get(r);
 
             String flight = style.get("flight");
@@ -138,10 +170,11 @@ public final class RoadStairs {
         wanted.forEach((key, r) -> {
             if (!linked.contains(key)) {
                 notes.add("road " + r.x() + ", " + r.layer() + ", " + r.z() + ": the street one layer up gets no stair here"
-                        + " (a stair needs the street to come in from behind, a side with no side street or door, and the cell over it empty)");
+                        + (RoadStair.never(settings.apply(r)) ? " (set to never)"
+                        : " (a stair needs the street to come in from behind, a side with no side street or door, and the cell over it empty)"));
             }
         });
-        return new Result(blocks, cleared, joined, columns, missing, notes, stairCells);
+        return new Result(blocks, cleared, joined, columns, missing, notes, stairCells, climbs);
     }
 
     /** A stair's blocks ("@E,bottom" = the flight role facing east, "#2" = lane 2's floor), air and columns. */
@@ -149,6 +182,8 @@ public final class RoadStairs {
         final Map<BlockPos, String> blocks = new LinkedHashMap<>();
         final Set<BlockPos> cleared = new HashSet<>();
         final Map<Integer, Set<Long>> columns = new HashMap<>();
+        /** The way the stair climbs (a switchback's first run). */
+        UnitSide climb;
 
         void column(int layer, BlockPos p) {
             columns.computeIfAbsent(layer, k -> new HashSet<>()).add(RoadKit.key(p.getX(), p.getZ()));
@@ -160,17 +195,21 @@ public final class RoadStairs {
      * door approach (lanes 5-7 first). Needs the street to come in from behind on this layer (the first step's
      * mouth) and the cell over this one empty.
      */
-    private static Plan straight(Cell r, UnitSide d, Map<Cell, BlockChoice> roads, Function<Integer, Set<Long>> openings) {
+    private static Plan straight(Cell r, UnitSide d, Map<Cell, BlockChoice> roads, Function<Integer, Set<Long>> openings, int sideWanted) {
         if (!roads.containsKey(step(r, opp(d)))) {
             return null;
         }
         int layer = r.layer();
         for (int[] cross : new int[][]{{5, 6, 7}, {1, 2, 3}}) {
+            if (sideWanted != 0 && (cross[0] == 5) != (sideWanted == RoadStair.SIDE_HIGH)) {
+                continue;
+            }
             UnitSide sideArm = cross[0] == 5 ? right(d) : opp(right(d));
             if (roads.containsKey(step(r, sideArm))) {
                 continue;
             }
             Plan plan = new Plan();
+            plan.climb = d;
             boolean ok = true;
             for (int c : cross) {
                 for (int along = -2; along <= 9 && ok; along++) {
@@ -212,15 +251,19 @@ public final class RoadStairs {
      * half landing turns, run two (the next 2 columns) climbs three more back onto the street above, through a
      * well in its paving. Four columns of the 7; the other three stay a level lane.
      */
-    private static Plan switchback(Cell r, Map<Cell, BlockChoice> roads, Function<Integer, Set<Long>> openings) {
+    private static Plan switchback(Cell r, Map<Cell, BlockChoice> roads, Function<Integer, Set<Long>> openings, int sideWanted) {
         int layer = r.layer();
         for (UnitSide d : new UnitSide[]{UnitSide.EAST, UnitSide.SOUTH, UnitSide.WEST, UnitSide.NORTH}) {
             for (int[] cross : new int[][]{{7, 6, 5, 4}, {1, 2, 3, 4}}) {
+                if (sideWanted != 0 && (cross[0] == 7) != (sideWanted == RoadStair.SIDE_HIGH)) {
+                    continue;
+                }
                 UnitSide sideArm = cross[0] == 7 ? right(d) : opp(right(d));
                 if (roads.containsKey(step(r, sideArm))) {
                     continue;
                 }
                 Plan plan = new Plan();
+                plan.climb = d;
                 boolean ok = true;
                 for (int c : cross) {
                     for (int along = 1; along <= 7 && ok; along++) {

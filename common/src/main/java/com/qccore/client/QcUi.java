@@ -113,6 +113,17 @@ public final class QcUi {
 	}
 
 	/** A short label for the tool tiles. */
+	/** A block id for a small label: no namespace, no states, underscores as spaces ("oak stairs"). */
+	public static String shortId(String id) {
+		String base = id;
+		int bracket = base.indexOf('[');
+		if (bracket >= 0) {
+			base = base.substring(0, bracket);
+		}
+		int colon = base.indexOf(':');
+		return base.substring(colon + 1).replace('_', ' ');
+	}
+
 	public static String shortName(QcTool tool) {
 		return switch (tool) {
 			case UNITS -> "building";
@@ -131,7 +142,8 @@ public final class QcUi {
 			case UNITS -> "Building: add QC units to the active building (a new one if none is active)";
 			case ERASE -> "Erase: remove planned units, roads and cleared cells";
 			case ASSIGN -> "Assign: move planned units into the active building";
-			case TWEAK -> "Tweak: click a planned or built unit to set each side's partition, door and room\n"
+			case TWEAK -> "Tweak: click a planned or built unit to set each side's partition, door and room,\n"
+					+ "or a planned road cell for its stair (never, side, straight or switchback)\n"
 					+ "(a built building comes back into the plan whole; K rebuilds it);\n"
 					+ "with a shape of 2+ units, set the bulk partition (" + partitionName(QcClientState.tweakPartition) + ") inside it";
 			case CLEAR -> "Clear terrain: carve the cells, level the floor if a ground block is set";
