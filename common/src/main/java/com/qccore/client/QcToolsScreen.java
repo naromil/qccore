@@ -434,7 +434,7 @@ public class QcToolsScreen extends Screen {
 		for (int i = 0; i < rooms.length; i++) {
 			String room = rooms[i];
 			this.addRenderableWidget(new Chip(this.right + 4 + i * (quarter + 2), y, quarter, CHIP_H,
-					QcTweakScreen.roomName(room), () -> {
+					room == null ? "unit" : QcPlan.FLOORLESS.equals(room) ? "no floor" : QcPlan.HOLLOW.equals(room) ? "hollow" : "to roof", () -> {
 						QcClientState.tweakRoom = room;
 						QcClientState.tweakRoomBulk = true;
 					})
