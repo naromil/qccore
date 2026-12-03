@@ -437,7 +437,7 @@ public final class QcInteraction {
 				boolean changed = false;
 				for (Cell cell : valid) {
 					if (!plan.hasUnit(cell)) {
-						plan.roads().remove(cell);
+						plan.removeRoad(cell);
 						plan.addUnit(cell, building);
 						changed = true;
 					}
@@ -534,7 +534,7 @@ public final class QcInteraction {
 				plan.removeUnit(cell);
 				changed = true;
 			}
-			changed |= plan.roads().remove(cell) != null;
+			changed |= plan.removeRoad(cell) != null;
 			changed |= plan.clears().remove(cell);
 		}
 		plan.pruneBuildings();

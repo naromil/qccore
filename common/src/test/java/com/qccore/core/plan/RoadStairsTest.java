@@ -138,6 +138,25 @@ class RoadStairsTest {
     }
 
     @Test
+    void anErasedRoadTakesItsStairSettingWithIt() {
+        QcPlan plan = climb();
+        Cell cell = new Cell(2, 1, 0);
+        plan.setRoadStair(cell, RoadStair.of(true, 0, 0));
+        String style = plan.roads().get(cell);
+        assertEquals(style, plan.removeRoad(cell));
+        assertTrue(plan.roadStairs().isEmpty());
+        plan.roads().put(cell, style);
+        assertEquals(0, plan.roadStair(cell), "a road laid again starts automatic");
+
+        // a merged unit over a road cell drops the road and its setting too
+        plan.setRoadStair(cell, RoadStair.of(true, 0, 0));
+        QcPlan unit = new QcPlan();
+        unit.addUnit(cell, "a");
+        plan.merge(unit);
+        assertTrue(plan.roadStairs().isEmpty());
+    }
+
+    @Test
     void aStreetStackedOverAnotherIsReachedByASwitchbackBesideALevelLane() throws Exception {
         QcPlan plan = new QcPlan();
         plan.styles().put("street", street(true));

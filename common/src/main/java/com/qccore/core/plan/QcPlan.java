@@ -179,6 +179,15 @@ public final class QcPlan {
         return roads.containsKey(cell) ? roadStairs.getOrDefault(cell, 0) : 0;
     }
 
+    /**
+     * Takes the road off a cell with its stair setting, so a road laid there later starts automatic again
+     * (a hidden "never" or side would otherwise come back with it). Returns the road's style, or {@code null}.
+     */
+    public String removeRoad(Cell cell) {
+        roadStairs.remove(cell);
+        return roads.remove(cell);
+    }
+
     /** Sets a road cell's stair setting (0 = automatic). Returns whether anything changed; a cell with no road is left alone. */
     public boolean setRoadStair(Cell cell, int value) {
         if (!roads.containsKey(cell)) {
@@ -514,7 +523,7 @@ public final class QcPlan {
                 } else {
                     unitBuildings.put(cell, building);
                 }
-                roads.remove(cell);
+                removeRoad(cell);
             }
         }
         other.buildings.forEach((k, v) -> buildings.putIfAbsent(k, v.copy()));
