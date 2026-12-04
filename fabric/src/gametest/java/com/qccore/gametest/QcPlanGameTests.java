@@ -488,6 +488,22 @@ public class QcPlanGameTests implements FabricGameTest {
             throw new AssertionError("a survival undo over a mined block was not refused: " + mined.message());
         }
         world.setBlock(post, postState, net.minecraft.world.level.block.Block.UPDATE_ALL);
+        // the same block in another state still stands as placed: a door the player opened doesn't block the undo
+        BlockPos door = null;
+        for (java.util.Map.Entry<BlockPos, BlockState> placed : compiled.blocks().entrySet()) {
+            if (placed.getValue().getBlock() instanceof net.minecraft.world.level.block.DoorBlock && door == null) {
+                door = placed.getKey();
+            }
+        }
+        if (door == null) {
+            throw new AssertionError("the survival house has no door to open");
+        }
+        BlockState shut = world.getBlockState(door);
+        world.setBlock(door, shut.setValue(net.minecraft.world.level.block.DoorBlock.OPEN, !shut.getValue(
+                net.minecraft.world.level.block.DoorBlock.OPEN)), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        if (world.getBlockState(door).equals(shut)) {
+            throw new AssertionError("the door at " + door.toShortString() + " did not open");
+        }
         QcResult undone = com.qccore.world.QcUndoService.undo(player);
         if (!undone.ok() || !undone.message().contains("given back")) {
             throw new AssertionError("a survival undo of an untouched build was refused: " + undone.message());
@@ -513,6 +529,32 @@ public class QcPlanGameTests implements FabricGameTest {
         assertRefused(QcPlanService.apply(adventurer, anchor.offset(0, 0, 40), plan, palette), QcPlanService.NO_BUILDING);
         clearIndex(world, anchor.offset(8, 8, 8));
         ctx.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void survivalUndoToleratesNaturalChanges(GameTestHelper ctx) {
+        BlockState fence = Blocks.OAK_FENCE.defaultBlockState();
+        checkStands(true, fence.setValue(net.minecraft.world.level.block.FenceBlock.EAST, true), fence, "a fence joined to a neighbour");
+        checkStands(true, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, 3),
+                Blocks.OAK_LEAVES.defaultBlockState(), "leaves with a new distance");
+        checkStands(true, Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.DIRT.defaultBlockState(), "grass spread onto placed dirt");
+        checkStands(true, Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState(), "placed grass covered into dirt");
+        checkStands(true, Blocks.FARMLAND.defaultBlockState(), Blocks.DIRT.defaultBlockState(), "placed dirt tilled");
+        checkStands(true, Blocks.WEATHERED_CUT_COPPER.defaultBlockState(), Blocks.CUT_COPPER.defaultBlockState(), "weathered cut copper");
+        checkStands(true, Blocks.WAXED_EXPOSED_COPPER.defaultBlockState(), Blocks.COPPER_BLOCK.defaultBlockState(), "waxed exposed copper");
+        checkStands(true, Blocks.CAVE_AIR.defaultBlockState(), Blocks.AIR.defaultBlockState(), "cave air in a cleared cell");
+        checkStands(false, Blocks.AIR.defaultBlockState(), Blocks.OAK_PLANKS.defaultBlockState(), "a mined block");
+        checkStands(false, Blocks.DIRT.defaultBlockState(), Blocks.OAK_PLANKS.defaultBlockState(), "a different block in its place");
+        checkStands(false, Blocks.TORCH.defaultBlockState(), Blocks.AIR.defaultBlockState(), "a torch in a cleared cell");
+        checkStands(false, Blocks.CUT_COPPER.defaultBlockState(), Blocks.COPPER_BLOCK.defaultBlockState(), "cut copper for a copper block");
+        checkStands(false, Blocks.STONE.defaultBlockState(), Blocks.DIRT.defaultBlockState(), "stone for placed dirt");
+        ctx.succeed();
+    }
+
+    private static void checkStands(boolean expected, BlockState now, BlockState placed, String what) {
+        if (com.qccore.world.QcUndoService.standsAsPlaced(now, placed) != expected) {
+            throw new AssertionError(what + ": expected " + (expected ? "to stand as placed" : "to count as changed"));
+        }
     }
 
     /** A survival player with a real (embedded) connection, so chat messages to it go somewhere. */

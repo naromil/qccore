@@ -109,8 +109,9 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
    take from your inventory, or which blocks are still missing (most missing first), and updates as you gather them (a plan over 1024 cells is too big to preview, so only K counts it). **/qc undo** (or "Undo apply" in the tools screen)
    reverts the last 10 applies (in memory; block-entity contents are not restored), and **/qc redo**
    (or "Redo apply") puts an undone apply back until the next apply. In survival, undo works on an apply you
-   made in survival while every block it placed still stands as placed: it restores what was there and gives
-   back the blocks it took. Redo needs creative.
+   made in survival while every block it placed still stands (opened doors, grass spreading onto dirt, leaves,
+   fences joining and weathered copper are fine; a mined block or something new in a cleared space is not): it
+   restores what was there and gives back the blocks it took. Redo needs creative.
    **J** exports the plan as `.nbt` to the schematics folder, sparse by default, or with the clearing
    written as air. Saving over an existing file takes a second press.
 7. **M** toggles the ghost-block preview, **O** the wireframes (both also in the tools screen), **I** opens the lattice, layout import

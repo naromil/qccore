@@ -10,11 +10,17 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.HoneycombItem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -31,8 +37,9 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p><b>Survival undo</b> (review #80, option 2): an apply made in survival also remembers what it placed
  * ({@code placed}: the state it left at every position it changed) and the items it took ({@code paid}). A
- * survival player may undo it only while every one of those positions still holds exactly what the apply
- * left there, so blocks mined since can't be paid back a second time; the undo then restores the old blocks
+ * survival player may undo it only while every one of those positions still holds what the apply left there
+ * ({@link #standsAsPlaced}: the same block in any state, or after a natural change like dirt to grass), so
+ * blocks mined since can't be paid back a second time; the undo then restores the old blocks
  * and gives the items back (what doesn't fit is dropped at the player's feet). Applies made in creative,
  * {@code /qc forget} and redo stay creative-only.
  */
@@ -188,19 +195,64 @@ public final class QcUndoService {
         }
         int changed = 0;
         BlockPos first = null;
+        BlockState firstNow = null;
         for (Map.Entry<BlockPos, BlockState> placed : entry.placed().entrySet()) {
-            if (!world.getBlockState(placed.getKey()).equals(placed.getValue())) {
+            BlockState now = world.getBlockState(placed.getKey());
+            if (!standsAsPlaced(now, placed.getValue())) {
                 changed++;
                 if (first == null) {
                     first = placed.getKey();
+                    firstNow = now;
                 }
             }
         }
         if (changed > 0) {
             return new QcResult(false, "can't undo in survival: " + changed + " block(s) of that apply changed since (first at "
-                    + first.toShortString() + "), and its blocks would be paid back twice");
+                    + first.toShortString() + ", now " + BuiltInRegistries.BLOCK.getKey(firstNow.getBlock()).getPath()
+                    + "), and its blocks would be paid back twice");
         }
         return null;
+    }
+
+    /**
+     * Whether {@code now} still counts as the block a survival apply left there ({@code placed}), so undoing it can't pay
+     * an item back twice: the same block in any state (a door the player opened, leaves whose distance changed, a fence
+     * or pane joined to a new neighbour, a stair reshaped, snowy grass), or the same block after a change the world or
+     * the player makes without taking it out: dirt, grass, mycelium, podzol, farmland and paths turning into each
+     * other, and copper weathering or being waxed. A mined block, a different block put in its place, or anything
+     * standing where the apply cleared to air still counts as changed.
+     */
+    public static boolean standsAsPlaced(BlockState now, BlockState placed) {
+        if (now.equals(placed)) {
+            return true;
+        }
+        Block a = now.getBlock();
+        Block b = placed.getBlock();
+        if (now.isAir() || placed.isAir()) {
+            return now.isAir() && placed.isAir();
+        }
+        if (a == b) {
+            return true;
+        }
+        if (SOIL.contains(a) && SOIL.contains(b)) {
+            return true;
+        }
+        Block copperA = copperFirst(a);
+        Block copperB = copperFirst(b);
+        return copperA != null && copperA == copperB;
+    }
+
+    /** Soil blocks that grass spreading, covering, hoes and shovels turn into each other. */
+    private static final Set<Block> SOIL = Set.of(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.MYCELIUM, Blocks.PODZOL,
+            Blocks.FARMLAND, Blocks.DIRT_PATH);
+
+    /** The unwaxed, unweathered copper block {@code block} is a stage of, or {@code null} when it isn't copper. */
+    private static Block copperFirst(Block block) {
+        Block unwaxed = HoneycombItem.WAX_OFF_BY_BLOCK.get().getOrDefault(block, block);
+        if (!(unwaxed instanceof WeatheringCopper)) {
+            return null;
+        }
+        return WeatheringCopper.getFirst(unwaxed);
     }
 
     /**

@@ -251,7 +251,9 @@ Server/client split:
   undo** (#80, option 2): a survival apply's undo entry also keeps `placed` (the state it left at every changed
   position) and `paid` (the bill); `/qc undo` in survival works only for such an entry and only while every
   position still holds what the apply left (`QcUndoService.survivalRefusal`; so mined blocks are never paid back
-  twice), then restores the old blocks and gives the items back (`QcSurvival.give`, overflow dropped). Undo of a
+  twice; `standsAsPlaced` accepts the same block in any state (opened doors, leaf distance, fence/pane joins) and
+  natural same-item changes (dirt/grass/mycelium/podzol/farmland/path, copper weathering and wax), never a mined block
+  or anything standing where the apply left air), then restores the old blocks and gives the items back (`QcSurvival.give`, overflow dropped). Undo of a
   creative apply or a forget, and every redo, stay creative-only. The legacy
   `/qc build` (`QcBuildService`) is still creative-only. Before K, the editor HUD's **bill** row (survival only,
   hidden while roles are unset) runs the same `QcSurvival.bill` on the client's level over the ghost preview's
