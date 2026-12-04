@@ -388,8 +388,8 @@ it only behind `FMLEnvironment.dist == Dist.CLIENT` / `DistExecutor`, the Fabric
 ./gradlew :common:cleanTest :common:test  # force test re-execution after a caching hit
 ```
 
-The shippable jars are the `remapJar` outputs `fabric/build/libs/qccore-fabric-1.0.0.jar` and
-`forge/build/libs/qccore-forge-1.0.0.jar` (+ `-sources.jar`, which include `common`'s sources); the plain `jar` tasks
+The shippable jars are the `remapJar` outputs `fabric/build/libs/qccore-fabric-<version>.jar` and
+`forge/build/libs/qccore-forge-<version>.jar` (+ `-sources.jar`, which include `common`'s sources); the plain `jar` tasks
 write the un-remapped dev jars under `<project>/build/devlibs/`. `fabric/run/` and `forge/run/` are the client/server
 working directories (`eula.txt`, `schematics/`, `world` or `saves`); `fabric/build/run/gameTest/` is the gametest
 working directory (`world/`, `logs/`, `qccore-golden/` with the
@@ -489,7 +489,7 @@ dumps of a failing golden test). Loom's wiring adds `acceptGameTestEula`/`delete
   classpaths, where the test classes do not exist, and the run dies with
   `ClassNotFoundException: com.qccore.gametest.QcGameTests`. The published `fabric-api` jar ships no
   `fabric-gametest-api-v1`, so nothing resolves that entrypoint in production; the shipped
-  `fabric/build/libs/qccore-fabric-1.0.0.jar` contains neither the test classes, nor the baselines, nor the entrypoint.
+  `fabric/build/libs/qccore-fabric-<version>.jar` contains neither the test classes, nor the baselines, nor the entrypoint.
 
 ## Important Files
 
@@ -591,7 +591,7 @@ creative superflat one can be made by running the dedicated server with `gamemod
 
 - **JDK 21 is the build machine, Java 17 is the target bytecode.** `gradle.properties` holds every version
   (`minecraft_version=1.20.1`, `loom_version=1.17.487` (Architectury Loom), `loader_version=0.19.5`,
-  `fabric_api_version=0.92.12+1.20.1`, `forge_version=47.4.29`, `version=1.0.0`, `group=com.qccore`,
+  `fabric_api_version=0.92.12+1.20.1`, `forge_version=47.4.29`, `version=1.3.0` (the jar version; keep it equal to the newest `v*` tag when tagging), `group=com.qccore`,
   `archives_base_name=qccore`) and is the single source of truth; the build files only read `rootProject.*`.
   `forge/gradle.properties` holds only `loom.platform=forge`. There is **no `toolchain` block** - the bytecode
   level comes from `tasks.withType(JavaCompile) { it.options.release = 17 }`.
