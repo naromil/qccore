@@ -187,7 +187,7 @@ Seams, in both directions:
 
 | Concern | Fabric (`fabric/`) | Forge (`forge/`) |
 |---|---|---|
-| packets | one raw play channel per packet id (`ServerPlayNetworking`/`ClientPlayNetworking` with `PacketByteBufs`), payload = the record's `write`, so the wire format is the pre-port one | one `SimpleChannel` `qccore:main`, protocol `"2"`, discriminators in `QcPackets.C2S` then `S2C` order, `consumerMainThread` |
+| packets | one raw play channel per packet id (`ServerPlayNetworking`/`ClientPlayNetworking` with `PacketByteBufs`), payload = the record's `write`, so the wire format is the pre-port one | one `SimpleChannel` `qccore:main`, protocol `"3"` (`QcForgeNetwork.PROTOCOL`), discriminators in `QcPackets.C2S` then `S2C` order, `consumerMainThread` |
 | join / leave / tick | `ServerPlayConnectionEvents.JOIN/DISCONNECT`, `ServerTickEvents.END_SERVER_TICK` | `PlayerLoggedInEvent`/`PlayerLoggedOutEvent`, `TickEvent.ServerTickEvent` (`END`) |
 | commands | `CommandRegistrationCallback` | `RegisterCommandsEvent` |
 | keys / tick | `KeyBindingHelper`, `ClientTickEvents.END_CLIENT_TICK` | `RegisterKeyMappingsEvent` (mod bus), `TickEvent.ClientTickEvent` (`END`) |
@@ -357,18 +357,18 @@ Bit layout of `w`/`g`, identical in `LayersCodec`, `QcUnitRecord` and `QcOverlay
 | `common/src/main/java/com/qccore/core/` | algorithm layer: `UnitLayers`/`QcUnit`/`UnitPos`/`UnitSide`, `SpatialUtils`, `Alignment`, converter/exporter/importer, both contexts |
 | `common/src/main/java/com/qccore/core/nbt/` | `StructureNbt`, `LayersCodec`, `PaletteCodec` |
 | `common/src/main/java/com/qccore/core/palette/` | the nine components, `UnitComponent`/`QcComponent`/`BlockComponent`, `BlockPalette`, `Defaults`, `InnerStructure` |
-| `common/src/main/java/com/qccore/world/` | `QcBuildService`, `QcWorldOps`, `QcUnitIndex`, `QcUnitRecord` |
+| `common/src/main/java/com/qccore/world/` | `QcPlanService` (apply), `QcUndoService`, `QcSurvival`, `QcScanService`, `QcSurroundings`, `QcWorldOps`, `QcUnitIndex`, `QcUnitRecord`, legacy `QcBuildService` |
 | `common/src/main/java/com/qccore/net/` | `QcPackets`, `QcServerNetworking`, `QcCommands` |
 | `common/src/main/resources/` | `assets/qccore/{icon.png,lang/en_us.json}` |
 | `fabric/src/main/` | `com.qccore.fabric` glue + `fabric.mod.json`, `qccore.client.mixins.json` |
 | `forge/src/main/` | `com.qccore.forge` glue + `META-INF/mods.toml`, `pack.mcmeta` |
 | `common/src/main/java/com/qccore/client/` | session, keybinds, crosshair interaction, overlay, HUD, the screens, `QcSchematics` |
 | `common/src/main/java/com/qccore/core/qc/` | the qckit port: `Building`, `Facades`, `Roofs`, `Templates`, `Design`, `Roles`/`Role`, `BlockChoice`, `Presets`, `StyleReader`, `BlockStr`, `District` (registries for templates, facades, roofs, role sets and batch presets) |
-| `common/src/main/java/com/qccore/core/plan/` | the plan model: `QcPlan`, `Cell`, `BuildShape`, `Modifiers`, `ComponentMask` (legacy), `Flags`, `BuildingSpec`, `RoadKit`, `BlockIds`, `PlanCompiler` |
+| `common/src/main/java/com/qccore/core/plan/` | the plan model: `QcPlan`, `Cell`, `BuildShape`, `Modifiers`, `ComponentMask` (legacy), `Flags`, `BuildingSpec`, `RoadKit`, `RoadJoin`, `RoadStairs`, `Join`, `Surroundings`, `SmartCursor`, `BlockBill`, `BlockIds`, `PlanCompiler` |
 | `common/src/test/java/com/qccore/core/` | JUnit tests over registry-free logic (`plan/` holds the shape, plan and road tests) |
 | `common/src/test/java/com/qccore/net/` | `PlanRequestDecodeTest`: the bounded inflate of a plan request, and the refusal of one made in another dimension |
 | `common/src/test/java/com/qccore/client/` | `QcHistoryTest`: the registry-free plan undo/redo history; `QcRequestsTest`: results matched to requests, history revision, `QcPlan.emptied` |
-| `fabric/src/gametest/java/com/qccore/gametest/` | 12 gametests plus `TestFixtures` (fixtures + golden plumbing) |
+| `fabric/src/gametest/java/com/qccore/gametest/` | 14 gametests plus `TestFixtures` (fixtures + golden plumbing) |
 | `fabric/src/gametest/resources/` | the `qccore-gametest` mod metadata and `golden/unit-{export,import}-baseline.txt` |
 
 There is no separate client source set any more: client classes live in `common` next to the server code and are
@@ -379,8 +379,8 @@ it only behind `FMLEnvironment.dist == Dist.CLIENT` / `DistExecutor`, the Fabric
 
 ```bash
 ./gradlew build                 # all projects: :common:test, :fabric:runGameTest (through check), both remapJars
-./gradlew :common:test          # the 44 JUnit tests: no game, no block registry
-./gradlew :fabric:runGameTest   # the 12 gametests in a real dev server world, ending "All 12 required tests passed :)"
+./gradlew :common:test          # the JUnit tests (162 in 30 classes on 2026-12-03): no game, no block registry
+./gradlew :fabric:runGameTest   # the gametests in a real dev server world, ending "All 14 required tests passed :)" (2026-12-03)
 ./gradlew :fabric:runClient     # dev Fabric client (needs a display); :forge:runClient for Forge
 ./gradlew :fabric:runServer     # dev dedicated server; /qc works from its console; :forge:runServer for Forge
 ./gradlew :forge:compileJava    # compile the Forge glue (and common) only
@@ -440,7 +440,7 @@ dumps of a failing golden test). Loom's wiring adds `acceptGameTestEula`/`delete
 - **Geometry:** a cell is 9 blocks (`0..8`) per axis but units are spaced 8 apart, so the `8` plane of one unit is
   the `0` plane of its neighbour. `SpatialUtils.boundaryCount(x, y, z)` counts how many coordinates sit on `0`/`8`
   (3 = corner, 2 = shell face, <=1 = interior) out of a precomputed `int[9][9][9]`; components branch on it.
-- **Layer indices:** builds require every layer key `>= 1`, the importer writes layers as `dy + 1`, and the overlay
+- **Layer indices:** the legacy `/qc build` requires every layer key `>= 1` (plans may use any layer, T16), the importer writes layers as `dy + 1`, and the overlay
   and HUD report the same indices the player sees.
 - **Iteration order is part of the output.** `UnitLayers` uses `TreeMap` + `LinkedHashMap` so layers ascend and units
   keep insertion order - the importer was ported off QCSimple's `HashMap` edition on purpose. The per-unit component
@@ -530,8 +530,8 @@ Mojang names), so anything touching `BuiltInRegistries.BLOCK` is a gametest inst
 
 | Suite | Files | Covers |
 |---|---|---|
-| JUnit, 44 tests | `AlignmentTest`, `IndexNbtTest`, `LayersCodecTest`, `plan/BuildShapeTest`, `plan/QcPlanTest`, `plan/RoadKitTest`, `plan/RoadJoinTest`, `qc/DistrictTest`, `net/PlanRequestDecodeTest`, `client/QcHistoryTest`, `client/QcRequestsTest`, `client/QcUseGateTest` | the qckit port: a house's frame/floor/door/road/roof, every template x roof x pier kind builds with no missing role, unchosen roles reported together, fallbacks and optional roles, partition overrides (open = gate flag alone), shared planes between buildings, stripped templates and fresh building keys on stamping, pre-rework plans loading as one legacy building, decor on the road and never in a doorway, seeded, an empty decor style placing nothing; lattice math and residues; the index NBT round trip plus malformed state, a road record's style and the push writing each style once; the `w`/`g` bit layout and a playlist round trip; shapes and modifiers; partitions, rotation/mirror of flags, normalise/merge, `PlanCodec` round trip; the road contract (7 wide, lanes, joints, corner posts, medallion, plaza post, give-way); a road built in two applies equals one built at once, and a standing road keeps its own style; a plan request round-trips through the bounded inflate and a gzip bomb is refused; plan undo/redo depth, redo drop and the 100-step cap; a result is matched to the oldest pending request, the same plan is not sent twice while its apply waits, and an applied plan empties to its settings; one fresh press is one shape point |
-| Gametests, 12 tests | `QcGameTests`, `QcPlanGameTests`, `StructureExportGoldenTest`, `StructureImportGoldenTest`, `PaletteCodecTest` | golden export/import parity; a build registers records, layer 0 and non-creative are refused; a plan (full unit, framework-only unit, cleared cell, road) applies and records its road cells as roads, `/qc undo` restores every block and record, redo re-applies it, a second undo restores it again and a new apply drops the redo stack; plan refusals are user-visible; a qckit house applies with real block states (upright log posts, beams along their axis, a door on the road face, a hip roof, the road, street decor) and an empty style is refused naming its roles |
+| JUnit, 162 tests (2026-12-03; the file list is the original set, see `common/src/test` for all 30) | `AlignmentTest`, `IndexNbtTest`, `LayersCodecTest`, `plan/BuildShapeTest`, `plan/QcPlanTest`, `plan/RoadKitTest`, `plan/RoadJoinTest`, `qc/DistrictTest`, `net/PlanRequestDecodeTest`, `client/QcHistoryTest`, `client/QcRequestsTest`, `client/QcUseGateTest` | the qckit port: a house's frame/floor/door/road/roof, every template x roof x pier kind builds with no missing role, unchosen roles reported together, fallbacks and optional roles, partition overrides (open = gate flag alone), shared planes between buildings, stripped templates and fresh building keys on stamping, pre-rework plans loading as one legacy building, decor on the road and never in a doorway, seeded, an empty decor style placing nothing; lattice math and residues; the index NBT round trip plus malformed state, a road record's style and the push writing each style once; the `w`/`g` bit layout and a playlist round trip; shapes and modifiers; partitions, rotation/mirror of flags, normalise/merge, `PlanCodec` round trip; the road contract (7 wide, lanes, joints, corner posts, medallion, plaza post, give-way); a road built in two applies equals one built at once, and a standing road keeps its own style; a plan request round-trips through the bounded inflate and a gzip bomb is refused; plan undo/redo depth, redo drop and the 100-step cap; a result is matched to the oldest pending request, the same plan is not sent twice while its apply waits, and an applied plan empties to its settings; one fresh press is one shape point |
+| Gametests, 14 tests (2026-12-03) | `QcGameTests`, `QcPlanGameTests`, `StructureExportGoldenTest`, `StructureImportGoldenTest`, `PaletteCodecTest` | golden export/import parity; a build registers records, layer 0 and non-creative are refused; a plan (full unit, framework-only unit, cleared cell, road) applies and records its road cells as roads, `/qc undo` restores every block and record, redo re-applies it, a second undo restores it again and a new apply drops the redo stack; plan refusals are user-visible; a qckit house applies with real block states (upright log posts, beams along their axis, a door on the road face, a hip roof, the road, street decor) and an empty style is refused naming its roles |
 
 Golden mechanics: baselines are **classpath resources** (`/golden/unit-export-baseline.txt`) inside the test mod,
 so they never reach the shipped jar; comparison is exact, order-sensitive line equality after CRLF/CR -> LF
