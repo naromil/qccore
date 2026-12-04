@@ -26,7 +26,7 @@ import org.lwjgl.glfw.GLFW;
  *
  * <p>Two columns of panels, every choice visible at once as a chip that lights up when selected,
  * numbers as {@link Stepper}s, a tooltip on every control. Keys while no text field is focused:
- * 1-9 pick a tool, Ctrl+Z / Ctrl+Y undo and redo plan edits, Enter applies the plan.
+ * 1-7 pick a tool (one digit per tool), Ctrl+Z / Ctrl+Y undo and redo plan edits, Enter applies the plan.
  */
 public class QcToolsScreen extends Screen {
 	private static final int COLUMN = 206;
@@ -472,7 +472,7 @@ public class QcToolsScreen extends Screen {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		this.renderBackground(g);
-		QcUi.titleBar(g, this.font, this, "1-9 tool · Ctrl+Z/Y · Enter apply");
+		QcUi.titleBar(g, this.font, this, "1-" + QcTool.values().length + " tool · Ctrl+Z/Y · Enter apply");
 		QcTool tool = QcClientState.tool;
 		QcUi.panel(g, this.font, this.left, this.top, COLUMN, 37, "Tool · " + tool.label(), QcUi.color(tool));
 		QcUi.panel(g, this.font, this.left, this.shapeTop, COLUMN, 48, "Shape", QcUi.ACCENT);
