@@ -160,12 +160,12 @@ public final class QcHud {
 				{key(QcKeys.tool) + " / " + key(QcKeys.shape), "cycle tool / shape"},
 				{key(QcKeys.undo), "undo edit (Shift: redo)"},
 				{key(QcKeys.rotate), "turn template"},
-				{key(QcKeys.preview) + " / " + key(QcKeys.overlay), "ghost blocks / overlay"},
+				{key(QcKeys.preview) + " / " + key(QcKeys.overlay), "ghost blocks / outlines"},
 				{key(QcKeys.build), "apply plan to world"},
 				{key(QcKeys.save), "export plan .nbt"},
 				{key(QcKeys.config), "lattice & layouts"},
-				{key(QcKeys.reanchor), "re-anchor here"},
-				{key(QcKeys.duplicateLayer), "duplicate layer up"},
+				{key(QcKeys.reanchor), "anchor here"},
+				{key(QcKeys.duplicateLayer), "copy layer up"},
 				{key(QcKeys.editor), "leave the editor"},
 		};
 		List<Row> rows = new ArrayList<>();

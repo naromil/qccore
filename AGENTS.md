@@ -317,11 +317,11 @@ Server/client split:
   would build them again; a plan edited while the apply was on its way (`QcHistory.revision` moved) is kept, and K
   refuses to send the same revision again while its apply is still waiting (`QcRequests.waiting`). The result
   packet doesn't say what it answers, so `QcRequests` queues every apply/undo/redo request sent and the server
-  answers each with exactly one result, in order: keep it that way, or tag the result packet. `QcKeys` holds thirteen keybinds (G editor, Y re-anchor, H duplicate
-  layer, J export, K apply, I lattice & layouts, O overlay, B tools, V shape, N tool, Z undo/Shift redo, R turn
+  answers each with exactly one result, in order: keep it that way, or tag the result packet. `QcKeys` holds thirteen keybinds (G editor, Y anchor here, H copy
+  layer up, J export, K apply, I lattice & layouts, O outlines, B tools, V shape, N tool, Z undo/Shift redo, R turn
   template, M ghosts) in category `key.categories.qccore`. Out of a session the plan is not drawn, so
   `QcInteraction.onClientTick` drains Y H Z N V R M O without acting (no hidden plan edit, no toast); G, B, J, I
-  and K answer any time. Every key's action also has a button (the user's direction: everything the keys do should
+  and K answer any time. Every key's action also has a button, and its Controls name and Left-Alt HUD line use the button's words (the user's direction: everything the keys do should
   be doable through the GUI): the tools screen's Plan panel holds Outlines (O), Ghost blocks (M), Copy layer (H,
   `QcInteraction.copyLayerUp`) and Anchor here (Y, a second press over a non-empty plan since the anchor has no
   undo), off out of a session like the keys. A new key gets a button too. The HUD toast's countdown waits while `ReceivingLevelScreen` covers it (portal trips). Input arrives through the loader glue (Fabric `MinecraftClientMixin`,

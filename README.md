@@ -28,7 +28,7 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
    on the lattice of a nearby QC building. **Y** re-anchors at the crosshair. Leaving and re-entering
    the editor keeps a non-empty plan where it was; only **Y** moves it. Out of the editor the plan is
    hidden and the keys that edit it (**Y H Z N V R M O**) do nothing; **B**, **J**, **I** and **K** still work.
-2. Pick a **tool** (**N** cycles, or **B** for the tools screen, where **1-9** pick a tool directly) and a
+2. Pick a **tool** (**N** cycles, or **B** for the tools screen, where **1-7** pick a tool directly) and a
    **shape** (**V** cycles). The HUD panel in the top-left corner shows the tool, shape progress, plan and
    cursor; **hold Left Alt** to see every control with your current key bindings. Every control in the
    screens has a tooltip; number fields are steppers (click the arrows or scroll, Shift steps by 8).
