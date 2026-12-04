@@ -110,6 +110,8 @@ public final class RoadStairs {
             }
             if (roads.containsKey(above)) {
                 if (kindWanted == RoadStair.STRAIGHT) {
+                    // a stacked street needs a switchback; note it so the player sees why there is none
+                    wanted.putIfAbsent(pair(group, r, above), r);
                     continue;
                 }
                 // a street stacked right over this one: a switchback
@@ -119,7 +121,14 @@ public final class RoadStairs {
                 }
                 wanted.putIfAbsent(pair(group, r, upper), r);
                 made = switchback(r, roads, openings, sideWanted);
-            } else if (free.test(above) && kindWanted != RoadStair.SWITCHBACK) {
+            } else if (free.test(above) && kindWanted == RoadStair.SWITCHBACK) {
+                // a street one cell ahead needs a straight stair; note it so the player sees why there is none
+                for (UnitSide d : UnitSide.values()) {
+                    if (roads.containsKey(step(above, d))) {
+                        wanted.putIfAbsent(pair(group, r, step(above, d)), r);
+                    }
+                }
+            } else if (free.test(above)) {
                 // a street one layer up and one cell ahead: a stair cell climbing to it
                 for (UnitSide d : UnitSide.values()) {
                     Cell ahead = step(above, d);
@@ -169,9 +178,15 @@ public final class RoadStairs {
         }
         wanted.forEach((key, r) -> {
             if (!linked.contains(key)) {
-                notes.add("road " + r.x() + ", " + r.layer() + ", " + r.z() + ": the street one layer up gets no stair here"
-                        + (RoadStair.never(settings.apply(r)) ? " (set to never)"
-                        : " (a stair needs the street to come in from behind, a side with no side street or door, and the cell over it empty)"));
+                int setting = settings.apply(r);
+                boolean stacked = roads.containsKey(new Cell(r.x(), r.layer() + 1, r.z()));
+                String why = RoadStair.never(setting) ? " (set to never)"
+                        : stacked && RoadStair.kind(setting) == RoadStair.STRAIGHT
+                        ? " (set to straight; a street right above needs a switchback)"
+                        : !stacked && RoadStair.kind(setting) == RoadStair.SWITCHBACK
+                        ? " (set to switchback; a street one cell ahead needs a straight stair)"
+                        : " (a stair needs the street to come in from behind, a side with no side street or door, and the cell over it empty)";
+                notes.add("road " + r.x() + ", " + r.layer() + ", " + r.z() + ": the street one layer up gets no stair here" + why);
             }
         });
         return new Result(blocks, cleared, joined, columns, missing, notes, stairCells, climbs);

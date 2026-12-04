@@ -119,7 +119,29 @@ class RoadStairsTest {
         QcPlan kind = climb();
         kind.setRoadStair(new Cell(2, 1, 0), RoadStair.of(false, 0, RoadStair.SWITCHBACK));
         kind.setRoadStair(new Cell(3, 1, 0), RoadStair.of(false, 0, RoadStair.STRAIGHT));
-        assertEquals(0, steps(District.build(kind).blocks()));
+        District.Result kinds = District.build(kind);
+        assertEquals(0, steps(kinds.blocks()));
+        assertTrue(kinds.notes().stream().anyMatch(n -> n.contains("gets no stair here (set to switchback;")
+                || n.contains("gets no stair here (set to straight;")), "the note says the kind is why: " + kinds.notes());
+        // straight alone under a stacked street (no stair cell ahead to fall back on): the note names the kind
+        QcPlan straight = new QcPlan();
+        straight.styles().put("street", street(true));
+        for (int x = 0; x <= 2; x++) {
+            straight.roads().put(new Cell(x, 1, 0), "street");
+            straight.roads().put(new Cell(x, 2, 0), "street");
+            straight.setRoadStair(new Cell(x, 1, 0), RoadStair.of(false, 0, RoadStair.STRAIGHT));
+        }
+        District.Result stacked = District.build(straight);
+        assertEquals(0, steps(stacked.blocks()));
+        assertTrue(stacked.notes().stream().anyMatch(n -> n.contains("set to straight; a street right above needs a switchback")),
+                stacked.notes().toString());
+        // the same stacked streets left automatic get their switchback and no note
+        for (int x = 0; x <= 2; x++) {
+            straight.setRoadStair(new Cell(x, 1, 0), RoadStair.of(false, 0, 0));
+        }
+        District.Result auto = District.build(straight);
+        assertTrue(steps(auto.blocks()) > 0, "a switchback under the stacked street");
+        assertTrue(auto.notes().stream().noneMatch(n -> n.contains("no stair")), auto.notes().toString());
     }
 
     @Test
