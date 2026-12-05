@@ -43,8 +43,14 @@ final class QcParkedPlans {
 
 	/** The HUD line for a dimension change, or {@code null} for none. */
 	static String message(String left, Session back, boolean hadSession) {
+		return message(left, back, hadSession, QcKeys.name(QcKeys.editor));
+	}
+
+	/** {@link #message(String, Session, boolean)} with the editor key's name ({@code null}: unbound). */
+	static String message(String left, Session back, boolean hadSession, String editorKey) {
 		if (back != null) {
-			return "QC: " + (left == null ? "" : left + "; ") + "your plan here is back (" + size(back.plan()) + "), G edits it";
+			return "QC: " + (left == null ? "" : left + "; ") + "your plan here is back (" + size(back.plan()) + "), "
+					+ (editorKey == null ? "enter the editor to edit it" : editorKey + " edits it");
 		}
 		if (left != null) {
 			return "QC: " + left;

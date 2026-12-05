@@ -67,6 +67,31 @@ public final class QcKeys {
 
 	private static final List<KeyMapping> ALL = new ArrayList<>();
 
+	/**
+	 * The key bound to {@code mapping} as messages and tooltips should name it ("K", "RMB"), read from the
+	 * live binding so a key changed in Controls is named right; {@code null} when it is unbound, or before
+	 * the keys are created (unit tests). Text must never name a default key letter directly.
+	 */
+	public static String name(KeyMapping mapping) {
+		if (mapping == null || mapping.isUnbound()) {
+			return null;
+		}
+		return mapping.getTranslatedKeyMessage().getString()
+				.replace("Left Button", "LMB").replace("Right Button", "RMB").replace("Middle Button", "MMB");
+	}
+
+	/** {@link #name}, or {@code fallback} (the button that does the same) when the key is unbound. */
+	public static String nameOr(KeyMapping mapping, String fallback) {
+		String name = name(mapping);
+		return name == null ? fallback : name;
+	}
+
+	/** {@code " (K)"} to end a tooltip with its key, or {@code ""} when the key is unbound. */
+	public static String paren(KeyMapping mapping) {
+		String name = name(mapping);
+		return name == null ? "" : " (" + name + ")";
+	}
+
 	private static KeyMapping register(String translationKey, int key) {
 		KeyMapping mapping = new KeyMapping(translationKey, InputConstants.Type.KEYSYM, key, CATEGORY);
 		ALL.add(mapping);

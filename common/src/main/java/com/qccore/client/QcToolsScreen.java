@@ -121,10 +121,10 @@ public class QcToolsScreen extends Screen {
 		y = this.planTop + body;
 		this.addRenderableWidget(new Chip(this.left + 4, y, half, CHIP_H, "", this::undo)
 				.label(() -> "↶ Undo edit (" + QcClientState.history.undoDepth() + ")")
-				.tip("Undo the last plan edit\nCtrl+Z here, Z in the world"));
+				.tip("Undo the last plan edit\nCtrl+Z here" + inWorld(QcKeys.name(QcKeys.undo))));
 		this.addRenderableWidget(new Chip(this.left + 6 + half, y, half, CHIP_H, "", this::redo)
 				.label(() -> "↷ Redo edit (" + QcClientState.history.redoDepth() + ")")
-				.tip("Redo a plan edit\nCtrl+Y here, Shift+Z in the world"));
+				.tip("Redo a plan edit\nCtrl+Y here" + inWorld(QcKeys.name(QcKeys.undo) == null ? null : "Shift+" + QcKeys.name(QcKeys.undo))));
 		y += ROW;
 		this.addRenderableWidget(new Chip(this.left + 4, y, third, CHIP_H, "Clear plan", QcInteraction::clearPlan)
 				.accent(QcUi.ERROR).tip("Empty the plan (undoable)"));
@@ -196,20 +196,20 @@ public class QcToolsScreen extends Screen {
 		this.addRenderableWidget(new Chip(this.right + 8 + 2 * third, y, third, CHIP_H, "Lattice", () -> {
 			commit();
 			this.minecraft.setScreen(new QcConfigScreen(this));
-		}).tip("The lattice, layouts and the legacy QCSimple palette (key I)"));
+		}).tip("The lattice, layouts and the legacy QCSimple palette" + QcKeys.paren(QcKeys.config)));
 
 		// 8. Footer
 		int bottom = this.height - 20;
-		this.addRenderableWidget(new Chip(this.left, bottom, 70, 17, "Done", this::onClose).tip("Close (Esc or B)"));
+		this.addRenderableWidget(new Chip(this.left, bottom, 70, 17, "Done", this::onClose).tip("Close (Esc" + (QcKeys.name(QcKeys.tools) == null ? "" : " or " + QcKeys.name(QcKeys.tools)) + ")"));
 		this.addRenderableWidget(new Chip(this.right + COLUMN - 196, bottom, 94, 17, "Export .nbt…", () -> {
 			commit();
 			this.minecraft.setScreen(new QcSaveScreen());
-		}).tip("Save the plan as a structure file (J)"));
+		}).tip("Save the plan as a structure file" + QcKeys.paren(QcKeys.save)));
 		this.addRenderableWidget(new Chip(this.right + COLUMN - 98, bottom, 98, 17, "Apply plan ▶", () -> {
 			commit();
 			onClose();
 			QcInteraction.apply();
-		}).accent(QcUi.APPLY).primary().tip("Build the plan in the world (K or Enter); in survival it takes the blocks from your inventory; /qc undo in creative"));
+		}).accent(QcUi.APPLY).primary().tip("Build the plan in the world (" + (QcKeys.name(QcKeys.build) == null ? "" : QcKeys.name(QcKeys.build) + " or ") + "Enter); in survival it takes the blocks from your inventory; /qc undo in creative"));
 	}
 
 	/**
@@ -221,15 +221,15 @@ public class QcToolsScreen extends Screen {
 	 */
 	private void initViewRows(int y, int half) {
 		boolean editing = QcClientState.active;
-		String closed = "Open the editor (G) first: out of it the plan is hidden";
+		String closed = "Open the editor" + QcKeys.paren(QcKeys.editor) + " first: out of it the plan is hidden";
 		Chip outlines = new Chip(this.left + 4, y, half, CHIP_H, "Outlines",
 				() -> QcClientState.overlayVisible = !QcClientState.overlayVisible)
 				.selected(() -> editing && QcClientState.overlayVisible)
-				.tip(editing ? "Wireframes of the plan, the cursor and the shape (O)" : closed);
+				.tip(editing ? "Wireframes of the plan, the cursor and the shape" + QcKeys.paren(QcKeys.overlay) : closed);
 		Chip ghosts = new Chip(this.left + 6 + half, y, half, CHIP_H, "Ghost blocks",
 				() -> QcClientState.blockPreview = !QcClientState.blockPreview)
 				.selected(() -> editing && QcClientState.blockPreview)
-				.tip(editing ? "The plan's blocks drawn see-through in the world (M)" : closed);
+				.tip(editing ? "The plan's blocks drawn see-through in the world" + QcKeys.paren(QcKeys.preview) : closed);
 		y += ROW;
 		// the layer H copies is the plain cursor's, not the placing target's (which a smart ground aim or a
 		// box's height point can move to another layer), so the label names the layer that is copied
@@ -240,7 +240,7 @@ public class QcToolsScreen extends Screen {
 		}).label(() -> this.layerNote != null ? this.layerNote
 				: layer == null ? "Copy layer ↑" : "Copy layer " + layer + " ↑")
 				.tip(!editing ? closed : layer == null ? "Aim at a cell before opening this screen"
-						: "Copy layer " + layer + " (units, roads, clears) into layer " + (layer + 1) + ", undoable (H)");
+						: "Copy layer " + layer + " (units, roads, clears) into layer " + (layer + 1) + ", undoable" + QcKeys.paren(QcKeys.duplicateLayer));
 		Chip anchor = new Chip(this.left + 6 + half, y, half, CHIP_H, "", () -> {
 			if (!QcClientState.plan.isEmpty() && !this.anchorArmed) {
 				this.anchorArmed = true;
@@ -252,7 +252,7 @@ public class QcToolsScreen extends Screen {
 			this.rebuildWidgets();
 		}).label(() -> this.anchorArmed ? "Again: move plan" : "Anchor here")
 				.accent(QcUi.WARN)
-				.tip(editing ? "Move the anchor, and the plan with it, to the crosshair (Y); not undoable,"
+				.tip(editing ? "Move the anchor, and the plan with it, to the crosshair" + QcKeys.paren(QcKeys.reanchor) + "; not undoable,"
 						+ " so with a plan it takes a second press" : closed);
 		outlines.active = editing;
 		ghosts.active = editing;
@@ -384,7 +384,7 @@ public class QcToolsScreen extends Screen {
 		this.addRenderableWidget(new Chip(this.right + 6 + half, y, half, CHIP_H, "", () ->
 				QcClientState.templateRotation = (QcClientState.templateRotation + 1) % 4)
 				.label(() -> "Turn ↻ " + QcClientState.templateRotation * 90 + "°")
-				.tip("Turn the template a quarter (R in the world)"));
+				.tip("Turn the template a quarter" + (QcKeys.name(QcKeys.rotate) == null ? "" : " (" + QcKeys.name(QcKeys.rotate) + " in the world)")));
 	}
 
 	/** Switches the tool; a tool with another settings card rebuilds the screen so the card follows it. */
@@ -456,7 +456,8 @@ public class QcToolsScreen extends Screen {
 						? "no template picked → Templates…" : "stamps: " + QcClientState.templateName;
 				g.drawString(this.font, this.font.plainSubstrByWidth(name, width), x, this.top + body + ROW + 3,
 						QcClientState.template == null ? QcUi.WARN : QcUi.TEXT, false);
-				status = "array and mirror repeat it; R turns it in the world";
+				status = "array and mirror repeat it; " + QcKeys.nameOr(QcKeys.rotate, "Turn ↻") + " turns it"
+						+ (QcKeys.name(QcKeys.rotate) == null ? "" : " in the world");
 			}
 			default -> status = "";
 		}
@@ -515,6 +516,11 @@ public class QcToolsScreen extends Screen {
 	 * reverts them), and the fields are reloaded afterwards: otherwise closing the screen would
 	 * write the stale field values back over the restored plan and drop the redo stack.
 	 */
+	/** {@code ", Z in the world"} for a tooltip, or {@code ""} when the world key is unbound. */
+	private static String inWorld(String key) {
+		return key == null ? "" : ", " + key + " in the world";
+	}
+
 	private void undo() {
 		commit();
 		QcInteraction.undo();

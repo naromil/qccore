@@ -98,7 +98,7 @@ public class QcTemplateScreen extends Screen {
 		this.addRenderableWidget(new Chip(this.right + 4, y, inner, 18, "Use for the template tool", () -> use(false))
 				.icon(() -> new ItemStack(Items.STRUCTURE_BLOCK), false).accent(QcUi.color(QcTool.TEMPLATE))
 				.tip("Switch to the template tool with this template (double-click a row does the same)."
-						+ " R turns a template a quarter; array and mirror repeat it"));
+						+ " " + QcKeys.nameOr(QcKeys.rotate, "Turn ↻") + " turns a template a quarter; array and mirror repeat it"));
 		y += 20;
 		this.addRenderableWidget(new Chip(this.right + 4, y, half, ROW - 2, "Choose blocks…",
 				() -> this.minecraft.setScreen(new QcBlockChooserScreen(this)))

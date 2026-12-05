@@ -80,7 +80,7 @@ public final class QcInteraction {
 		if (QcClientState.anchor != null && !QcClientState.plan.isEmpty()) {
 			QcClientState.active = true;
 			QcClientState.dimension = client.level.dimension().location();
-			QcClientState.say("plan kept in place; Y re-anchors it at the crosshair");
+			QcClientState.say("plan kept in place; " + QcKeys.nameOr(QcKeys.reanchor, "Anchor here") + " moves it to the crosshair");
 			QcClientState.changed();
 			return;
 		}
@@ -471,7 +471,7 @@ public final class QcInteraction {
 			case ROAD -> {
 				BlockChoice style = plan.styles().get(QcClientState.roadStyle);
 				if (style != null && !style.kind().equals(Roles.ROAD)) {
-					QcClientState.say("QC: '" + QcClientState.roadStyle + "' is a building style; pick a road style (B -> Blocks)");
+					QcClientState.say("QC: '" + QcClientState.roadStyle + "' is a building style; pick a road style (" + QcKeys.nameOr(QcKeys.tools, "tools") + " -> Blocks)");
 					return false;
 				}
 				plan.styles().putIfAbsent(QcClientState.roadStyle, new BlockChoice(Roles.ROAD));
@@ -532,7 +532,7 @@ public final class QcInteraction {
 	private static boolean stampTemplate(Cell at) {
 		QcPlan template = QcClientState.template;
 		if (template == null) {
-			QcClientState.say("QC: choose a template first (B -> Templates)");
+			QcClientState.say("QC: choose a template first (" + QcKeys.nameOr(QcKeys.tools, "tools") + " -> Templates)");
 			return false;
 		}
 		List<QcPlan> placements = templatePlacements(at);
@@ -560,7 +560,7 @@ public final class QcInteraction {
 			unset += style.isEmpty() ? 1 : 0;
 		}
 		QcClientState.say("QC: stamped template " + QcClientState.templateName
-				+ (unset == 0 ? "" : "; " + unset + " style(s) need blocks (B -> Blocks)"));
+				+ (unset == 0 ? "" : "; " + unset + " style(s) need blocks (" + QcKeys.nameOr(QcKeys.tools, "tools") + " -> Blocks)"));
 		return true;
 	}
 
@@ -839,7 +839,7 @@ public final class QcInteraction {
 		QcClientState.plan = QcClientState.plan.emptied();
 		QcClientState.points.clear();
 		QcClientState.changed();
-		return "; plan cleared (Z brings it back)";
+		return "; plan cleared (" + QcKeys.nameOr(QcKeys.undo, "Undo edit") + " brings it back)";
 	}
 
 	/** Runs an arbitrary plan edit from a screen, as one undoable step. */
@@ -892,7 +892,7 @@ public final class QcInteraction {
 	/** Sends the whole plan to the server to be built into the world. */
 	public static void apply() {
 		if (!QcClientState.active || QcClientState.anchor == null) {
-			QcClientState.say("QC: enter the editor (G) before applying a plan");
+			QcClientState.say("QC: enter the editor" + QcKeys.paren(QcKeys.editor) + " before applying a plan");
 			return;
 		}
 		if (QcClientState.plan.isEmpty()) {
