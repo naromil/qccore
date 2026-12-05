@@ -159,20 +159,32 @@ public final class QcHud {
 				{key(QcKeys.tools), "planning tools"},
 				{key(QcKeys.tool) + " / " + key(QcKeys.shape), "cycle tool / shape"},
 				{key(QcKeys.undo), "undo edit (Shift: redo)"},
-				{key(QcKeys.rotate), "turn template"},
-				{key(QcKeys.preview) + " / " + key(QcKeys.overlay), "ghost blocks / outlines"},
 				{key(QcKeys.build), "apply plan to world"},
-				{key(QcKeys.save), "export plan .nbt"},
-				{key(QcKeys.config), "lattice & layouts"},
-				{key(QcKeys.reanchor), "anchor here"},
-				{key(QcKeys.duplicateLayer), "copy layer up"},
 				{key(QcKeys.editor), "leave the editor"},
 		};
 		List<Row> rows = new ArrayList<>();
 		for (String[] control : controls) {
 			rows.add(new Row(control[0], control[1], QcUi.TEXT));
 		}
+		// unbound by default (#110): the row names the tools-screen button that does the same
+		optional(rows, QcKeys.rotate, "turn template", "Turn ↻");
+		optional(rows, QcKeys.preview, "ghost blocks", "Ghost blocks");
+		optional(rows, QcKeys.overlay, "outlines", "Outlines");
+		optional(rows, QcKeys.save, "export plan .nbt", "Export .nbt…");
+		optional(rows, QcKeys.config, "lattice & layouts", "Lattice");
+		optional(rows, QcKeys.reanchor, "anchor here", "Anchor here");
+		optional(rows, QcKeys.duplicateLayer, "copy layer up", "Copy layer ↑");
 		return rows;
+	}
+
+	/** A key that may be unbound: {@code key -> action} when bound, else {@code unbound -> action: tools → button}. */
+	private static void optional(List<Row> rows, KeyMapping mapping, String action, String button) {
+		String name = mapping == null ? null : QcKeys.name(mapping);
+		if (name != null) {
+			rows.add(new Row(name, action, QcUi.TEXT));
+		} else {
+			rows.add(new Row("unbound", action + ": " + key(QcKeys.tools) + " → " + button, QcUi.MUTED));
+		}
 	}
 
 	private static String key(KeyMapping mapping) {

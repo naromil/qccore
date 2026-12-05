@@ -50,18 +50,18 @@ public final class QcKeys {
 			return ALL;
 		}
 		editor = register("key.qccore.editor", GLFW.GLFW_KEY_G);
-		reanchor = register("key.qccore.reanchor", GLFW.GLFW_KEY_Y);
-		duplicateLayer = register("key.qccore.duplicate_layer", GLFW.GLFW_KEY_H);
-		save = register("key.qccore.save", GLFW.GLFW_KEY_J);
+		reanchor = register("key.qccore.reanchor", UNBOUND);
+		duplicateLayer = register("key.qccore.duplicate_layer", UNBOUND);
+		save = register("key.qccore.save", UNBOUND);
 		build = register("key.qccore.build", GLFW.GLFW_KEY_K);
-		config = register("key.qccore.config", GLFW.GLFW_KEY_I);
-		overlay = register("key.qccore.overlay", GLFW.GLFW_KEY_O);
+		config = register("key.qccore.config", UNBOUND);
+		overlay = register("key.qccore.overlay", UNBOUND);
 		tools = register("key.qccore.tools", GLFW.GLFW_KEY_B);
 		shape = register("key.qccore.shape", GLFW.GLFW_KEY_V);
 		tool = register("key.qccore.tool", GLFW.GLFW_KEY_N);
 		undo = register("key.qccore.undo", GLFW.GLFW_KEY_Z);
-		rotate = register("key.qccore.rotate", GLFW.GLFW_KEY_R);
-		preview = register("key.qccore.preview", GLFW.GLFW_KEY_M);
+		rotate = register("key.qccore.rotate", UNBOUND);
+		preview = register("key.qccore.preview", UNBOUND);
 		return ALL;
 	}
 
@@ -91,6 +91,12 @@ public final class QcKeys {
 		String name = name(mapping);
 		return name == null ? "" : " (" + name + ")";
 	}
+
+	/**
+	 * No default key (#110, the user's 11-25 direction: fewer default keys, assign the rest in Controls).
+	 * Only the keys pressed while aiming are bound; every unbound action has a tools-screen button.
+	 */
+	private static final int UNBOUND = InputConstants.UNKNOWN.getValue();
 
 	private static KeyMapping register(String translationKey, int key) {
 		KeyMapping mapping = new KeyMapping(translationKey, InputConstants.Type.KEYSYM, key, CATEGORY);

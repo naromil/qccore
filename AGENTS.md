@@ -349,13 +349,11 @@ Server/client split:
   would build them again; a plan edited while the apply was on its way (`QcHistory.revision` moved) is kept, and K
   refuses to send the same revision again while its apply is still waiting (`QcRequests.waiting`). The result
   packet doesn't say what it answers, so `QcRequests` queues every apply/undo/redo request sent and the server
-  answers each with exactly one result, in order: keep it that way, or tag the result packet. `QcKeys` holds thirteen keybinds (G editor, Y anchor here, H copy
-  layer up, J export, K apply, I lattice & layouts, O outlines, B tools, V shape, N tool, Z undo/Shift redo, R turn
-  template, M ghosts) in category `key.categories.qccore`. Out of a session the plan is not drawn, so
-  `QcInteraction.onClientTick` drains Y H Z N V R M O without acting (no hidden plan edit, no toast); G, B, J, I
+  answers each with exactly one result, in order: keep it that way, or tag the result packet. `QcKeys` holds thirteen keybinds in category `key.categories.qccore`; only the keys pressed while aiming have a default (G editor, K apply, B tools, V shape, N tool, Z undo/Shift redo; #110, the user's direction "reduce the number of shortcut keys by default, and let the user assign them"). Anchor here, copy layer up, export, lattice & layouts, outlines, turn template and ghosts start unbound (`QcKeys.UNBOUND`); the Left-Alt HUD lists an unbound one as "unbound → its button". Don't give them a default back. Out of a session the plan is not drawn, so
+  `QcInteraction.onClientTick` drains anchor, copy layer, Z, N, V, turn, ghosts and outlines without acting (no hidden plan edit, no toast); G, B, export, lattice
   and K answer any time. Every key's action also has a button, and its Controls name and Left-Alt HUD line use the button's words (the user's direction: everything the keys do should
-  be doable through the GUI): the tools screen's Plan panel holds Outlines (O), Ghost blocks (M), Copy layer (H,
-  `QcInteraction.copyLayerUp`) and Anchor here (Y, a second press over a non-empty plan since the anchor has no
+  be doable through the GUI): the tools screen's Plan panel holds Outlines, Ghost blocks, Copy layer (
+  `QcInteraction.copyLayerUp`) and Anchor here ( a second press over a non-empty plan since the anchor has no
   undo), off out of a session like the keys; the footer's Enter / Leave editor chip is G's (`QcInteraction.toggleEditor`). A new key gets a button too.
   Text never names a default key letter: messages and tooltips name keys through `QcKeys.name` / `nameOr` / `paren`, which read the live binding (a key changed in Controls is named right; an unbound one is left out or replaced by its button). The HUD toast's countdown waits while `ReceivingLevelScreen` covers it (portal trips). Input arrives through the loader glue (Fabric `MinecraftClientMixin`,
   Forge input events, see the table above) while a session is active and no screen is open, forwarding to

@@ -26,9 +26,14 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
 already uses it.
 
 1. Press **G** to enter the editor: the lattice is anchored at your feet (layer 1 = your cell), or
-   on the lattice of a nearby QC building. **Y** re-anchors at the crosshair. Leaving and re-entering
-   the editor keeps a non-empty plan where it was; only **Y** moves it. Out of the editor the plan is
-   hidden and the keys that edit it (**Y H Z N V R M O**) do nothing; **B**, **J**, **I** and **K** still work.
+   on the lattice of a nearby QC building. **Anchor here** (tools screen) re-anchors at the crosshair. Leaving and re-entering
+   the editor keeps a non-empty plan where it was; only Anchor here moves it. Out of the editor the plan is
+   hidden and the keys that edit it (**Z N V**, and any you bound below) do nothing; **B** and **K** still work.
+
+   Only the keys you press while aiming are bound by default: **G** editor, **B** tools, **K** apply,
+   **Z** undo, **V** shape, **N** tool. Anchor here, Copy layer, Export, Lattice, Outlines, Ghost blocks
+   and Turn have buttons in the tools screen and no key until you give them one in Controls (QCCore).
+   Hold Left Alt in the editor to see which are bound; an unbound one names its button.
 2. Pick a **tool** (**N** cycles, or **B** for the tools screen, where **1-7** pick a tool directly) and a
    **shape** (**V** cycles). The HUD panel in the top-left corner shows the tool, shape progress, plan and
    cursor; **hold Left Alt** to see every control with your current key bindings. Every control in the
@@ -42,7 +47,7 @@ already uses it.
    | tweak | with the single shape, a click on a planned unit opens its tweak screen: per side, the partition shared with its own building (wall, gate, open, or the design's) and, on an outside ground-storey face, the door (**here** replaces the design's door, **never** keeps one off, **auto** lets the design choose); with a floor, line or box shape, sets the screen's bulk partition (walls, gates, open, design) on every shared side inside the shape |
    | clear terrain | clears the cells (local y 1..8, plus a 0-4 block margin outside the exposed sides and above) and optionally levels the floor plane with a ground block; it never takes down a standing QC building or road: their cells are left out, and next to a standing building (its outward decoration, piers, roof) only natural terrain is cleared |
    | road | lays a QC road: qckit's 7-wide negative space, lanes 1-4, joint lights every 8 blocks, a medallion at bends/tees/crossings |
-   | template | stamps a saved template at the crosshair; **R** turns it a quarter |
+   | template | stamps a saved template at the crosshair; **Turn ↻** turns it a quarter |
 
    | Shape | Clicks |
    |---|---|
@@ -102,9 +107,9 @@ already uses it.
    it. Give the road style a **flight** block (a stair) for that.
 4. **Modifiers** (tools screen): mirror east-west and/or north-south through a mirror cell, and an array
    (copies + a step in cells along x / layer / z). They apply to every shape and to templates.
-5. **Undo/redo** plan edits with **Z** / **Shift+Z** (100 steps). **H** copies the aimed layer one up, doors and rooms included.
-   The tools screen's Plan panel has a button for each of these and for **O**, **M** and **Y** too
-   (Outlines, Ghost blocks, Copy layer, Anchor here), so every editor key can also be clicked. Anchor
+5. **Undo/redo** plan edits with **Z** / **Shift+Z** (100 steps). **Copy layer ↑** copies the aimed layer one up, doors and rooms included.
+   The tools screen's Plan panel has a button for each of these and for Outlines, Ghost blocks
+   and Anchor here, so every editor key can also be clicked. Anchor
    here moves the whole plan and has no undo, so with a plan it takes a second press.
 6. **K** applies the plan to the world. Outside creative, the HUD's **bill** row says beforehand what K would
    take from your inventory, or which blocks are still missing (most missing first), and updates as you gather them (a plan over 1024 cells is too big to preview, so only K counts it). **/qc undo** (or "Undo apply" in the tools screen)
