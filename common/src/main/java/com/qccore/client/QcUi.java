@@ -148,7 +148,7 @@ public final class QcUi {
 					+ "with a shape of 2+ units, set the bulk partition (" + partitionName(QcClientState.tweakPartition) + ") inside it";
 			case CLEAR -> "Clear terrain: carve the cells, level the floor if a ground block is set";
 			case ROAD -> "Road: lay a QC road in the active road style (blocks in the block chooser)";
-			case TEMPLATE -> "Template: stamp the chosen template; R turns it";
+			case TEMPLATE -> "Template: stamp the chosen template; " + QcKeys.nameOr(QcKeys.rotate, "Turn ↻") + " turns it";
 		};
 	}
 

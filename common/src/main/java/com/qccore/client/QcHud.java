@@ -176,11 +176,7 @@ public final class QcHud {
 	}
 
 	private static String key(KeyMapping mapping) {
-		if (mapping == null) {
-			return "?";
-		}
-		return mapping.getTranslatedKeyMessage().getString()
-				.replace("Left Button", "LMB").replace("Right Button", "RMB").replace("Middle Button", "MMB");
+		return mapping == null ? "?" : QcKeys.nameOr(mapping, "unbound");
 	}
 
 	private static boolean altDown(Minecraft client) {
@@ -221,7 +217,7 @@ public final class QcHud {
 		for (java.util.Set<String> roles : QcBlockPreview.missing().values()) {
 			count += roles.size();
 		}
-		return count == 0 ? null : count + " role(s) without a block · B → Blocks";
+		return count == 0 ? null : count + " role(s) without a block · " + QcKeys.nameOr(QcKeys.tools, "tools") + " → Blocks";
 	}
 
 	/**
@@ -237,7 +233,7 @@ public final class QcHud {
 			return null;
 		}
 		if (QcBlockPreview.tooBig()) {
-			return new Row("bill", "not counted here; K counts it and says what is missing", QcUi.WARN);
+			return new Row("bill", "not counted here; " + QcKeys.nameOr(QcKeys.build, "Apply plan") + " counts it and says what is missing", QcUi.WARN);
 		}
 		BlockBill bill = QcBlockPreview.bill(client.level, client.level.getGameTime());
 		if (bill == null) {

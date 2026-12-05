@@ -56,8 +56,10 @@ class QcParkedPlansTest {
 		QcParkedPlans parked = new QcParkedPlans();
 		String left = parked.park(NETHER, session(1));
 		assertEquals("QC: plan kept in the nether for your return (1 unit); your plan here is back (2 units), G edits it",
-				QcParkedPlans.message(left, session(2), true));
-		assertEquals("QC: your plan here is back (2 units), G edits it", QcParkedPlans.message(null, session(2), true));
+				QcParkedPlans.message(left, session(2), true, "G"));
+		assertEquals("QC: your plan here is back (2 units), G edits it", QcParkedPlans.message(null, session(2), true, "G"));
+		assertEquals("QC: your plan here is back (2 units), enter the editor to edit it",
+				QcParkedPlans.message(null, session(2), true, null), "an unbound editor key is not named");
 		assertEquals("QC: plan kept in the nether for your return (1 unit)", QcParkedPlans.message(left, null, true));
 		assertEquals("QC: editor reset (changed dimension)", QcParkedPlans.message(null, null, true));
 		assertNull(QcParkedPlans.message(null, null, false), "joining a world says nothing");
