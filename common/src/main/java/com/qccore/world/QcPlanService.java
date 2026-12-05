@@ -76,7 +76,18 @@ public final class QcPlanService {
             positions.add(origin.offset(8, 8, 8));
         }
         if (!QcWorldOps.fits(world, positions)) {
-            return new QcResult(false, "the plan does not fit inside this world's height");
+            return new QcResult(false, "the plan does not fit inside this world (its height limits or its edge at 30,000,000)");
+        }
+        List<BlockPos> stale = rebuilt > 0
+                ? stale(world, plan, Join.joined(planned, plan), palette, anchor, around, compiled) : List.of();
+        List<BlockPos> touched = new ArrayList<>(compiled.blocks().keySet());
+        touched.addAll(compiled.air());
+        touched.addAll(compiled.gentle());
+        touched.addAll(compiled.ground().keySet());
+        touched.addAll(stale);
+        String forbidden = QcWorldOps.forbidden(world, player, fullOrigins(plan, anchor), touched);
+        if (forbidden != null) {
+            return new QcResult(false, forbidden + "; nothing was built");
         }
         // outside creative the blocks come from the inventory, all or nothing (T40)
         BlockBill bill = null;
@@ -91,9 +102,7 @@ public final class QcPlanService {
 
         ResourceLocation dimension = world.dimension().location();
         Map<BlockPos, BlockState> undo = new LinkedHashMap<>();
-        if (rebuilt > 0) {
-            QcWorldOps.clearBlocks(world, stale(world, plan, Join.joined(planned, plan), palette, anchor, around, compiled), undo);
-        }
+        QcWorldOps.clearBlocks(world, stale, undo);
         QcWorldOps.clearBlocks(world, compiled.air(), undo);
         // next to a standing building only natural terrain goes; its decoration and roof stay (T32)
         QcWorldOps.clearNatural(world, compiled.gentle(), undo);

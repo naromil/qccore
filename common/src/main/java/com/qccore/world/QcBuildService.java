@@ -70,6 +70,10 @@ public final class QcBuildService {
         if (!QcWorldOps.fits(world, positions)) {
             return new QcResult(false, "the layout does not fit inside this world's height (y " + minY(positions) + ".." + maxY(positions) + ")");
         }
+        String forbidden = QcWorldOps.forbidden(world, player, origins(anchor, layers), blockMap.keySet());
+        if (forbidden != null) {
+            return new QcResult(false, forbidden + "; nothing was built");
+        }
 
         ResourceLocation dimension = world.dimension().location();
         Map<BlockPos, BlockState> undo = new LinkedHashMap<>();
