@@ -101,7 +101,7 @@ QCSimple's nine components (column, row, inner column...) are outdated rules and
    it. Give the road style a **flight** block (a stair) for that.
 4. **Modifiers** (tools screen): mirror east-west and/or north-south through a mirror cell, and an array
    (copies + a step in cells along x / layer / z). They apply to every shape and to templates.
-5. **Undo/redo** plan edits with **Z** / **Shift+Z** (100 steps). **H** copies the aimed layer one up.
+5. **Undo/redo** plan edits with **Z** / **Shift+Z** (100 steps). **H** copies the aimed layer one up, doors and rooms included.
    The tools screen's Plan panel has a button for each of these and for **O**, **M** and **Y** too
    (Outlines, Ghost blocks, Copy layer, Anchor here), so every editor key can also be clicked. Anchor
    here moves the whole plan and has no undo, so with a plan it takes a second press.

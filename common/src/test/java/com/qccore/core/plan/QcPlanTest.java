@@ -177,4 +177,30 @@ class QcPlanTest {
         assertNull(back.masks().get(new Cell(1, 1, 0)));
         assertEquals(UnitSide.WEST, Flags.opposite(UnitSide.EAST));
     }
+
+    @Test
+    void copyLayerUpCarriesDoorsAndRoomsAndIsNotRepeated() {
+        QcPlan plan = new QcPlan();
+        Cell a = new Cell(0, 1, 0);
+        Cell b = new Cell(1, 1, 0);
+        plan.addUnit(a, "A");
+        plan.addUnit(b, "A");
+        plan.doors().put(a, 1 << UnitSide.NORTH.ordinal());
+        plan.rooms().put(b, QcPlan.FLOORLESS);
+        plan.roads().put(new Cell(2, 1, 0), "street");
+        // the layer above already has its own door override, which the copy replaces
+        plan.addUnit(new Cell(0, 2, 0), "A");
+        plan.doors().put(new Cell(0, 2, 0), 1 << UnitSide.SOUTH.ordinal() + 4);
+
+        assertTrue(plan.copyLayerUp(1));
+        assertEquals(1 << UnitSide.NORTH.ordinal(), plan.doors().get(new Cell(0, 2, 0)));
+        assertEquals(QcPlan.FLOORLESS, plan.rooms().get(new Cell(1, 2, 0)));
+        assertEquals("A", plan.unitBuildings().get(new Cell(1, 2, 0)));
+        assertEquals("street", plan.roads().get(new Cell(2, 2, 0)));
+
+        assertFalse(plan.copyLayerUp(1), "a second copy onto an identical layer is no edit");
+        plan.rooms().remove(new Cell(1, 2, 0));
+        assertTrue(plan.copyLayerUp(1), "a difference above makes the copy an edit again");
+        assertFalse(plan.copyLayerUp(5), "an empty layer copies nothing");
+    }
 }

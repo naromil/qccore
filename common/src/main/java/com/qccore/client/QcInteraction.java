@@ -922,39 +922,13 @@ public final class QcInteraction {
 		return changed[0];
 	}
 
-	/** Copies the cursor layer (units, masks, roads, clears) into the layer above it. */
+	/**
+	 * Copies the cursor layer (units with their flags, masks, doors and rooms; roads; clears) into
+	 * the layer above it; false when there is nothing to copy or the layer above already holds it.
+	 */
 	private static boolean duplicateLayer(Minecraft client) {
 		Cursor cursor = cursor(client);
-		if (cursor == null) {
-			return false;
-		}
-		int layer = cursor.layer();
-		QcPlan plan = QcClientState.plan;
-		QcPlan slice = new QcPlan();
-		for (Cell cell : plan.cells()) {
-			if (cell.layer() != layer) {
-				continue;
-			}
-			Map<UnitPos, QcUnit> units = plan.units().peekLayer(layer);
-			if (units != null && units.containsKey(cell.pos())) {
-				slice.units().layer(layer).put(cell.pos(), new QcUnit(units.get(cell.pos())));
-				slice.setMask(cell, plan.mask(cell));
-				if (plan.building(cell) != null) {
-					slice.unitBuildings().put(cell, plan.building(cell));
-				}
-			}
-			if (plan.roads().containsKey(cell)) {
-				slice.roads().put(cell, plan.roads().get(cell));
-			}
-			if (plan.clears().contains(cell)) {
-				slice.clears().add(cell);
-			}
-		}
-		if (slice.isEmpty()) {
-			return false;
-		}
-		plan.merge(slice.transformed(0, false, false, 0, 1, 0));
-		return true;
+		return cursor != null && QcClientState.plan.copyLayerUp(cursor.layer());
 	}
 
 	/** Sends the whole plan to the server to be built into the world. */
