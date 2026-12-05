@@ -245,11 +245,13 @@ public class QcToolsScreen extends Screen {
 		QcInteraction.Cursor cursor = this.minecraft == null ? null : QcInteraction.cursor(this.minecraft);
 		Integer layer = cursor == null ? null : cursor.layer();
 		Chip copy = new Chip(this.left + 4, y, half, CHIP_H, "", () -> {
-			this.layerNote = QcInteraction.copyLayerUp(this.minecraft) ? "Layer " + (layer + 1) + " ✓" : "Layer " + layer + " empty";
+			this.layerNote = QcInteraction.copyLayerUp(this.minecraft) ? "Layer " + (layer + 1) + " ✓"
+					: QcClientState.plan.cells().stream().anyMatch(c -> c.layer() == layer) ? "Already copied"
+					: "Layer " + layer + " empty";
 		}).label(() -> this.layerNote != null ? this.layerNote
 				: layer == null ? "Copy layer ↑" : "Copy layer " + layer + " ↑")
 				.tip(!editing ? closed : layer == null ? "Aim at a cell before opening this screen"
-						: "Copy layer " + layer + " (units, roads, clears) into layer " + (layer + 1) + ", undoable" + QcKeys.paren(QcKeys.duplicateLayer));
+						: "Copy layer " + layer + " (units with their doors and rooms, roads, clears) into layer " + (layer + 1) + ", undoable" + QcKeys.paren(QcKeys.duplicateLayer));
 		Chip anchor = new Chip(this.left + 6 + half, y, half, CHIP_H, "", () -> {
 			if (!QcClientState.plan.isEmpty() && !this.anchorArmed) {
 				this.anchorArmed = true;

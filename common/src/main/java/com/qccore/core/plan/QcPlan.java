@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 /**
@@ -488,6 +489,81 @@ public final class QcPlan {
             decorDensity = other.decorDensity;
             decorSeed = other.decorSeed;
         }
+    }
+
+    /**
+     * Copies one layer into the layer above it (H): its units with their flags, masks, door
+     * overrides, rooms and building tags, its roads and its clears, merged as {@link #merge} does.
+     * Returns false, changing nothing, when the layer is empty or the layer above already holds
+     * exactly that copy, so a repeated copy is not a new edit.
+     */
+    public boolean copyLayerUp(int layer) {
+        QcPlan slice = new QcPlan();
+        Map<UnitPos, QcUnit> layerUnits = units.peekLayer(layer);
+        if (layerUnits != null) {
+            for (Map.Entry<UnitPos, QcUnit> entry : layerUnits.entrySet()) {
+                Cell cell = Cell.of(entry.getKey(), layer);
+                slice.units.layer(layer).put(entry.getKey(), new QcUnit(entry.getValue()));
+                slice.setMask(cell, mask(cell));
+                if (doors.containsKey(cell)) {
+                    slice.doors.put(cell, doors.get(cell));
+                }
+                if (rooms.containsKey(cell)) {
+                    slice.rooms.put(cell, rooms.get(cell));
+                }
+                if (unitBuildings.containsKey(cell)) {
+                    slice.unitBuildings.put(cell, unitBuildings.get(cell));
+                }
+            }
+        }
+        roads.forEach((cell, style) -> {
+            if (cell.layer() == layer) {
+                slice.roads.put(cell, style);
+            }
+        });
+        for (Cell cell : clears) {
+            if (cell.layer() == layer) {
+                slice.clears.add(cell);
+            }
+        }
+        if (slice.isEmpty()) {
+            return false;
+        }
+        QcPlan up = slice.transformed(0, false, false, 0, 1, 0);
+        if (holds(up)) {
+            return false;
+        }
+        merge(up);
+        return true;
+    }
+
+    /** Whether merging {@code other}'s cells (units, roads, clears; not its buildings or styles) would change nothing. */
+    private boolean holds(QcPlan other) {
+        for (int layer : other.units.layerKeys()) {
+            for (Map.Entry<UnitPos, QcUnit> entry : other.units.peekLayer(layer).entrySet()) {
+                Cell cell = Cell.of(entry.getKey(), layer);
+                Map<UnitPos, QcUnit> here = units.peekLayer(layer);
+                QcUnit unit = here == null ? null : here.get(entry.getKey());
+                if (unit == null || roads.containsKey(cell) || mask(cell) != other.mask(cell)
+                        || !Objects.equals(doors.get(cell), other.doors.get(cell))
+                        || !Objects.equals(rooms.get(cell), other.rooms.get(cell))
+                        || !Objects.equals(unitBuildings.get(cell), other.unitBuildings.get(cell))) {
+                    return false;
+                }
+                for (UnitSide side : UnitSide.values()) {
+                    if (Flags.hasWall(unit, side) != Flags.hasWall(entry.getValue(), side)
+                            || Flags.isGate(unit, side) != Flags.isGate(entry.getValue(), side)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        for (Map.Entry<Cell, String> entry : other.roads.entrySet()) {
+            if (!entry.getValue().equals(roads.get(entry.getKey())) || hasUnit(entry.getKey())) {
+                return false;
+            }
+        }
+        return clears.containsAll(other.clears);
     }
 
     /**
