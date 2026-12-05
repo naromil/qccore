@@ -144,7 +144,7 @@ public final class QcUi {
 			case ASSIGN -> "Assign: move planned units into the active building";
 			case TWEAK -> "Tweak: click a planned or built unit to set each side's partition, door and room,\n"
 					+ "or a planned road cell for its stair (never, side, straight or switchback)\n"
-					+ "(a built building comes back into the plan whole; K rebuilds it);\n"
+					+ "(a built building comes back into the plan whole; " + QcKeys.nameOr(QcKeys.build, "Apply plan") + " rebuilds it);\n"
 					+ "with a shape of 2+ units, set the bulk partition (" + partitionName(QcClientState.tweakPartition) + ") inside it";
 			case CLEAR -> "Clear terrain: carve the cells, level the floor if a ground block is set";
 			case ROAD -> "Road: lay a QC road in the active road style (blocks in the block chooser)";

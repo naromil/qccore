@@ -164,7 +164,7 @@ public class QcTweakScreen extends Screen {
 			return where;
 		}
 		int built = builtUnits(plan, key);
-		return built > 0 ? "built building · K rebuilds " + built + " unit" + (built == 1 ? "" : "s") + " · " + spec.template + " " + key
+		return built > 0 ? "built building · " + QcKeys.nameOr(QcKeys.build, "Apply plan") + " rebuilds " + built + " unit" + (built == 1 ? "" : "s") + " · " + spec.template + " " + key
 				: where + " · " + spec.template + " " + key + " (" + QcToolsScreen.units(plan, key) + ")";
 	}
 
