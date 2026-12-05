@@ -11,7 +11,7 @@ survival only when the player's inventory holds every block, which the apply tak
 (`~/Tools/worldedit`: `builds/QCSYSTEM.md`, the `quarterchunk-buildings` skill, `quarterchunk/qckit/` - `building.py`,
 `facades.py`, `styles.py`, `road.py`, `plan.py`); `core/qc` is a port of them. QCSimple's nine-component model
 (column, row, inner column, ...) is outdated and survives only as the **legacy** `qcsimple` template, so old plans,
-layouts and the golden parity tests keep working. When the rules change, port the change from qckit; do not invent
+layouts and the golden parity tests keep working (Design… offers it only to a building already using it, #111). When the rules change, port the change from qckit; do not invent
 rules here, and never let a default block decide anything for the player (the user's rule and its reason: "I want
 user to always have freedom over their block choice so they have the fun of customizing. it's okay as long as this
 goal is not hindered"; defaults may appear in previews and as presets the player starts from and edits, never as a

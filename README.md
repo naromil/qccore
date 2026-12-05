@@ -22,7 +22,8 @@ hover over a role's row to light up where that role's blocks sit (the rest dims,
 The design screen, when there is room, previews the design as a small building in your style's blocks, with
 default blocks only in the picture where a role is still unset.
 QCSimple's nine components (column, row, inner column...) are outdated rules and only survive as the
-`qcsimple` template, so plans and layouts made before still build.
+`qcsimple` template, so plans and layouts made before still build; Design… offers it only to a building that
+already uses it.
 
 1. Press **G** to enter the editor: the lattice is anchored at your feet (layer 1 = your cell), or
    on the lattice of a nearby QC building. **Y** re-anchors at the crosshair. Leaving and re-entering

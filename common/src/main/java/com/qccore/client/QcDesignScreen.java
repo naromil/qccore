@@ -86,7 +86,12 @@ public class QcDesignScreen extends Screen {
 
 		// 1. Templates
 		int y = this.top + body;
-		List<String> templates = Templates.names();
+		List<String> templates = new java.util.ArrayList<>(Templates.names());
+		// qcsimple's rules are outdated and it builds from the lattice screen's pre-filled palette, not the
+		// player's choice: offered only to a building that already uses it (#111), which still loads and builds
+		if (!Templates.LEGACY.equals(spec().template)) {
+			templates.remove(Templates.LEGACY);
+		}
 		int quarter = (inner - 6) / 4;
 		for (int i = 0; i < templates.size(); i++) {
 			String name = templates.get(i);
@@ -100,7 +105,7 @@ public class QcDesignScreen extends Screen {
 						return true;
 					})).selected(() -> name.equals(spec().template))
 					.accent(name.equals(Templates.LEGACY) ? QcUi.WARN : QcUi.color(QcTool.UNITS))
-					.tip(name.equals(Templates.LEGACY) ? "Legacy: QCSimple's nine components and the lattice-screen palette"
+					.tip(name.equals(Templates.LEGACY) ? "Legacy: QCSimple's nine components and the lattice-screen palette; kept for this building, not offered to new ones"
 							: "qckit template " + name + ": " + Templates.options(name)));
 		}
 
