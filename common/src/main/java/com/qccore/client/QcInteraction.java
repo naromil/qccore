@@ -711,7 +711,7 @@ public final class QcInteraction {
 		}
 		while (QcKeys.duplicateLayer.consumeClick()) {
 			if (QcClientState.active) {
-				edit(() -> duplicateLayer(client));
+				QcClientState.say(copyLayerAndSay(client));
 			}
 		}
 		while (QcKeys.save.consumeClick()) {
@@ -857,6 +857,21 @@ public final class QcInteraction {
 		boolean[] changed = {false};
 		edit(() -> changed[0] = duplicateLayer(client));
 		return changed[0];
+	}
+
+	/** H in the world: copies the cursor layer up as one undoable edit and returns what happened, for the HUD. */
+	private static String copyLayerAndSay(Minecraft client) {
+		Cursor cursor = cursor(client);
+		if (cursor == null) {
+			return "QC: aim at a cell to copy its layer";
+		}
+		int layer = cursor.layer();
+		if (copyLayerUp(client)) {
+			return "QC: layer " + layer + " copied into layer " + (layer + 1);
+		}
+		return QcClientState.plan.cells().stream().anyMatch(cell -> cell.layer() == layer)
+				? "QC: layer " + (layer + 1) + " already holds a copy of layer " + layer
+				: "QC: layer " + layer + " is empty; nothing to copy";
 	}
 
 	/**
