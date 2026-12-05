@@ -551,7 +551,8 @@ public final class QcPlan {
 
     /**
      * Copies one layer into the layer above it (H): its units with their flags, masks, door
-     * overrides, rooms and building tags, its roads and its clears, merged as {@link #merge} does.
+     * overrides, rooms and building tags, its roads with their stair settings and its clears,
+     * merged as {@link #merge} does.
      * Returns false, changing nothing, when the layer is empty or the layer above already holds
      * exactly that copy, so a repeated copy is not a new edit.
      */
@@ -577,6 +578,9 @@ public final class QcPlan {
         roads.forEach((cell, style) -> {
             if (cell.layer() == layer) {
                 slice.roads.put(cell, style);
+                if (roadStairs.containsKey(cell)) {
+                    slice.roadStairs.put(cell, roadStairs.get(cell));
+                }
             }
         });
         for (Cell cell : clears) {
@@ -617,7 +621,8 @@ public final class QcPlan {
             }
         }
         for (Map.Entry<Cell, String> entry : other.roads.entrySet()) {
-            if (!entry.getValue().equals(roads.get(entry.getKey())) || hasUnit(entry.getKey())) {
+            if (!entry.getValue().equals(roads.get(entry.getKey())) || hasUnit(entry.getKey())
+                    || !Objects.equals(roadStairs.get(entry.getKey()), other.roadStairs.get(entry.getKey()))) {
                 return false;
             }
         }

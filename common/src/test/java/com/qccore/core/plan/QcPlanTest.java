@@ -188,6 +188,8 @@ class QcPlanTest {
         plan.doors().put(a, 1 << UnitSide.NORTH.ordinal());
         plan.rooms().put(b, QcPlan.FLOORLESS);
         plan.roads().put(new Cell(2, 1, 0), "street");
+        int never = RoadStair.of(true, 0, 0);
+        assertTrue(plan.setRoadStair(new Cell(2, 1, 0), never));
         // the layer above already has its own door override, which the copy replaces
         plan.addUnit(new Cell(0, 2, 0), "A");
         plan.doors().put(new Cell(0, 2, 0), 1 << UnitSide.SOUTH.ordinal() + 4);
