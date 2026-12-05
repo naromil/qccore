@@ -200,6 +200,15 @@ public class QcToolsScreen extends Screen {
 
 		// 8. Footer
 		int bottom = this.height - 20;
+		// G's button (the one key that had none): out of the editor the Plan panel's view chips are off and
+		// say to open it, so the way in sits here; in a session the same chip leaves it
+		boolean editing = QcClientState.active;
+		this.addRenderableWidget(new Chip(this.left + 72, bottom, 80, 17, editing ? "Leave editor" : "Enter editor", () -> {
+			commit();
+			QcInteraction.toggleEditor(this.minecraft);
+			this.rebuildWidgets();
+		}).accent(editing ? QcUi.MUTED : QcUi.ACCENT).tip((editing ? "Leave the editor: the plan stays and comes back when you enter again"
+				: "Enter the editor here: the plan is drawn and the tools work") + QcKeys.paren(QcKeys.editor)));
 		this.addRenderableWidget(new Chip(this.left, bottom, 70, 17, "Done", this::onClose).tip("Close (Esc" + (QcKeys.name(QcKeys.tools) == null ? "" : " or " + QcKeys.name(QcKeys.tools)) + ")"));
 		this.addRenderableWidget(new Chip(this.right + COLUMN - 196, bottom, 94, 17, "Export .nbt…", () -> {
 			commit();

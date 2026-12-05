@@ -67,6 +67,16 @@ public final class QcInteraction {
 	private QcInteraction() {
 	}
 
+	/** The editor key (G) and the tools screen's Enter / Leave editor chip: leave a session, or enter one. */
+	public static void toggleEditor(Minecraft client) {
+		if (QcClientState.active) {
+			QcClientState.active = false;
+			QcClientState.points.clear();
+		} else {
+			enterEditorMode(client);
+		}
+	}
+
 	/**
 	 * Enters the editor with the anchor at the player, so layer 1 is the player's own cell. While a
 	 * plan exists the anchor is kept instead: plan cells are relative to it, so moving it would drag
@@ -692,12 +702,7 @@ public final class QcInteraction {
 			QcClientState.message = null;
 		}
 		while (QcKeys.editor.consumeClick()) {
-			if (QcClientState.active) {
-				QcClientState.active = false;
-				QcClientState.points.clear();
-			} else {
-				enterEditorMode(client);
-			}
+			toggleEditor(client);
 		}
 		while (QcKeys.reanchor.consumeClick()) {
 			if (QcClientState.active) {
