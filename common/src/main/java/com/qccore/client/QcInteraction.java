@@ -361,7 +361,7 @@ public final class QcInteraction {
 		QcClientState.points.add(point);
 		if (QcClientState.points.size() < shape.points()) {
 			QcClientState.say("QC: " + shape.label() + " point " + QcClientState.points.size() + "/" + shape.points()
-					+ (QcClientState.points.size() == 2 ? " - aim up or down for the height" : "") + " (LMB cancels)");
+					+ (QcClientState.points.size() == 2 ? " - aim up or down for the height" : "") + " (" + QcKeys.nameOr(client.options.keyAttack, "Attack") + " cancels)");
 			return;
 		}
 		List<Cell> points = List.copyOf(QcClientState.points);
