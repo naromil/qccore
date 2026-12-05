@@ -11,6 +11,7 @@ import com.qccore.core.plan.QcPlan;
 import com.qccore.core.plan.BuildingSpec;
 import com.qccore.core.qc.BlockChoice;
 import com.qccore.core.qc.Roles;
+import com.qccore.world.QcBuildService;
 import com.qccore.world.QcPlanService;
 import com.qccore.world.QcSurvival;
 import com.qccore.world.QcUndoService;
@@ -267,6 +268,21 @@ public class QcPlanGameTests implements FabricGameTest {
         }
         noFrame.setMask(new Cell(0, 1, 0), ComponentMask.ALL);
         assertRefused(QcPlanService.apply(player, anchor, noFrame, blank), "framework block id '<empty>' is not a block");
+
+        // past the world border (vanilla's default reaches x 29,999,984; spawnable bounds go to 30,000,000)
+        // a player may not build, so neither may an apply, in creative or survival
+        QcPlan beyond = new QcPlan();
+        beyond.addUnit(new Cell(0, 1, 0), ComponentMask.ALL);
+        BlockPos edge = new BlockPos(29_999_975, anchor.getY(), anchor.getZ());
+        QcResult border = QcPlanService.apply(player, edge, beyond, palette);
+        if (border.ok() || !border.message().startsWith("the plan reaches outside the world border")
+                || !border.message().endsWith("; nothing was built")) {
+            throw new AssertionError("a plan past the world border was not refused: " + border.message());
+        }
+        QcResult legacy = QcBuildService.build(player, edge, beyond.units(), palette);
+        if (legacy.ok() || !legacy.message().startsWith("the plan reaches outside the world border")) {
+            throw new AssertionError("a /qc build past the world border was not refused: " + legacy.message());
+        }
 
         Set<BlockPos> untouched = PlanCompiler.compile(noFrame, palette, anchor).blocks().keySet();
         for (BlockPos pos : untouched) {

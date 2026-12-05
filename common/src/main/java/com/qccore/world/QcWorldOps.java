@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -202,6 +203,45 @@ public final class QcWorldOps {
             }
         }
         return true;
+    }
+
+    /**
+     * Why this player may not change one of these places, or {@code null} when they may change all of
+     * them: a position under the server's spawn protection (a non-op player on a dedicated server) or
+     * outside the world border, the two rules of {@link ServerLevel#mayInteract} that vanilla applies to
+     * a player placing or breaking a block. {@code origins} are cells whose footprint clear reaches their
+     * 9x9 box and the two-block shell round it; {@code positions} are single blocks. Both rules look only
+     * at x and z, so one position per column is checked.
+     */
+    static String forbidden(ServerLevel world, Player player, Collection<BlockPos> origins, Collection<BlockPos> positions) {
+        Set<Long> seen = new HashSet<>();
+        for (BlockPos origin : origins) {
+            for (int x = -SHELL_THICKNESS; x < CELL_SIZE + SHELL_THICKNESS; x++) {
+                for (int z = -SHELL_THICKNESS; z < CELL_SIZE + SHELL_THICKNESS; z++) {
+                    String why = forbidden(world, player, origin.offset(x, 0, z), seen);
+                    if (why != null) {
+                        return why;
+                    }
+                }
+            }
+        }
+        for (BlockPos pos : positions) {
+            String why = forbidden(world, player, pos, seen);
+            if (why != null) {
+                return why;
+            }
+        }
+        return null;
+    }
+
+    private static String forbidden(ServerLevel world, Player player, BlockPos pos, Set<Long> seen) {
+        if (!seen.add((long) pos.getX() << 32 | pos.getZ() & 0xFFFFFFFFL) || world.mayInteract(player, pos)) {
+            return null;
+        }
+        String where = "x " + pos.getX() + ", z " + pos.getZ();
+        return world.getWorldBorder().isWithinBounds(pos)
+                ? "the plan reaches into spawn protection (" + where + "); move it or ask an operator"
+                : "the plan reaches outside the world border (" + where + "); move it inside";
     }
 
     private static void clear(ServerLevel world, BlockPos pos, Map<BlockPos, BlockState> undo) {

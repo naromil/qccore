@@ -226,9 +226,12 @@ Server/client split:
   stays out of other planned cells and cells with a standing index record, whose shared planes the cell clear also
   keeps), `placeBlocks`, `clearBlocks`, `fillAir` (only replaceable blocks), `restore`, `fits`, writing with
   `Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE` and skipping positions outside `Level.isInWorldBounds`/the height limits. Every
-  write method has an overload taking an undo map (first previous state per position).
+  write method has an overload taking an undo map (first previous state per position). Before writing, the apply and
+  the legacy build call `QcWorldOps.forbidden(world, player, origins, positions)`: one position per x/z column through
+  `ServerLevel.mayInteract` (vanilla spawn protection for non-op players on a dedicated server, and the world border;
+  both ignore height), and refuse the whole request if one fails. A new write path must call it too.
 - `QcPlanService.apply` (creative or survival, never adventure/spectator: `QcSurvival.mayApply`; `validate`, compile,
-  fit check; outside creative `QcSurvival.bill` counts the plan's blocks against the inventory, all or nothing, see
+  fit check, spawn protection / world border (`forbidden`); outside creative `QcSurvival.bill` counts the plan's blocks against the inventory, all or nothing, see
   below) writes clears -> footprint of **full-mask units
   only** (partial units add to what stands) -> blocks -> ground, registers index records and pushes a
   `QcUndoService` entry (per player, in memory, 10 entries / 1.5M blocks, block-entity contents not restored;
