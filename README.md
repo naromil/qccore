@@ -119,10 +119,10 @@ already uses it.
    made in survival while every block it placed still stands (opened doors, grass spreading onto dirt, leaves,
    fences joining and weathered copper are fine; a mined block or something new in a cleared space is not): it
    restores what was there and gives back the blocks it took. Redo needs creative.
-   **J** exports the plan as `.nbt` to the schematics folder, sparse by default, or with the clearing
+   **Export .nbt…** (tools screen) exports the plan as `.nbt` to the schematics folder, sparse by default, or with the clearing
    written as air. Saving over an existing file takes a second press.
-7. **M** toggles the ghost-block preview, **O** the wireframes (both also in the tools screen), **I** opens the lattice, layout import
-   and the legacy QCSimple palette.
+7. **Ghost blocks** toggles the ghost-block preview, **Outlines** the wireframes, and **Lattice** opens the lattice, layout import
+   and the legacy QCSimple palette (all three in the tools screen; bind a key to any of them in Controls).
 8. **/qc scan [radius]** (default 32, up to 64) finds QC buildings that already stand round you, built by
    hand, by worldedit's qckit or before the mod was installed, and adds them to the mod's unit memory: the
    grid they sit on, every unit whose twelve framework edges are built, wall/gate/open between neighbours,
