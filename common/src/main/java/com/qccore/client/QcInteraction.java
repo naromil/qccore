@@ -105,32 +105,32 @@ public final class QcInteraction {
 		QcClientState.changed();
 	}
 
-	/** Ticks left in which a second anchor-key press moves a non-empty plan (the first one armed it). */
-	private static int anchorArmTicks;
+	/**
+	 * The anchor key's two presses over a non-empty plan, within as long as the HUD shows the prompt
+	 * (60 ticks). Holding the key is one press: its key-repeat clicks never confirm.
+	 */
+	private static final QcArmedKey ANCHOR_KEY = new QcArmedKey(60);
 
 	/**
 	 * The anchor key, as the tools screen's Anchor here button: moving the anchor carries the whole
 	 * plan along and has no undo, so over a non-empty plan the first press only arms it and says so,
-	 * and a second press within the message's time moves it. Either way the HUD says what happened.
+	 * and a second press (after a release) within the message's time moves it. Either way the HUD
+	 * says what happened.
 	 */
 	static void reanchorKey(Minecraft client) {
-		if (client.hitResult == null) {
+		if (!ANCHOR_KEY.fresh() || client.hitResult == null) {
 			return;
 		}
 		boolean plan = !QcClientState.plan.isEmpty();
-		if (plan && anchorArmTicks == 0) {
-			anchorArmTicks = ANCHOR_ARM_TICKS;
+		if (plan && !ANCHOR_KEY.confirm()) {
 			QcClientState.say("QC: press " + QcKeys.nameOr(QcKeys.reanchor, "Anchor here")
 					+ " again to move the anchor and the plan with it to the crosshair (not undoable)");
 			return;
 		}
-		anchorArmTicks = 0;
+		ANCHOR_KEY.disarm();
 		reanchor(client);
 		QcClientState.say(plan ? "QC: anchor and plan moved to the crosshair" : "QC: anchor moved to the crosshair");
 	}
-
-	/** How long an armed anchor key waits for its second press: as long as the HUD shows the prompt. */
-	private static final int ANCHOR_ARM_TICKS = 60;
 
 	/** Moves the session anchor to the crosshair; works for block hits and misses alike. */
 	public static void reanchor(Minecraft client) {
@@ -794,14 +794,12 @@ public final class QcInteraction {
 		while (QcKeys.editor.consumeClick()) {
 			toggleEditor(client);
 		}
-		if (anchorArmTicks > 0) {
-			anchorArmTicks--;
-		}
 		while (QcKeys.reanchor.consumeClick()) {
 			if (QcClientState.active) {
 				reanchorKey(client);
 			}
 		}
+		ANCHOR_KEY.endTick(QcKeys.reanchor.isDown());
 		while (QcKeys.duplicateLayer.consumeClick()) {
 			if (QcClientState.active) {
 				QcClientState.say(copyLayerAndSay(client));
