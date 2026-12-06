@@ -42,7 +42,8 @@ import net.minecraft.world.item.ItemStack;
  * <p>Kits save the selected style as a file and load a file into it. The kit cycler also offers the
  * {@link Presets} of the selected style's kind (the QC Shorts batches' blocks) before the saved kits;
  * loading one copies its blocks into the style, where every role stays the player's to change. Every
- * change is one undoable plan edit.
+ * change is one undoable plan edit (the role blocks of a style are committed when another style is
+ * selected, the screen closes, or Ctrl+Z / Ctrl+Y is pressed).
  */
 public class QcBlockChooserScreen extends Screen {
 	private static final int ROW = 15;
@@ -651,6 +652,29 @@ public class QcBlockChooserScreen extends Screen {
 			QcClientState.plan.styles().put(name, copy);
 			return true;
 		});
+	}
+
+	/**
+	 * Ctrl+Z/Y undo and redo plan edits here too, as in the other planning screens (not while typing in
+	 * a field). The role blocks typed or picked since the last step are committed first, so they are the
+	 * step an undo takes back; the style then reloads from the plan.
+	 */
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (!(this.getFocused() instanceof EditBox box && box.isFocused()) && hasControlDown()
+				&& (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_Z || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_Y)) {
+			storeFields();
+			commit();
+			if (QcInteraction.undoKeys(keyCode)) {
+				// an undone "+ bldg" takes its style away: init() then falls back to another one
+				this.work = null;
+				this.footer = "";
+				this.confirm.reset();
+				rebuild();
+				return true;
+			}
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	@Override
