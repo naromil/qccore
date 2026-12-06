@@ -85,6 +85,15 @@ public final class QcKits {
 		return file;
 	}
 
+	/** Deletes a saved kit file (the chooser's ✕, after a second press). */
+	public static void delete(String name) {
+		try {
+			Files.deleteIfExists(dir().resolve(name + SUFFIX));
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
 	/** Reads a kit; throws {@link UncheckedIOException} or {@link IllegalArgumentException} when it cannot. */
 	public static BlockChoice load(String name) {
 		JsonObject root;

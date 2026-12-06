@@ -168,8 +168,13 @@ public class QcBlockChooserScreen extends Screen {
 		y = kitTop + body;
 		List<KitEntry> kits = kitEntries();
 		this.kit = kits.isEmpty() ? 0 : Math.floorMod(this.kit, kits.size());
-		this.addRenderableWidget(new Chip(this.left + 4, y, LEFT_W - 8 - 40, CHIP_H, "", () -> {
+		// a saved kit can be deleted from here, as a saved template can in the template screen; presets are read-only
+		KitEntry shown = kits.isEmpty() ? null : kits.get(this.kit);
+		boolean deletable = shown != null && !shown.preset();
+		int cyclerW = LEFT_W - 8 - 40 - (deletable ? 18 : 0);
+		this.addRenderableWidget(new Chip(this.left + 4, y, cyclerW, CHIP_H, "", () -> {
 			this.kit++;
+			this.confirm.reset();
 			if (!kits.isEmpty()) {
 				KitEntry next = kits.get(Math.floorMod(this.kit, kits.size()));
 				this.footer = next.preset()
@@ -182,6 +187,10 @@ public class QcBlockChooserScreen extends Screen {
 				.tip("Next kit: the QC Shorts presets of this kind of style, then your kits in qccore/kits"));
 		this.addRenderableWidget(new Chip(this.left + LEFT_W - 42, y, 38, CHIP_H, "Load", () -> loadKit(kits))
 				.tip("Load the kit's blocks into the selected style"));
+		if (deletable) {
+			this.addRenderableWidget(new Chip(this.left + 6 + cyclerW, y, 16, CHIP_H, "✕", () -> deleteKit(shown.name()))
+					.accent(QcUi.ERROR).tip("Delete the kit file " + shown.name() + " (click twice)"));
+		}
 		y += ROW;
 		this.kitName = new EditBox(this.font, this.left + 4, y, LEFT_W - 8 - 40, CHIP_H, Component.literal("kit name"));
 		this.kitName.setMaxLength(48);
@@ -440,6 +449,23 @@ public class QcBlockChooserScreen extends Screen {
 			this.footer = "could not load " + name + ": " + e.getMessage();
 			this.footerError = true;
 		}
+	}
+
+	private void deleteKit(String name) {
+		if (!this.confirm.confirm("deletekit:" + name)) {
+			this.footer = "click ✕ again to delete kit " + name + " for good";
+			this.footerError = true;
+			return;
+		}
+		try {
+			QcKits.delete(name);
+			this.footer = "deleted kit " + name;
+			this.footerError = false;
+		} catch (RuntimeException e) {
+			this.footer = "could not delete kit " + name + ": " + e.getMessage();
+			this.footerError = true;
+		}
+		rebuild();
 	}
 
 	private void saveKit() {
