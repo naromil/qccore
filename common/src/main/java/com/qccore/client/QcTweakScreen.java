@@ -116,9 +116,14 @@ public class QcTweakScreen extends Screen {
 	}
 
 	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		return QcInteraction.undoKeys(keyCode) || super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
+	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		this.renderBackground(g);
-		QcUi.titleBar(g, this.font, this, "each change is one undo step");
+		QcUi.titleBar(g, this.font, this, "each change is one undo step · Ctrl+Z/Y");
 		QcPlan plan = QcClientState.plan;
 		if (!plan.hasUnit(this.cell)) {
 			// erased behind the screen (an undo): nothing left to tweak

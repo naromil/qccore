@@ -370,6 +370,23 @@ public class QcDesignScreen extends Screen {
 		return true;
 	}
 
+	/** Ctrl+Z/Y undo and redo plan edits here too (not while typing in a field). */
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (!(this.getFocused() instanceof EditBox box && box.isFocused()) && hasControlDown()
+				&& (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_Z || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_Y)) {
+			commitFields();
+			if (QcInteraction.undoKeys(keyCode)) {
+				if (QcClientState.activeBuilding() != null) {
+					QcClientState.design = QcClientState.activeBuilding().copy();
+				}
+				reloadFields();
+				return true;
+			}
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
 	@Override
 	public void onClose() {
 		commitFields();
