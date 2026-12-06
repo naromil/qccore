@@ -309,8 +309,8 @@ public class QcToolsScreen extends Screen {
 		}).tip("Template, roof, facades, piers and partitions of the active building"));
 		this.addRenderableWidget(new Chip(this.right + 6 + third, y, third, CHIP_H, "Blocks…", () -> {
 			commit();
-			this.minecraft.setScreen(new QcBlockChooserScreen(this));
-		}).accent(QcUi.OK).tip("Choose the block of every role of every style, and save or load kits"));
+			this.minecraft.setScreen(new QcBlockChooserScreen(this, ensureDesignStyle()));
+		}).accent(QcUi.OK).tip("Choose the blocks of this building's style (and of every other style), and save or load kits"));
 		PartDesign built = QcInteraction.builtDesign(this.aimedBuilt);
 		this.addRenderableWidget(new Chip(this.right + 8 + 2 * third, y, third, CHIP_H, "Pick aimed", () -> {
 			String key = this.aimedUnit == null ? null : QcClientState.plan.building(this.aimedUnit);
@@ -630,19 +630,57 @@ public class QcToolsScreen extends Screen {
 		return count + (count == 1 ? " unit" : " units");
 	}
 
-	/** How many reached roles of the edited design's style still need a block. */
+	/**
+	 * How many reached roles of the edited design's style still need a block; for a style no planned unit
+	 * reaches yet (the next new building), 1 when the style has no block at all, since nothing is checked
+	 * until a unit is placed.
+	 */
 	private static int missingRoles() {
-		java.util.Set<String> missing = QcBlockPreview.missing().get(QcClientState.editedDesign().style);
-		return missing == null ? 0 : missing.size();
+		String style = QcClientState.editedDesign().style;
+		java.util.Set<String> missing = QcBlockPreview.missing().get(style);
+		if (missing != null) {
+			return missing.size();
+		}
+		return unchosen(style) ? 1 : 0;
+	}
+
+	/** A building style of that name is missing from the plan or has no block chosen yet. */
+	private static boolean unchosen(String style) {
+		if (style == null || style.isEmpty() || com.qccore.core.qc.Templates.LEGACY.equals(QcClientState.editedDesign().template)) {
+			return false;
+		}
+		com.qccore.core.qc.BlockChoice choice = QcClientState.plan.styles().get(style);
+		return choice == null || choice.blocks().isEmpty();
 	}
 
 	/** What the edited design's style still lacks, in plain words. */
 	private static String styleStatus() {
-		int missing = missingRoles();
-		if (missing == 0) {
-			return "blocks complete · style " + QcClientState.editedDesign().style;
+		String style = QcClientState.editedDesign().style;
+		java.util.Set<String> missing = QcBlockPreview.missing().get(style);
+		if (missing == null && unchosen(style)) {
+			// not reached by any planned unit, so "complete" would only mean "not checked yet"
+			return "style " + style + ": no blocks yet → Blocks…";
 		}
-		return missing + (missing == 1 ? " role" : " roles") + " without a block → Blocks…";
+		int count = missing == null ? 0 : missing.size();
+		if (count == 0) {
+			return "blocks complete · style " + style;
+		}
+		return count + (count == 1 ? " role" : " roles") + " without a block → Blocks…";
+	}
+
+	/**
+	 * Makes sure the edited design's style is in the plan (as one undoable edit, as the first unit would),
+	 * so Blocks… for the next new building opens on it instead of an empty chooser. Returns its name.
+	 */
+	static String ensureDesignStyle() {
+		com.qccore.core.plan.BuildingSpec spec = QcClientState.editedDesign();
+		String name = spec.style;
+		if (name != null && !name.isEmpty() && !com.qccore.core.qc.Templates.LEGACY.equals(spec.template)
+				&& !QcClientState.plan.styles().containsKey(name)) {
+			QcInteraction.editFromScreen(() -> QcClientState.plan.styles()
+					.putIfAbsent(name, new com.qccore.core.qc.BlockChoice(com.qccore.core.qc.Roles.BUILDING)) == null);
+		}
+		return name;
 	}
 
 	/** Cycles the active building through "new" and the plan's buildings. */

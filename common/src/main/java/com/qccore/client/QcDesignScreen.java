@@ -143,7 +143,7 @@ public class QcDesignScreen extends Screen {
 		})).tip("Drop this building's overrides"));
 		this.addRenderableWidget(new Chip(this.left + 6 + (inner - 2) / 2, y, (inner - 2) / 2, CHIP_H, "Blocks…", () -> {
 			commitFields();
-			this.minecraft.setScreen(new QcBlockChooserScreen(this, spec().style));
+			this.minecraft.setScreen(new QcBlockChooserScreen(this, QcToolsScreen.ensureDesignStyle()));
 		}).accent(QcUi.OK).tip("Choose the blocks of this style"));
 
 		// 4. Facades

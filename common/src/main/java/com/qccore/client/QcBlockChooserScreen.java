@@ -341,7 +341,12 @@ public class QcBlockChooserScreen extends Screen {
 
 	private String styleLabel(String name) {
 		Set<String> missing = QcBlockPreview.missing().get(name);
-		int count = missing == null ? 0 : missing.size();
+		if (missing == null) {
+			// no planned unit or road reaches it yet, so nothing was checked: a style with no block isn't "done"
+			BlockChoice choice = QcClientState.plan.styles().get(name);
+			return (choice == null || choice.blocks().isEmpty() ? "✖ " : "· ") + name;
+		}
+		int count = missing.size();
 		return (count == 0 ? "✔ " : "✖" + count + " ") + name;
 	}
 
