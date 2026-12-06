@@ -854,7 +854,8 @@ public final class QcInteraction {
 				continue;
 			}
 			QcClientState.templateRotation = (QcClientState.templateRotation + 1) % 4;
-			QcClientState.say("QC: template rotation " + QcClientState.templateRotation * 90 + " deg");
+			QcClientState.say("QC: turn ↻ " + QcClientState.templateRotation * 90 + "°"
+					+ (QcClientState.tool == QcTool.TEMPLATE ? "" : " (the template tool's)"));
 		}
 		while (QcKeys.preview.consumeClick()) {
 			if (!QcClientState.active) {
@@ -891,20 +892,20 @@ public final class QcInteraction {
 		QcClientState.plan = previous;
 		QcClientState.points.clear();
 		QcClientState.changed();
-		QcClientState.say("QC: undo (" + QcClientState.history.undoDepth() + " more)");
+		QcClientState.say("QC: undo edit (" + QcClientState.history.undoDepth() + " more)");
 	}
 
 	/** Redoes the last undone plan edit. */
 	public static void redo() {
 		QcPlan next = QcClientState.history.redo(QcClientState.plan);
 		if (next == null) {
-			QcClientState.say("QC: nothing to redo");
+			QcClientState.say("QC: nothing to redo in the plan");
 			return;
 		}
 		QcClientState.plan = next;
 		QcClientState.points.clear();
 		QcClientState.changed();
-		QcClientState.say("QC: redo (" + QcClientState.history.redoDepth() + " more)");
+		QcClientState.say("QC: redo edit (" + QcClientState.history.redoDepth() + " more)");
 	}
 
 	/** Replaces the plan with an empty one, as one undoable step. */
