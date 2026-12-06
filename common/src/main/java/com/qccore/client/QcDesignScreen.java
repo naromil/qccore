@@ -381,6 +381,8 @@ public class QcDesignScreen extends Screen {
 					QcClientState.design = QcClientState.activeBuilding().copy();
 				}
 				reloadFields();
+				// the template chips depend on the template (qcsimple is listed only while the building uses it)
+				this.rebuildWidgets();
 				return true;
 			}
 		}
