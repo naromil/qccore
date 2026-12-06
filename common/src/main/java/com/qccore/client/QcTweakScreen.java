@@ -115,9 +115,17 @@ public class QcTweakScreen extends Screen {
 				.tip("Close (Esc)"));
 	}
 
+	/**
+	 * Ctrl+Z/Y. An undo can reach past this screen's own edits (the neighbour unit, a storey below), and the
+	 * side rows' partition and door chips are laid out from those in {@link #init}, so they are rebuilt.
+	 */
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-		return QcInteraction.undoKeys(keyCode) || super.keyPressed(keyCode, scanCode, modifiers);
+		if (QcInteraction.undoKeys(keyCode)) {
+			this.rebuildWidgets();
+			return true;
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	@Override
