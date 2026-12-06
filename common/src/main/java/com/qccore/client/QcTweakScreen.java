@@ -28,8 +28,9 @@ public class QcTweakScreen extends Screen {
 	private static final int SIDE_W = 34;
 	private static final int PART_X = 44;
 	private static final int PART_W = 34;
-	private static final int DOOR_X = 196;
-	private static final int DOOR_W = 32;
+	// a row holds partition chips (to x 186) or door chips, never both, so the door chips may start before 186
+	private static final int DOOR_X = 182;
+	private static final int DOOR_W = 38;
 	private static final UnitSide[] SIDES = {UnitSide.NORTH, UnitSide.EAST, UnitSide.SOUTH, UnitSide.WEST};
 	static final QcPlan.Partition[] PARTITIONS = {QcPlan.Partition.WALL, QcPlan.Partition.GATE,
 			QcPlan.Partition.OPEN, QcPlan.Partition.DESIGN};
@@ -128,7 +129,7 @@ public class QcTweakScreen extends Screen {
 				this.font.plainSubstrByWidth(heading(), WIDTH - 12), QcUi.color(QcTool.TWEAK));
 		int head = this.top + QcUi.HEADER_HEIGHT + 3;
 		g.drawString(this.font, "side", this.left + 6, head, QcUi.DIM, false);
-		g.drawString(this.font, "partition (shared with this building)", this.left + PART_X, head, QcUi.DIM, false);
+		g.drawString(this.font, "partition, same building", this.left + PART_X, head, QcUi.DIM, false);
 		g.drawString(this.font, "door", this.left + DOOR_X, head, QcUi.DIM, false);
 		int y = this.top + 28;
 		for (UnitSide side : SIDES) {
@@ -145,8 +146,8 @@ public class QcTweakScreen extends Screen {
 			}
 			y += ROW;
 		}
-		g.drawString(this.font, this.font.plainSubstrByWidth("Doors go on the ground storey, on a road or open face; "
-				+ "\"here\" replaces the design's door.", WIDTH - 12), this.left + 6, y + 2, QcUi.DIM, false);
+		g.drawString(this.font, this.font.plainSubstrByWidth("ground storey only · \"here\" replaces the design's door",
+				WIDTH - 12), this.left + 6, y + 2, QcUi.DIM, false);
 
 		QcUi.panel(g, this.font, this.left, this.roomTop, WIDTH, 34, "Room: a bigger room through this unit",
 				QcUi.color(QcTool.TWEAK));
