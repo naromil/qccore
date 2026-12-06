@@ -110,7 +110,8 @@ already uses it.
 5. **Undo/redo** plan edits with **Z** / **Shift+Z** (100 steps). **Copy layer ↑** copies the aimed layer one up, doors and rooms included.
    The tools screen's Plan panel has a button for each of these and for Outlines, Ghost blocks
    and Anchor here, so every editor key can also be clicked. Anchor
-   here moves the whole plan and has no undo, so with a plan it takes a second press.
+   here moves the whole plan and has no undo, so with a plan it takes a second press, on its key too. Ctrl+Z / Ctrl+Y
+   also work inside the design, block chooser and tweak screens.
 6. **K** applies the plan to the world. Outside creative, the HUD's **bill** row says beforehand what K would
    take from your inventory, or which blocks are still missing (most missing first), and updates as you gather them (a plan over 1024 cells is too big to preview, so only K counts it). **/qc undo** (or "Undo apply" in the tools screen)
    reverts the last 10 applies (in memory; block-entity contents are not restored), and **/qc redo**
