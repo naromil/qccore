@@ -108,7 +108,7 @@ public class QcConfigScreen extends Screen {
 				.tip("Reset the five block ids to the built-in deepslate/spruce set"));
 		this.addRenderableWidget(new QcUi.Chip(this.left + 104, bottom, 100, 18, "Load layout…",
 				() -> this.minecraft.setScreen(new QcFileBrowserScreen(this, QcFileBrowserScreen.Mode.LOAD_LAYOUT, null)))
-				.tip("Replace the plan's units with a QC building from a .nbt (undoable)"));
+				.tip("Replace the plan's units with a QC building from a .nbt (undoable: Ctrl+Z here)"));
 		this.addRenderableWidget(new QcUi.Chip(this.right + COLUMN - 100, bottom, 100, 18, "Done", this::done)
 				.accent(QcUi.APPLY).primary().tip("Keep these components (Enter)"));
 		if (!this.idRows.isEmpty()) {
@@ -167,6 +167,14 @@ public class QcConfigScreen extends Screen {
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
 			done();
+			return true;
+		}
+		// Ctrl+Z/Y undo and redo plan edits here too, as in the other screens that edit the plan (Load layout… is one);
+		// the HUD that says what happened is hidden behind the screen, so the footer says it
+		if (!(this.getFocused() instanceof EditBox box && box.isFocused()) && QcInteraction.undoKeys(keyCode)) {
+			String said = QcClientState.message == null ? "" : QcClientState.message;
+			this.footer = said.startsWith("QC: ") ? said.substring(4) : said;
+			this.footerError = false;
 			return true;
 		}
 		return super.keyPressed(keyCode, scanCode, modifiers);
