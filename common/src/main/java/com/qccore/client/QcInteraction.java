@@ -819,6 +819,7 @@ public final class QcInteraction {
 		while (QcKeys.overlay.consumeClick()) {
 			if (QcClientState.active) {
 				QcClientState.overlayVisible = !QcClientState.overlayVisible;
+				QcClientState.say("QC: outlines " + (QcClientState.overlayVisible ? "on" : "off"));
 			}
 		}
 		while (QcKeys.tools.consumeClick()) {
@@ -862,7 +863,7 @@ public final class QcInteraction {
 				continue;
 			}
 			QcClientState.blockPreview = !QcClientState.blockPreview;
-			QcClientState.say("QC: block preview " + (QcClientState.blockPreview ? "on" : "off"));
+			QcClientState.say("QC: ghost blocks " + (QcClientState.blockPreview ? "on" : "off"));
 		}
 	}
 
