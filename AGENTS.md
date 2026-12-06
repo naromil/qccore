@@ -354,7 +354,7 @@ Server/client split:
   and K answer any time. Every key's action also has a button, and its Controls name and Left-Alt HUD line use the button's words (the user's direction: everything the keys do should
   be doable through the GUI): the tools screen's Plan panel holds Outlines, Ghost blocks, Copy layer (
   `QcInteraction.copyLayerUp`) and Anchor here ( a second press over a non-empty plan since the anchor has no
-  undo), off out of a session like the keys; the footer's Enter / Leave editor chip is G's (`QcInteraction.toggleEditor`). A new key gets a button too.
+  undo), off out of a session like the keys; the footer's Enter / Leave editor chip is G's (`QcInteraction.toggleEditor`). A new key gets a button too. Screens whose changes are plan edits (tools, design, tweak, road tweak) take Ctrl+Z / Ctrl+Y (`QcInteraction.undoKeys`, not while a text field has focus); every sub-screen's Esc goes back to the screen that opened it, like its Done/Cancel.
   Text never names a default key letter: messages and tooltips name keys through `QcKeys.name` / `nameOr` / `paren`, which read the live binding (a key changed in Controls is named right; an unbound one is left out or replaced by its button). The HUD toast's countdown waits while `ReceivingLevelScreen` covers it (portal trips). Input arrives through the loader glue (Fabric `MinecraftClientMixin`,
   Forge input events, see the table above) while a session is active and no screen is open, forwarding to
   `QcInteraction.click(...)`.

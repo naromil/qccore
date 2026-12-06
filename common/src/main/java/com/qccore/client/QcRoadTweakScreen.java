@@ -94,9 +94,14 @@ public class QcRoadTweakScreen extends Screen {
 	}
 
 	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		return QcInteraction.undoKeys(keyCode) || super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
+	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
 		this.renderBackground(g);
-		QcUi.titleBar(g, this.font, this, "each change is one undo step");
+		QcUi.titleBar(g, this.font, this, "each change is one undo step · Ctrl+Z/Y");
 		if (!QcClientState.plan.roads().containsKey(this.cell)) {
 			// erased behind the screen (an undo): nothing left to tweak
 			this.onClose();

@@ -66,7 +66,7 @@ public class QcFileBrowserScreen extends Screen {
 		this.list.populate(QcSchematics.list());
 		this.addRenderableWidget(this.list);
 		this.addRenderableWidget(new QcUi.Chip(this.width / 2 - 105, this.height + BUTTON_Y_OFFSET, BUTTON_WIDTH, 18,
-				"Cancel", () -> this.minecraft.setScreen(this.parent)).tip("Esc"));
+				"Cancel", this::onClose).tip("Esc"));
 		this.addRenderableWidget(new QcUi.Chip(this.width / 2 + 5, this.height + BUTTON_Y_OFFSET, BUTTON_WIDTH, 18,
 				"Select", this::select).accent(QcUi.APPLY).primary().tip("Use the selected file (Enter, or double-click a row)"));
 	}
@@ -85,6 +85,12 @@ public class QcFileBrowserScreen extends Screen {
 		if (!this.error.isEmpty()) {
 			QcUi.status(context, this.font, this.error, QcUi.ERROR, this.width / 2, this.height + ERROR_Y_OFFSET);
 		}
+	}
+
+	/** Esc goes back to the screen that opened the browser, like Cancel (Screen's default would close to the world). */
+	@Override
+	public void onClose() {
+		this.minecraft.setScreen(this.parent);
 	}
 
 	@Override

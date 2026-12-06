@@ -119,8 +119,8 @@ public class QcTemplateScreen extends Screen {
 				.accent(QcUi.APPLY).tip("Saves buildings, partitions, roads and clears; the chosen blocks are stripped.\n"
 						+ QcTemplates.dir().toAbsolutePath()));
 
-		this.addRenderableWidget(new Chip(this.right + COLUMN - 100, this.height - 22, 100, 18, "Done",
-				() -> this.minecraft.setScreen(this.parent)).tip("Back to the tools (Esc)"));
+		this.addRenderableWidget(new Chip(this.right + COLUMN - 100, this.height - 22, 100, 18, "Done", this::onClose)
+				.tip("Back to the tools (Esc)"));
 	}
 
 	@Override
@@ -219,6 +219,12 @@ public class QcTemplateScreen extends Screen {
 			return true;
 		}
 		return super.mouseScrolled(mouseX, mouseY, delta);
+	}
+
+	/** Esc returns to the tools screen, like Done (Screen's default would close to the world). */
+	@Override
+	public void onClose() {
+		this.minecraft.setScreen(this.parent);
 	}
 
 	@Override

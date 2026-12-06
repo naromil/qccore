@@ -910,6 +910,29 @@ public final class QcInteraction {
 		return "; plan cleared (" + QcKeys.nameOr(QcKeys.undo, "Undo edit") + " brings it back)";
 	}
 
+	/**
+	 * Ctrl+Z (Shift: redo) and Ctrl+Y in a planning screen whose changes are plan edits: undoes or redoes
+	 * one step and returns true, else false. The caller skips it while a text field has focus.
+	 */
+	public static boolean undoKeys(int keyCode) {
+		if (!net.minecraft.client.gui.screens.Screen.hasControlDown()) {
+			return false;
+		}
+		if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_Z) {
+			if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+				redo();
+			} else {
+				undo();
+			}
+			return true;
+		}
+		if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_Y) {
+			redo();
+			return true;
+		}
+		return false;
+	}
+
 	/** Runs an arbitrary plan edit from a screen, as one undoable step. */
 	public static void editFromScreen(java.util.function.BooleanSupplier action) {
 		edit(action);
