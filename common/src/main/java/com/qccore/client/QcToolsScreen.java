@@ -221,7 +221,7 @@ public class QcToolsScreen extends Screen {
 		this.addRenderableWidget(new Chip(this.left, bottom, 70, 17, "Done", this::onClose).tip("Close (Esc" + (QcKeys.name(QcKeys.tools) == null ? "" : " or " + QcKeys.name(QcKeys.tools)) + ")"));
 		this.addRenderableWidget(new Chip(this.right + COLUMN - 196, bottom, 94, 17, "Export .nbt…", () -> {
 			commit();
-			this.minecraft.setScreen(new QcSaveScreen());
+			this.minecraft.setScreen(new QcSaveScreen(this));
 		}).tip("Save the plan as a structure file" + QcKeys.paren(QcKeys.save)));
 		this.addRenderableWidget(new Chip(this.right + COLUMN - 98, bottom, 98, 17, "Apply plan ▶", () -> {
 			commit();

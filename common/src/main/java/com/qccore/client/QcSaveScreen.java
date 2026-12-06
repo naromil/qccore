@@ -18,6 +18,9 @@ import net.minecraft.network.chat.Component;
  * would place them. By default the file is sparse (no air, what Create's schematicannon wants);
  * "with clearing" also writes the cleared terrain and the road headroom as air, so pasting the
  * structure carves the site like an apply does.
+ *
+ * <p>Opened from the tools screen, Cancel, Esc and the close after a save go back to it, like every
+ * other sub-screen; opened by the export key in the world, they close to the world.
  */
 public class QcSaveScreen extends Screen {
 	private static final int CLOSE_DELAY_TICKS = 40;
@@ -33,9 +36,15 @@ public class QcSaveScreen extends Screen {
 	private int closeTicks = -1;
 	private boolean includeAir;
 	private final QcConfirm confirm = new QcConfirm();
+	private final Screen parent;
 
 	public QcSaveScreen() {
+		this(null);
+	}
+
+	public QcSaveScreen(Screen parent) {
 		super(Component.translatable("qccore.screen.save"));
+		this.parent = parent;
 	}
 
 	@Override
@@ -57,7 +66,8 @@ public class QcSaveScreen extends Screen {
 				.selected(() -> this.includeAir)
 				.tip("Also write the cleared terrain and road headroom as air, so a paste carves the site"));
 		int bottom = PANEL_TOP + PANEL_HEIGHT + 6;
-		this.addRenderableWidget(new QcUi.Chip(x, bottom, PANEL_WIDTH / 2 - 2, 18, "Cancel", this::onClose).tip("Esc"));
+		this.addRenderableWidget(new QcUi.Chip(x, bottom, PANEL_WIDTH / 2 - 2, 18, "Cancel", this::onClose)
+				.tip(this.parent == null ? "Esc" : "Back (Esc)"));
 		this.addRenderableWidget(new QcUi.Chip(x + PANEL_WIDTH / 2 + 2, bottom, PANEL_WIDTH / 2 - 2, 18, "Save .nbt", this::save)
 				.accent(QcUi.APPLY).primary().tip("Write the file (Enter)"));
 		this.setInitialFocus(this.nameField);
@@ -90,6 +100,11 @@ public class QcSaveScreen extends Screen {
 			return true;
 		}
 		return super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
+	@Override
+	public void onClose() {
+		this.minecraft.setScreen(this.parent);
 	}
 
 	@Override
