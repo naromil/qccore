@@ -528,7 +528,7 @@ public class QcBlockChooserScreen extends Screen {
 						: lit > 0 ? hovered + ": " + lit + " blocks"
 						: lit == 0 ? hovered + ": not in this sample"
 						: this.view.unset() > 0 ? this.view.unset() + " unset roles not drawn · drag to turn" : "drag to turn";
-				g.drawString(this.font, this.font.plainSubstrByWidth(note, w - 8), x + 4, this.top + h - 11, QcUi.MUTED, false);
+				QcUi.fitted(g, this.font, this, note, x + 4, this.top + h - 11, w - 8, QcUi.MUTED, mouseX, mouseY);
 			} else {
 				this.viewRect = null;
 			}
@@ -537,8 +537,8 @@ public class QcBlockChooserScreen extends Screen {
 				EditBox field = entry.getValue();
 				String role = entry.getKey();
 				boolean need = missing != null && missing.contains(role) && this.work.resolve(role) == null;
-				g.drawString(this.font, this.font.plainSubstrByWidth(role, 80), this.right + 6, field.getY() + 3,
-						need ? QcUi.ERROR : this.work.get(role) != null ? QcUi.TEXT : QcUi.MUTED, false);
+				QcUi.fitted(g, this.font, this, role, this.right + 6, field.getY() + 3, 80,
+						need ? QcUi.ERROR : this.work.get(role) != null ? QcUi.TEXT : QcUi.MUTED, mouseX, mouseY);
 				String text = field.getValue().trim();
 				field.setTextColor(text.isEmpty() || valid(this.work.kind(), role, text) ? QcUi.TEXT : QcUi.ERROR);
 				String shown = text.isEmpty() ? this.work.resolve(role) : text;

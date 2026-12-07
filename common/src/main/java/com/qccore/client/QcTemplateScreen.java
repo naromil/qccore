@@ -144,13 +144,13 @@ public class QcTemplateScreen extends Screen {
 
 		QcUi.panel(g, this.font, this.right, TOP, COLUMN, 66, "Selected", QcUi.ACCENT);
 		String current = this.names.isEmpty() ? "—" : this.names.get(this.selected);
-		g.drawString(this.font, this.font.plainSubstrByWidth(current, COLUMN - 12), this.right + 6,
-				TOP + QcUi.HEADER_HEIGHT + 4, QcUi.TEXT, false);
+		QcUi.fitted(g, this.font, this, current, this.right + 6, TOP + QcUi.HEADER_HEIGHT + 4, COLUMN - 12, QcUi.TEXT,
+				mouseX, mouseY);
 		int saveTop = TOP + 70;
 		QcUi.panel(g, this.font, this.right, saveTop, COLUMN, 58, "Save the current plan", QcUi.APPLY);
 		int hintY = saveTop + 62;
-		g.drawString(this.font, this.font.plainSubstrByWidth(QcClientState.plan.isEmpty() ? "the plan is empty"
-				: "plan: " + QcUi.planSummary(), COLUMN - 4), this.right + 2, hintY, QcUi.DIM, false);
+		QcUi.fitted(g, this.font, this, QcClientState.plan.isEmpty() ? "the plan is empty" : "plan: " + QcUi.planSummary(),
+				this.right + 2, hintY, COLUMN - 4, QcUi.DIM, mouseX, mouseY);
 		int viewTop = hintY + 12;
 		int viewH = this.height - 26 - viewTop;
 		this.viewRect = null;
@@ -162,8 +162,7 @@ public class QcTemplateScreen extends Screen {
 			if (this.view.isEmpty()) {
 				String why = this.viewStatus != null ? this.viewStatus
 						: this.view.status().isEmpty() ? "nothing to draw (old qcsimple units are not previewed)" : this.view.status();
-				g.drawString(this.font, this.font.plainSubstrByWidth(why, COLUMN - 10), this.right + 5,
-						innerTop + 2, QcUi.DIM, false);
+				QcUi.fitted(g, this.font, this, why, this.right + 5, innerTop + 2, COLUMN - 10, QcUi.DIM, mouseX, mouseY);
 			} else {
 				this.view.render(g, this.right + 3, innerTop, COLUMN - 6, innerH);
 				this.viewRect = new int[] {this.right + 3, innerTop, COLUMN - 6, innerH};

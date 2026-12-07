@@ -108,9 +108,9 @@ public class QcRoadTweakScreen extends Screen {
 			return;
 		}
 		String style = QcClientState.plan.roads().get(this.cell);
-		QcUi.panel(g, this.font, this.left, this.top, WIDTH, QcUi.HEADER_HEIGHT + 4 + 3 * ROW + 2 * ROW,
-				this.font.plainSubstrByWidth("road " + this.cell.x() + ", " + this.cell.layer() + ", " + this.cell.z()
-						+ " · " + style + " · stair", WIDTH - 12), QcUi.color(QcTool.ROAD));
+		QcUi.panel(g, this.font, this, this.left, this.top, WIDTH, QcUi.HEADER_HEIGHT + 4 + 3 * ROW + 2 * ROW,
+				"road " + this.cell.x() + ", " + this.cell.layer() + ", " + this.cell.z() + " · " + style + " · stair",
+				QcUi.color(QcTool.ROAD), mouseX, mouseY);
 		int y = this.top + QcUi.HEADER_HEIGHT + 4;
 		g.drawString(this.font, "stair here", this.left + 6, y + 3, QcUi.TEXT, false);
 		g.drawString(this.font, "side", this.left + 6, y + ROW + 3, QcUi.TEXT, false);
@@ -118,10 +118,10 @@ public class QcRoadTweakScreen extends Screen {
 		UnitSide climb = QcBlockPreview.stairs().get(this.cell);
 		String now = climb != null ? "now: a stair climbing " + climb.name().toLowerCase(java.util.Locale.ROOT)
 				: "now: level (no street one layer up meets it here)";
-		g.drawString(this.font, this.font.plainSubstrByWidth(now, WIDTH - 12), this.left + 6, y + 3 * ROW + 4,
-				climb != null ? QcUi.OK : QcUi.MUTED, false);
-		g.drawString(this.font, this.font.plainSubstrByWidth("a stair cell climbs to a street one layer up ahead; "
-				+ "a switchback to one right over it", WIDTH - 12), this.left + 6, y + 4 * ROW + 2, QcUi.DIM, false);
+		QcUi.fitted(g, this.font, this, now, this.left + 6, y + 3 * ROW + 4, WIDTH - 12, climb != null ? QcUi.OK : QcUi.MUTED,
+				mouseX, mouseY);
+		QcUi.fitted(g, this.font, this, "a stair cell climbs to a street one layer up ahead; a switchback to one right over it",
+				this.left + 6, y + 4 * ROW + 2, WIDTH - 12, QcUi.DIM, mouseX, mouseY);
 		super.render(g, mouseX, mouseY, delta);
 	}
 }

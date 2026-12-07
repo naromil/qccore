@@ -487,10 +487,10 @@ public class QcToolsScreen extends Screen {
 		QcTool tool = QcClientState.tool;
 		QcUi.panel(g, this.font, this.left, this.top, COLUMN, 37, "Tool · " + tool.label(), QcUi.color(tool));
 		QcUi.panel(g, this.font, this.left, this.shapeTop, COLUMN, 48, "Shape", QcUi.ACCENT);
-		QcUi.panel(g, this.font, this.left, this.planTop, COLUMN, 78,
-				this.font.plainSubstrByWidth("Plan · " + QcUi.planSummary(), COLUMN - 10), QcUi.ACCENT);
+		QcUi.panel(g, this.font, this, this.left, this.planTop, COLUMN, 78, "Plan · " + QcUi.planSummary(), QcUi.ACCENT,
+				mouseX, mouseY);
 		int body = QcUi.HEADER_HEIGHT + 3;
-		renderCard(g, body);
+		renderCard(g, body, mouseX, mouseY);
 		QcUi.panel(g, this.font, this.right, this.modTop, COLUMN, 80, "Modifiers"
 				+ (QcClientState.modifiers.isActive() ? " · on" : ""), QcUi.WARN);
 		int y = this.modTop + body + 2 * ROW + 2;
@@ -500,14 +500,14 @@ public class QcToolsScreen extends Screen {
 
 		String problem = QcBlockPreview.problem();
 		if (problem != null) {
-			QcUi.status(g, this.font, this.font.plainSubstrByWidth("⚠ " + problem, this.width - 24), QcUi.ERROR,
+			QcUi.status(g, this.font, QcUi.fit(this.font, "⚠ " + problem, this.width - 24), QcUi.ERROR,
 					this.width / 2, this.height - 36);
 		}
 		super.render(g, mouseX, mouseY, delta);
 	}
 
 	/** The settings card's panel, labels and status line (its widgets come from init). */
-	private void renderCard(GuiGraphics g, int body) {
+	private void renderCard(GuiGraphics g, int body, int mouseX, int mouseY) {
 		QcTool tool = this.card == QcToolCards.Card.BUILDING ? QcTool.UNITS : QcClientState.tool;
 		QcUi.panel(g, this.font, this.right, this.top, COLUMN, CARD_HEIGHT, this.card.title, QcUi.color(tool));
 		int x = this.right + 6;
@@ -535,14 +535,14 @@ public class QcToolsScreen extends Screen {
 			case TEMPLATE -> {
 				String name = QcClientState.template == null || QcClientState.templateName.isEmpty()
 						? "no template picked → Templates…" : "stamps: " + QcClientState.templateName;
-				g.drawString(this.font, this.font.plainSubstrByWidth(name, width), x, this.top + body + ROW + 3,
-						QcClientState.template == null ? QcUi.WARN : QcUi.TEXT, false);
+				QcUi.fitted(g, this.font, this, name, x, this.top + body + ROW + 3, width,
+						QcClientState.template == null ? QcUi.WARN : QcUi.TEXT, mouseX, mouseY);
 				status = "array and mirror repeat it; " + QcKeys.nameOr(QcKeys.rotate, "Turn ↻") + " turns it"
 						+ (QcKeys.name(QcKeys.rotate) == null ? "" : " in the world");
 			}
 			default -> status = "";
 		}
-		g.drawString(this.font, this.font.plainSubstrByWidth(status, width), x, statusY, colour, false);
+		QcUi.fitted(g, this.font, this, status, x, statusY, width, colour, mouseX, mouseY);
 	}
 
 	@Override

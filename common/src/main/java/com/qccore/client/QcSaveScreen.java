@@ -82,10 +82,10 @@ public class QcSaveScreen extends Screen {
 		context.drawString(this.font, "name", x + 6, PANEL_TOP + QcUi.HEADER_HEIGHT + 5, QcUi.MUTED, false);
 		context.drawString(this.font, "→ " + QcSchematics.normaliseName(this.name) + ".nbt",
 				x + 6, PANEL_TOP + QcUi.HEADER_HEIGHT + 38, QcUi.DIM, false);
-		context.drawString(this.font, "plan: " + QcUi.planSummary(), x + 6,
-				PANEL_TOP + QcUi.HEADER_HEIGHT + 74, QcUi.MUTED, false);
-		context.drawString(this.font, this.font.plainSubstrByWidth(this.directory, PANEL_WIDTH - 12), x + 6,
-				PANEL_TOP + QcUi.HEADER_HEIGHT + 86, 0xFF4A5260, false);
+		QcUi.fitted(context, this.font, this, "plan: " + QcUi.planSummary(), x + 6, PANEL_TOP + QcUi.HEADER_HEIGHT + 74,
+				PANEL_WIDTH - 12, QcUi.MUTED, mouseX, mouseY);
+		QcUi.fitted(context, this.font, this, this.directory, x + 6, PANEL_TOP + QcUi.HEADER_HEIGHT + 86, PANEL_WIDTH - 12,
+				0xFF4A5260, mouseX, mouseY);
 		if (!this.footer.isEmpty()) {
 			QcUi.status(context, this.font, this.footer, this.footerError ? QcUi.ERROR : QcUi.OK, this.width / 2,
 					PANEL_TOP + PANEL_HEIGHT + 30);

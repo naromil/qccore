@@ -185,8 +185,8 @@ public class QcBlockPickerScreen extends Screen {
 				: this.matches.size() + " blocks · page " + (this.page + 1) + "/" + pages
 						+ (this.current == null ? "" : " · now " + this.current);
 		int lineWidth = this.columns * CELL - 80;
-		g.drawString(this.font, this.font.plainSubstrByWidth(line, lineWidth),
-				this.gridLeft + 80, this.height - 15, this.note.isEmpty() ? QcUi.MUTED : QcUi.WARN, false);
+		QcUi.fitted(g, this.font, this, line, this.gridLeft + 80, this.height - 15, lineWidth,
+				this.note.isEmpty() ? QcUi.MUTED : QcUi.WARN, mouseX, mouseY);
 		super.render(g, mouseX, mouseY, delta);
 		if (hovered != null) {
 			g.renderTooltip(this.font, Component.literal(hovered), mouseX, mouseY);

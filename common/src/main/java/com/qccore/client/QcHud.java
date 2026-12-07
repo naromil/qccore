@@ -79,12 +79,12 @@ public final class QcHud {
 		for (Row row : rows) {
 			int labelX = help ? x + labelWidth - PAD - 4 - font.width(row.label()) : x + PAD + 2;
 			context.drawString(font, row.label(), labelX, lineY, help ? QcUi.WARN : 0xFF8A94A3, false);
-			context.drawString(font, font.plainSubstrByWidth(row.value(), width - labelWidth - PAD),
+			context.drawString(font, QcUi.fit(font, row.value(), width - labelWidth - PAD),
 					x + labelWidth, lineY, row.color(), false);
 			lineY += LINE_HEIGHT;
 		}
 		if (problem != null) {
-			context.drawString(font, font.plainSubstrByWidth("⚠ " + problem, width - 2 * PAD), x + PAD + 2, lineY, QcUi.ERROR, false);
+			context.drawString(font, QcUi.fit(font, "⚠ " + problem, width - 2 * PAD), x + PAD + 2, lineY, QcUi.ERROR, false);
 			lineY += LINE_HEIGHT;
 		}
 		context.drawString(font, help ? "release Alt to go back" : key(QcKeys.tools) + " tools · hold Alt: controls",

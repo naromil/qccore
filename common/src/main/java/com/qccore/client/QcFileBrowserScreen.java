@@ -80,8 +80,8 @@ public class QcFileBrowserScreen extends Screen {
 				bottom - LIST_TOP + QcUi.HEADER_HEIGHT + 4, purpose(), this.mode == Mode.LOAD_LAYOUT ? QcUi.ACCENT : QcUi.WARN);
 		super.render(context, mouseX, mouseY, delta);
 		QcUi.titleBar(context, this.font, this, null);
-		context.drawCenteredString(this.font, this.font.plainSubstrByWidth(this.directory, this.width - 16),
-				this.width / 2, this.height + DIRECTORY_Y_OFFSET, 0xFF4A5260);
+		QcUi.fittedCentered(context, this.font, this, this.directory, this.width / 2, this.height + DIRECTORY_Y_OFFSET,
+				this.width - 16, 0xFF4A5260, mouseX, mouseY);
 		if (!this.error.isEmpty()) {
 			QcUi.status(context, this.font, this.error, QcUi.ERROR, this.width / 2, this.height + ERROR_Y_OFFSET);
 		}

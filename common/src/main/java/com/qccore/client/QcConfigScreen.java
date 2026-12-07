@@ -154,8 +154,8 @@ public class QcConfigScreen extends Screen {
 			} else {
 				String size = component.getSizeX() + "×" + component.getSizeY() + "×" + component.getSizeZ();
 				context.drawString(this.font, size, this.right + 6 + this.font.width(row.label()) + 6, y, QcUi.OK, false);
-				context.drawString(this.font, this.font.plainSubstrByWidth(String.valueOf(component.getPath()), COLUMN - 70),
-						this.right + 6, y + 10, QcUi.DIM, false);
+				QcUi.fitted(context, this.font, this, String.valueOf(component.getPath()), this.right + 6, y + 10, COLUMN - 70,
+						QcUi.DIM, mouseX, mouseY);
 			}
 		}
 		if (!this.footer.isEmpty()) {

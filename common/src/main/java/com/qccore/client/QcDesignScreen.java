@@ -311,7 +311,7 @@ public class QcDesignScreen extends Screen {
 		for (int i = 0; i < labels.length; i++) {
 			g.drawString(this.font, labels[i], this.right + 6, layoutTop + body + i * ROW + 3, QcUi.MUTED, false);
 		}
-		renderPreview(g);
+		renderPreview(g, mouseX, mouseY);
 		List<String> problems = design().problems();
 		if (!problems.isEmpty()) {
 			QcUi.status(g, this.font, "⚠ " + problems.get(0), QcUi.ERROR, this.width / 2, this.height - 36);
@@ -320,7 +320,7 @@ public class QcDesignScreen extends Screen {
 	}
 
 	/** The design as a small building: its style's blocks where chosen, default blocks elsewhere. */
-	private void renderPreview(GuiGraphics g) {
+	private void renderPreview(GuiGraphics g, int mouseX, int mouseY) {
 		int[] r = this.viewRect;
 		if (r == null) {
 			return;
@@ -340,12 +340,12 @@ public class QcDesignScreen extends Screen {
 		if (this.view.isEmpty()) {
 			String why = Templates.LEGACY.equals(spec.template) ? "no preview for the legacy template"
 					: !design().problems().isEmpty() ? "fix the design to see it" : this.view.status();
-			g.drawString(this.font, this.font.plainSubstrByWidth(why, r[2] - 10), r[0] + 5, innerTop + 2, QcUi.DIM, false);
+			QcUi.fitted(g, this.font, this, why, r[0] + 5, innerTop + 2, r[2] - 10, QcUi.DIM, mouseX, mouseY);
 			return;
 		}
 		this.view.render(g, r[0] + 3, innerTop, r[2] - 6, innerH);
-		g.drawString(this.font, this.font.plainSubstrByWidth("default blocks where unset · drag to turn", r[2] - 8),
-				r[0] + 4, r[1] + r[3] - 11, QcUi.MUTED, false);
+		QcUi.fitted(g, this.font, this, "default blocks where unset · drag to turn", r[0] + 4, r[1] + r[3] - 11, r[2] - 8,
+				QcUi.MUTED, mouseX, mouseY);
 	}
 
 	@Override

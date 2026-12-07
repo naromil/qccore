@@ -51,7 +51,18 @@ public final class QcUi {
 		if (title != null && !title.isEmpty()) {
 			g.fill(x + 1, y + 1, x + w - 1, y + HEADER_HEIGHT, HEADER);
 			g.fill(x + 1, y + 1, x + 3, y + HEADER_HEIGHT, accent);
-			g.drawString(font, title, x + 7, y + 3, TEXT, false);
+			g.drawString(font, fit(font, title, w - 10), x + 7, y + 3, TEXT, false);
+		}
+	}
+
+	/** {@link #panel} whose title, when cut, shows whole as a tooltip on {@code screen} while the pointer is on it. */
+	public static void panel(GuiGraphics g, Font font, Screen screen, int x, int y, int w, int h, String title, int accent,
+			int mouseX, int mouseY) {
+		panel(g, font, x, y, w, h, null, accent);
+		if (title != null && !title.isEmpty()) {
+			g.fill(x + 1, y + 1, x + w - 1, y + HEADER_HEIGHT, HEADER);
+			g.fill(x + 1, y + 1, x + 3, y + HEADER_HEIGHT, accent);
+			fitted(g, font, screen, title, x + 7, y + 3, w - 10, TEXT, mouseX, mouseY);
 		}
 	}
 
@@ -86,10 +97,7 @@ public final class QcUi {
 		if (text == null || text.isEmpty() || maxWidth <= 20) {
 			return;
 		}
-		String shown = text;
-		if (font.width(shown) + 12 > maxWidth) {
-			shown = font.plainSubstrByWidth(text, maxWidth - 12 - font.width("…")) + "…";
-		}
+		String shown = fit(font, text, maxWidth - 12);
 		int w = font.width(shown) + 12;
 		g.fill(x + 1, y, x + w - 1, y + 13, 0xE0101318);
 		g.fill(x, y + 1, x + w, y + 12, 0xE0101318);
@@ -97,10 +105,66 @@ public final class QcUi {
 		g.drawString(font, shown, x + 6, y + 3, color, false);
 	}
 
-	/** {@link com.qccore.core.plan.QcPlan#summary()} shortened for narrow panels: "3 units · 2 cleared · 0 road". */
+	/**
+	 * {@link com.qccore.core.plan.QcPlan#summary()} shortened for narrow panels: "3 units in 1 bldg · 2 road". Road
+	 * and cleared counts appear only when there are some, so the panel heading that carries it fits at 427x240.
+	 */
 	public static String planSummary() {
-		return QcClientState.plan.summary().replaceAll("^1 unit\\(s\\)", "1 unit").replace(" unit(s)", " units")
-				.replace(" cleared cell(s)", " cleared").replace(" road cell(s)", " road").replace(" building(s)", " bldg").replace(", ", " · ");
+		com.qccore.core.plan.QcPlan plan = QcClientState.plan;
+		int units = plan.units().unitCount();
+		if (plan.isEmpty()) {
+			return "empty";
+		}
+		java.util.List<String> parts = new java.util.ArrayList<>();
+		if (units > 0) {
+			parts.add(units + (units == 1 ? " unit" : " units") + " in " + plan.buildings().size() + " bldg");
+		}
+		if (!plan.roads().isEmpty()) {
+			parts.add(plan.roads().size() + " road");
+		}
+		if (!plan.clears().isEmpty()) {
+			parts.add(plan.clears().size() + " cleared");
+		}
+		return String.join(" · ", parts);
+	}
+
+	/**
+	 * {@code text} cut to {@code width} px. A cut text ends in "…", as chip labels and footer pills do, so a
+	 * shortened name or path never reads as if it were whole.
+	 */
+	public static String fit(Font font, String text, int width) {
+		if (text == null || font.width(text) <= width) {
+			return text;
+		}
+		return font.plainSubstrByWidth(text, Math.max(0, width - font.width("…"))) + "…";
+	}
+
+	/**
+	 * Draws {@code text} at {@code x, y} cut to {@code width} px by {@link #fit}. While the pointer rests on a
+	 * text that was cut, {@code screen} shows the whole text as a tooltip, as a chip shows its tip; a text that
+	 * fits gets none. Returns the drawn width.
+	 */
+	public static int fitted(GuiGraphics g, Font font, Screen screen, String text, int x, int y, int width, int color,
+			int mouseX, int mouseY) {
+		String shown = fit(font, text, width);
+		if (shown == null) {
+			return 0;
+		}
+		int drawn = font.width(shown);
+		g.drawString(font, shown, x, y, color, false);
+		if (!shown.equals(text) && mouseX >= x && mouseX < x + drawn && mouseY >= y - 1 && mouseY < y + 9) {
+			screen.setTooltipForNextRenderPass(font.split(Component.literal(text), 240));
+		}
+		return drawn;
+	}
+
+	/** {@link #fitted} centred on {@code centerX}. */
+	public static void fittedCentered(GuiGraphics g, Font font, Screen screen, String text, int centerX, int y, int width,
+			int color, int mouseX, int mouseY) {
+		String shown = fit(font, text, width);
+		if (shown != null) {
+			fitted(g, font, screen, text, centerX - font.width(shown) / 2, y, width, color, mouseX, mouseY);
+		}
 	}
 
 	public static Tooltip tip(String text) {
@@ -308,9 +372,7 @@ public final class QcUi {
 			}
 			int color = !this.active ? DIM : this.filled ? 0xFFFFFFFF : on ? TEXT : hover ? TEXT : MUTED;
 			int available = x + w - 3 - textX;
-			if (font.width(text) > available) {
-				text = font.plainSubstrByWidth(text, available - font.width("…")) + "…";
-			}
+			text = fit(font, text, available);
 			int textWidth = font.width(text);
 			int drawX = this.icon == null ? x + (w - textWidth) / 2 : textX;
 			g.drawString(font, text, drawX, y + (h - 8) / 2, color, this.filled);

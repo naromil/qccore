@@ -138,8 +138,8 @@ public class QcTweakScreen extends Screen {
 			this.onClose();
 			return;
 		}
-		QcUi.panel(g, this.font, this.left, this.top, WIDTH, 28 + 4 * ROW + 14,
-				this.font.plainSubstrByWidth(heading(), WIDTH - 12), QcUi.color(QcTool.TWEAK));
+		QcUi.panel(g, this.font, this, this.left, this.top, WIDTH, 28 + 4 * ROW + 14, heading(), QcUi.color(QcTool.TWEAK),
+				mouseX, mouseY);
 		int head = this.top + QcUi.HEADER_HEIGHT + 3;
 		g.drawString(this.font, "side", this.left + 6, head, QcUi.DIM, false);
 		g.drawString(this.font, "partition, same building", this.left + PART_X, head, QcUi.DIM, false);
@@ -159,8 +159,8 @@ public class QcTweakScreen extends Screen {
 			}
 			y += ROW;
 		}
-		g.drawString(this.font, this.font.plainSubstrByWidth("ground storey only · \"here\" replaces the design's door",
-				WIDTH - 12), this.left + 6, y + 2, QcUi.DIM, false);
+		QcUi.fitted(g, this.font, this, "ground storey only · \"here\" replaces the design's door", this.left + 6, y + 2,
+				WIDTH - 12, QcUi.DIM, mouseX, mouseY);
 
 		QcUi.panel(g, this.font, this.left, this.roomTop, WIDTH, 34, "Room: a bigger room through this unit",
 				QcUi.color(QcTool.TWEAK));
