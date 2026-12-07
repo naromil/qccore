@@ -177,7 +177,7 @@ public class QcConfigScreen extends Screen {
 			if (!QcClientState.palette.snapshot().equals(blocks)) {
 				// undoing a Load layout… put its blocks back: show them instead of what the import had set
 				for (IdRow row : this.idRows) {
-					row.field().setValue(row.component().getRawId());
+					row.field().setValue(shown(row.component().getRawId()));
 					row.field().moveCursorToStart();
 				}
 			}
