@@ -21,6 +21,15 @@ final class QcPickerSearch {
 		return bare.startsWith("minecraft:") ? bare.substring("minecraft:".length()) : bare;
 	}
 
+	/**
+	 * Whether the grid shows {@code id} for the search text {@code query}. The query is read as {@link #listed} reads
+	 * an id, so a full id typed or pasted ("minecraft:stone_bricks", one with a state) finds the block the grid lists.
+	 */
+	static boolean matches(String id, String query) {
+		String needle = listed(query);
+		return needle == null || needle.isEmpty() || id.contains(needle);
+	}
+
 	/** The block Enter picks for {@code query} among {@code matches}: the whole id typed, or the only match. */
 	static String enterPick(String query, List<String> matches) {
 		String typed = listed(query);

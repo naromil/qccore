@@ -3,7 +3,6 @@ package com.qccore.client;
 import com.qccore.client.QcUi.Chip;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -146,10 +145,9 @@ public class QcBlockPickerScreen extends Screen {
 	}
 
 	private void filter() {
-		String q = this.query.trim().toLowerCase(Locale.ROOT);
 		List<String> out = new ArrayList<>();
 		for (String id : all()) {
-			if (q.isEmpty() || id.contains(q)) {
+			if (QcPickerSearch.matches(id, this.query)) {
 				out.add(id);
 			}
 		}
