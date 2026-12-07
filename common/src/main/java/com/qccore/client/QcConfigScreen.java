@@ -33,6 +33,9 @@ public class QcConfigScreen extends Screen {
 	private static final int ROW_HEIGHT = 16;
 	private static final int RESIDUE_WIDTH = 18;
 
+	/** The footer while Apply defaults waits for its second press. */
+	private static final String ARM_DEFAULTS = "click Apply defaults again to reset all nine for good";
+
 	private final Screen parent;
 	private final List<IdRow> idRows = new ArrayList<>();
 	private final List<ComponentRow> componentRows = new ArrayList<>();
@@ -40,6 +43,7 @@ public class QcConfigScreen extends Screen {
 	private EditBox residueB;
 	private EditBox residueC;
 	private boolean latticeSet;
+	private final QcConfirm confirm = new QcConfirm();
 	private String footer = "";
 	private boolean footerError;
 	private int left;
@@ -71,6 +75,11 @@ public class QcConfigScreen extends Screen {
 				: new String[]{this.residueA.getValue(), this.residueB.getValue(), this.residueC.getValue()};
 		this.idRows.clear();
 		this.componentRows.clear();
+		// back from Choose…/Load layout… or a resize: a reset armed before it must be armed again
+		this.confirm.reset();
+		if (ARM_DEFAULTS.equals(this.footer)) {
+			this.footer = "";
+		}
 		this.left = this.width / 2 - COLUMN - 3;
 		this.right = this.width / 2 + 3;
 		BlockPalette palette = QcClientState.palette;
@@ -106,7 +115,8 @@ public class QcConfigScreen extends Screen {
 
 		int bottom = this.height - 22;
 		this.addRenderableWidget(new QcUi.Chip(this.left, bottom, 100, 18, "Apply defaults", this::applyDefaults)
-				.tip("Reset the five block ids to the built-in deepslate/spruce set"));
+				.tip("Reset the five block ids and the four structures to the built-in deepslate/spruce set;"
+						+ " not undoable, so it takes a second press"));
 		this.addRenderableWidget(new QcUi.Chip(this.left + 104, bottom, 100, 18, "Load layout…",
 				() -> this.minecraft.setScreen(new QcFileBrowserScreen(this, QcFileBrowserScreen.Mode.LOAD_LAYOUT, null)))
 				.tip("Replace the plan's units and these blocks with a QC building from a .nbt (undoable: Ctrl+Z here)"));
@@ -228,6 +238,10 @@ public class QcConfigScreen extends Screen {
 	}
 
 	private void toggleLattice() {
+		this.confirm.reset();
+		if (ARM_DEFAULTS.equals(this.footer)) {
+			this.footer = "";
+		}
 		this.latticeSet = !this.latticeSet;
 		updateResidueVisibility();
 		applyLatticeSetting();
@@ -247,6 +261,12 @@ public class QcConfigScreen extends Screen {
 	}
 
 	private void applyDefaults() {
+		// it replaces nine choices at once and has no undo step: a second press, like the other resets with no undo
+		if (!this.confirm.confirm("defaults")) {
+			this.footer = ARM_DEFAULTS;
+			this.footerError = true;
+			return;
+		}
 		Defaults.applyTo(QcClientState.palette);
 		for (IdRow row : this.idRows) {
 			row.field().setValue(shown(row.component().getRawId()));
