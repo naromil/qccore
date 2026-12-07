@@ -167,6 +167,8 @@ QcSchematics.load(file) -> StructureNbt.readFile(file) -> StructureNbt.read(root
             innerColumn.extract(ctx)
             centerLayers(ctx, 16, 16)
   -> QcConfigScreen "Load layout…" replaces QcClientState.layers, adopting the palette the import detected
+     (one plan undo step that also carries the palette before/after, `QcHistory.paletteToRestore`; a failed
+     import puts the palette back, since the import adopts blocks as it goes)
 ```
 
 ### Multi-loader layout

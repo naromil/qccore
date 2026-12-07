@@ -861,8 +861,20 @@ public final class QcInteraction {
 		}
 		QcClientState.plan = previous;
 		QcClientState.points.clear();
+		boolean blocks = restorePalette();
 		QcClientState.changed();
-		QcClientState.say("QC: undo (" + QcClientState.history.undoDepth() + " more)");
+		QcClientState.say("QC: undo (" + QcClientState.history.undoDepth() + " more)"
+				+ (blocks ? " · lattice blocks too" : ""));
+	}
+
+	/** Puts back the palette the last undo/redo step carried (Load layout…); whether there was one. */
+	private static boolean restorePalette() {
+		com.qccore.core.palette.BlockPalette.Snapshot palette = QcClientState.history.paletteToRestore();
+		if (palette == null) {
+			return false;
+		}
+		QcClientState.palette.restore(palette);
+		return true;
 	}
 
 	/** Redoes the last undone plan edit. */
@@ -874,8 +886,10 @@ public final class QcInteraction {
 		}
 		QcClientState.plan = next;
 		QcClientState.points.clear();
+		boolean blocks = restorePalette();
 		QcClientState.changed();
-		QcClientState.say("QC: redo (" + QcClientState.history.redoDepth() + " more)");
+		QcClientState.say("QC: redo (" + QcClientState.history.redoDepth() + " more)"
+				+ (blocks ? " · lattice blocks too" : ""));
 	}
 
 	/** Replaces the plan with an empty one, as one undoable step. */

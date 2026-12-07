@@ -58,6 +58,12 @@ public abstract class QcComponent implements UnitComponent {
         this.path = structure != null ? "[Extracted from Opened File]" : "[Not Configured]";
     }
 
+    /** Puts back a structure and path read earlier with {@link #getStructure()} and {@link #getPath()}, empty included. */
+    public void restore(String path, QcStructure structure) {
+        this.path = path;
+        this.structure = structure;
+    }
+
     public boolean isEmpty() {
         return structure == null;
     }

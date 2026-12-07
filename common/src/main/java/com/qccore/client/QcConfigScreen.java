@@ -108,7 +108,7 @@ public class QcConfigScreen extends Screen {
 				.tip("Reset the five block ids to the built-in deepslate/spruce set"));
 		this.addRenderableWidget(new QcUi.Chip(this.left + 104, bottom, 100, 18, "Load layout…",
 				() -> this.minecraft.setScreen(new QcFileBrowserScreen(this, QcFileBrowserScreen.Mode.LOAD_LAYOUT, null)))
-				.tip("Replace the plan's units with a QC building from a .nbt (undoable)"));
+				.tip("Replace the plan's units and these blocks with a QC building from a .nbt (undoable)"));
 		this.addRenderableWidget(new QcUi.Chip(this.right + COLUMN - 100, bottom, 100, 18, "Done", this::done)
 				.accent(QcUi.APPLY).primary().tip("Keep these components (Enter)"));
 		if (!this.idRows.isEmpty()) {
@@ -265,8 +265,18 @@ public class QcConfigScreen extends Screen {
 		String name = file.getFileName().toString();
 		try {
 			CompoundTag tag = QcSchematics.load(file);
-			UnitLayers imported = UnitBlockConverter.convertBlockMapToLayers(StructureNbt.read(tag), QcClientState.palette);
-			QcClientState.checkpoint();
+			BlockPalette palette = QcClientState.palette;
+			BlockPalette.Snapshot before = palette.snapshot();
+			UnitLayers imported;
+			try {
+				imported = UnitBlockConverter.convertBlockMapToLayers(StructureNbt.read(tag), palette);
+			} catch (RuntimeException e) {
+				// the import adopts blocks as it goes: a file it gives up on must not leave half of them behind
+				palette.restore(before);
+				throw e;
+			}
+			// one undo step for both: Ctrl+Z puts back the units and the blocks the import adopted
+			QcClientState.history.push(QcClientState.plan, before, palette.snapshot());
 			QcClientState.plan.setUnits(imported);
 			QcClientState.changed();
 			if (!QcClientState.active) {
