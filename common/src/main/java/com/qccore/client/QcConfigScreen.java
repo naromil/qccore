@@ -19,8 +19,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The nine components a QC Unit is assembled from: five block ids, the four uploaded structures and
- * the lattice setting of the session.
+ * The Lattice screen ("QC Lattice & Layouts"): the session's lattice setting, Load layout… (a QC building from a
+ * {@code .nbt}), and the legacy {@code qcsimple} palette it reads and builds with: five block ids and four uploaded
+ * structures. Ids are shown without the {@code minecraft:} namespace, as in the block chooser and the picker.
  */
 public class QcConfigScreen extends Screen {
 	private static final int COLUMN = 204;
@@ -192,7 +193,7 @@ public class QcConfigScreen extends Screen {
 		EditBox field = new EditBox(this.font, this.left + FIELD_X, TOP + QcUi.HEADER_HEIGHT + 4 + index * ID_STEP,
 				FIELD_WIDTH, ROW_HEIGHT, Component.literal(label));
 		field.setMaxLength(128);
-		field.setValue(component.getRawId());
+		field.setValue(shown(component.getRawId()));
 		field.moveCursorToStart();
 		field.setHint(Component.literal("block id").withStyle(s -> s.withColor(0x667080)));
 		field.setTooltip(QcUi.tip(tip + "\nany block id, namespace optional"));
@@ -248,7 +249,7 @@ public class QcConfigScreen extends Screen {
 	private void applyDefaults() {
 		Defaults.applyTo(QcClientState.palette);
 		for (IdRow row : this.idRows) {
-			row.field().setValue(row.component().getRawId());
+			row.field().setValue(shown(row.component().getRawId()));
 			row.field().moveCursorToStart();
 		}
 		this.footer = "defaults restored";
@@ -264,7 +265,11 @@ public class QcConfigScreen extends Screen {
 			}
 		}
 		for (IdRow row : this.idRows) {
-			row.component().setId(row.field().getValue());
+			String typed = row.field().getValue();
+			// the field shows the id without "minecraft:": keep the stored id when the block is the same
+			if (!java.util.Objects.equals(BlockComponent.normalise(typed), BlockComponent.normalise(row.component().getRawId()))) {
+				row.component().setId(typed);
+			}
 		}
 		applyLatticeSetting();
 		QcClientState.changed();
@@ -301,7 +306,8 @@ public class QcConfigScreen extends Screen {
 				QcInteraction.enterEditorMode(this.minecraft);
 			}
 			for (IdRow row : this.idRows) {
-				row.field().setValue(row.component().getRawId());
+				row.field().setValue(shown(row.component().getRawId()));
+				row.field().moveCursorToStart();
 			}
 			this.footer = "loaded " + name + ": " + imported.unitCount() + " unit(s) on "
 					+ imported.layerKeys().size() + " layer(s)";
@@ -313,6 +319,14 @@ public class QcConfigScreen extends Screen {
 			this.footer = e.getMessage() == null ? "could not load " + name : e.getMessage();
 			this.footerError = true;
 		}
+	}
+
+	/**
+	 * The id as the block chooser and the picker show it: without the {@code minecraft:} namespace, so the 114-px
+	 * field shows the block's name rather than a cut-off "minecraft:polished_d".
+	 */
+	static String shown(String raw) {
+		return raw != null && raw.startsWith("minecraft:") ? raw.substring("minecraft:".length()) : raw;
 	}
 
 	/** Whether {@code raw} names a block, accepting ids without a namespace. */
