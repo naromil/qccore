@@ -108,7 +108,7 @@ public class QcConfigScreen extends Screen {
 				.tip("Reset the five block ids to the built-in deepslate/spruce set"));
 		this.addRenderableWidget(new QcUi.Chip(this.left + 104, bottom, 100, 18, "Load layout…",
 				() -> this.minecraft.setScreen(new QcFileBrowserScreen(this, QcFileBrowserScreen.Mode.LOAD_LAYOUT, null)))
-				.tip("Replace the plan's units with a QC building from a .nbt (undoable: Ctrl+Z here)"));
+				.tip("Replace the plan's units and these blocks with a QC building from a .nbt (undoable: Ctrl+Z here)"));
 		this.addRenderableWidget(new QcUi.Chip(this.right + COLUMN - 100, bottom, 100, 18, "Done", this::done)
 				.accent(QcUi.APPLY).primary().tip("Keep these components (Enter)"));
 		if (!this.idRows.isEmpty()) {
@@ -171,7 +171,15 @@ public class QcConfigScreen extends Screen {
 		}
 		// Ctrl+Z/Y undo and redo plan edits here too, as in the other screens that edit the plan (Load layout… is one);
 		// the HUD that says what happened is hidden behind the screen, so the footer says it
+		BlockPalette.Snapshot blocks = QcClientState.palette.snapshot();
 		if (!(this.getFocused() instanceof EditBox box && box.isFocused()) && QcInteraction.undoKeys(keyCode)) {
+			if (!QcClientState.palette.snapshot().equals(blocks)) {
+				// undoing a Load layout… put its blocks back: show them instead of what the import had set
+				for (IdRow row : this.idRows) {
+					row.field().setValue(row.component().getRawId());
+					row.field().moveCursorToStart();
+				}
+			}
 			String said = QcClientState.message == null ? "" : QcClientState.message;
 			this.footer = said.startsWith("QC: ") ? said.substring(4) : said;
 			this.footerError = false;
@@ -273,8 +281,18 @@ public class QcConfigScreen extends Screen {
 		String name = file.getFileName().toString();
 		try {
 			CompoundTag tag = QcSchematics.load(file);
-			UnitLayers imported = UnitBlockConverter.convertBlockMapToLayers(StructureNbt.read(tag), QcClientState.palette);
-			QcClientState.checkpoint();
+			BlockPalette palette = QcClientState.palette;
+			BlockPalette.Snapshot before = palette.snapshot();
+			UnitLayers imported;
+			try {
+				imported = UnitBlockConverter.convertBlockMapToLayers(StructureNbt.read(tag), palette);
+			} catch (RuntimeException e) {
+				// the import adopts blocks as it goes: a file it gives up on must not leave half of them behind
+				palette.restore(before);
+				throw e;
+			}
+			// one undo step for both: Ctrl+Z puts back the units and the blocks the import adopted
+			QcClientState.history.push(QcClientState.plan, before, palette.snapshot());
 			QcClientState.plan.setUnits(imported);
 			QcClientState.changed();
 			if (!QcClientState.active) {
