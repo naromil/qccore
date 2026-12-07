@@ -101,11 +101,15 @@ public class QcBlockPickerScreen extends Screen {
 		this.addRenderableWidget(this.search);
 		this.setInitialFocus(this.search);
 		int right = this.gridLeft + this.columns * CELL;
-		this.addRenderableWidget(new Chip(right - 104, 19, 50, 16, "‹ page", () -> this.page = Math.max(0, this.page - 1)));
+		this.addRenderableWidget(new Chip(right - 104, 19, 50, 16, "‹ page", () -> {
+			this.page = Math.max(0, this.page - 1);
+			this.note = "";
+		}));
 		this.addRenderableWidget(new Chip(right - 52, 19, 52, 16, "page ›", () -> {
 			if ((this.page + 1) * this.columns * this.rows < this.matches.size()) {
 				this.page++;
 			}
+			this.note = "";
 		}));
 		this.addRenderableWidget(new Chip(this.gridLeft, this.height - 20, 70, 17, "Cancel", this::onClose));
 		filter();
@@ -212,6 +216,8 @@ public class QcBlockPickerScreen extends Screen {
 		} else if (delta > 0 && this.page > 0) {
 			this.page--;
 		}
+		// paging shows the page count again in place of an Enter note
+		this.note = "";
 		return true;
 	}
 
