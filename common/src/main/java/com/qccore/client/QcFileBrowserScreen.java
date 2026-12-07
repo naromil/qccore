@@ -114,6 +114,9 @@ public class QcFileBrowserScreen extends Screen {
 		FileEntry selected = this.list.getSelected();
 		Path file = selected == null ? null : selected.file;
 		if (file == null) {
+			// Select with nothing selected says why, as every other screen's refusals do
+			this.error = this.list.children().stream().allMatch(entry -> entry.file == null) ? "no .nbt files in this folder"
+					: "click a file first";
 			return;
 		}
 		if (this.mode == Mode.LOAD_LAYOUT) {
