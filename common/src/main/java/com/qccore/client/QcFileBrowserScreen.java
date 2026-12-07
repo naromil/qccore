@@ -49,6 +49,9 @@ public class QcFileBrowserScreen extends Screen {
 	private String directory = "";
 	private String error = "";
 
+	/** What Select says with no row picked; picking a row takes it away. */
+	private static final String NOTHING_SELECTED = "click a file first";
+
 	public QcFileBrowserScreen(Screen parent, Mode mode, @Nullable QcComponent component) {
 		super(Component.translatable("qccore.screen.files"));
 		this.parent = parent;
@@ -116,7 +119,7 @@ public class QcFileBrowserScreen extends Screen {
 		if (file == null) {
 			// Select with nothing selected says why, as every other screen's refusals do
 			this.error = this.list.children().stream().allMatch(entry -> entry.file == null) ? "no .nbt files in this folder"
-					: "click a file first";
+					: NOTHING_SELECTED;
 			return;
 		}
 		if (this.mode == Mode.LOAD_LAYOUT) {
@@ -179,6 +182,15 @@ public class QcFileBrowserScreen extends Screen {
 	private class FileList extends ContainerObjectSelectionList<FileEntry> {
 		FileList(Minecraft client, int width, int height, int top, int bottom, int itemHeight) {
 			super(client, width, height, top, bottom, itemHeight);
+		}
+
+		/** Picking a row (click or arrow keys) answers "click a file first": the message goes with it. */
+		@Override
+		public void setSelected(@Nullable FileEntry entry) {
+			super.setSelected(entry);
+			if (entry != null && entry.file != null && NOTHING_SELECTED.equals(QcFileBrowserScreen.this.error)) {
+				QcFileBrowserScreen.this.error = "";
+			}
 		}
 
 		/** One row per file, or the single grey placeholder row of an empty folder. */
