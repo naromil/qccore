@@ -192,6 +192,8 @@ public class QcConfigScreen extends Screen {
 				}
 			}
 			String said = QcClientState.message == null ? "" : QcClientState.message;
+			// the footer no longer says a second click resets: disarm, as the block chooser's Ctrl+Z does
+			this.confirm.reset();
 			this.footer = said.startsWith("QC: ") ? said.substring(4) : said;
 			this.footerError = false;
 			return true;
@@ -279,6 +281,7 @@ public class QcConfigScreen extends Screen {
 	private void done() {
 		for (IdRow row : this.idRows) {
 			if (!isBlockId(row.field().getValue())) {
+				this.confirm.reset();
 				this.footer = "fix the highlighted block ids";
 				this.footerError = true;
 				return;
