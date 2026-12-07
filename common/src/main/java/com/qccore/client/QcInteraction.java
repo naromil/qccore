@@ -105,6 +105,33 @@ public final class QcInteraction {
 		QcClientState.changed();
 	}
 
+	/**
+	 * The anchor key's two presses over a non-empty plan, within as long as the HUD shows the prompt
+	 * (60 ticks). Holding the key is one press: its key-repeat clicks never confirm.
+	 */
+	private static final QcArmedKey ANCHOR_KEY = new QcArmedKey(60);
+
+	/**
+	 * The anchor key, as the tools screen's Anchor here button: moving the anchor carries the whole
+	 * plan along and has no undo, so over a non-empty plan the first press only arms it and says so,
+	 * and a second press (after a release) within the message's time moves it. Either way the HUD
+	 * says what happened.
+	 */
+	static void reanchorKey(Minecraft client) {
+		if (!ANCHOR_KEY.fresh() || client.hitResult == null) {
+			return;
+		}
+		boolean plan = !QcClientState.plan.isEmpty();
+		if (plan && !ANCHOR_KEY.confirm()) {
+			QcClientState.say("QC: press " + QcKeys.nameOr(QcKeys.reanchor, "Anchor here")
+					+ " again to move the anchor and the plan with it to the crosshair (not undoable)");
+			return;
+		}
+		ANCHOR_KEY.disarm();
+		reanchor(client);
+		QcClientState.say(plan ? "QC: anchor and plan moved to the crosshair" : "QC: anchor moved to the crosshair");
+	}
+
 	/** Moves the session anchor to the crosshair; works for block hits and misses alike. */
 	public static void reanchor(Minecraft client) {
 		HitResult target = client.hitResult;
@@ -769,9 +796,10 @@ public final class QcInteraction {
 		}
 		while (QcKeys.reanchor.consumeClick()) {
 			if (QcClientState.active) {
-				reanchor(client);
+				reanchorKey(client);
 			}
 		}
+		ANCHOR_KEY.endTick(QcKeys.reanchor.isDown());
 		while (QcKeys.duplicateLayer.consumeClick()) {
 			if (QcClientState.active) {
 				QcClientState.say(copyLayerAndSay(client));
@@ -789,6 +817,7 @@ public final class QcInteraction {
 		while (QcKeys.overlay.consumeClick()) {
 			if (QcClientState.active) {
 				QcClientState.overlayVisible = !QcClientState.overlayVisible;
+				QcClientState.say("QC: outlines " + (QcClientState.overlayVisible ? "on" : "off"));
 			}
 		}
 		while (QcKeys.tools.consumeClick()) {
@@ -825,14 +854,15 @@ public final class QcInteraction {
 				continue;
 			}
 			QcClientState.templateRotation = (QcClientState.templateRotation + 1) % 4;
-			QcClientState.say("QC: template rotation " + QcClientState.templateRotation * 90 + " deg");
+			QcClientState.say("QC: turn ↻ " + QcClientState.templateRotation * 90 + "°"
+					+ (QcClientState.tool == QcTool.TEMPLATE ? "" : " (the template tool's)"));
 		}
 		while (QcKeys.preview.consumeClick()) {
 			if (!QcClientState.active) {
 				continue;
 			}
 			QcClientState.blockPreview = !QcClientState.blockPreview;
-			QcClientState.say("QC: block preview " + (QcClientState.blockPreview ? "on" : "off"));
+			QcClientState.say("QC: ghost blocks " + (QcClientState.blockPreview ? "on" : "off"));
 		}
 	}
 
@@ -863,7 +893,7 @@ public final class QcInteraction {
 		QcClientState.points.clear();
 		boolean blocks = restorePalette();
 		QcClientState.changed();
-		QcClientState.say("QC: undo (" + QcClientState.history.undoDepth() + " more)"
+		QcClientState.say("QC: undo edit (" + QcClientState.history.undoDepth() + " more)"
 				+ (blocks ? " · lattice blocks too" : ""));
 	}
 
@@ -881,14 +911,14 @@ public final class QcInteraction {
 	public static void redo() {
 		QcPlan next = QcClientState.history.redo(QcClientState.plan);
 		if (next == null) {
-			QcClientState.say("QC: nothing to redo");
+			QcClientState.say("QC: nothing to redo in the plan");
 			return;
 		}
 		QcClientState.plan = next;
 		QcClientState.points.clear();
 		boolean blocks = restorePalette();
 		QcClientState.changed();
-		QcClientState.say("QC: redo (" + QcClientState.history.redoDepth() + " more)"
+		QcClientState.say("QC: redo edit (" + QcClientState.history.redoDepth() + " more)"
 				+ (blocks ? " · lattice blocks too" : ""));
 	}
 

@@ -42,7 +42,8 @@ import net.minecraft.world.item.ItemStack;
  * <p>Kits save the selected style as a file and load a file into it. The kit cycler also offers the
  * {@link Presets} of the selected style's kind (the QC Shorts batches' blocks) before the saved kits;
  * loading one copies its blocks into the style, where every role stays the player's to change. Every
- * change is one undoable plan edit.
+ * change is one undoable plan edit (the role blocks of a style are committed when another style is
+ * selected, the screen closes, or Ctrl+Z / Ctrl+Y is pressed).
  */
 public class QcBlockChooserScreen extends Screen {
 	private static final int ROW = 15;
@@ -167,8 +168,13 @@ public class QcBlockChooserScreen extends Screen {
 		y = kitTop + body;
 		List<KitEntry> kits = kitEntries();
 		this.kit = kits.isEmpty() ? 0 : Math.floorMod(this.kit, kits.size());
-		this.addRenderableWidget(new Chip(this.left + 4, y, LEFT_W - 8 - 40, CHIP_H, "", () -> {
+		// a saved kit can be deleted from here, as a saved template can in the template screen; presets are read-only
+		KitEntry shown = kits.isEmpty() ? null : kits.get(this.kit);
+		boolean deletable = shown != null && !shown.preset();
+		int cyclerW = LEFT_W - 8 - 40 - (deletable ? 18 : 0);
+		this.addRenderableWidget(new Chip(this.left + 4, y, cyclerW, CHIP_H, "", () -> {
 			this.kit++;
+			this.confirm.reset();
 			if (!kits.isEmpty()) {
 				KitEntry next = kits.get(Math.floorMod(this.kit, kits.size()));
 				this.footer = next.preset()
@@ -181,6 +187,10 @@ public class QcBlockChooserScreen extends Screen {
 				.tip("Next kit: the QC Shorts presets of this kind of style, then your kits in qccore/kits"));
 		this.addRenderableWidget(new Chip(this.left + LEFT_W - 42, y, 38, CHIP_H, "Load", () -> loadKit(kits))
 				.tip("Load the kit's blocks into the selected style"));
+		if (deletable) {
+			this.addRenderableWidget(new Chip(this.left + 6 + cyclerW, y, 16, CHIP_H, "✕", () -> deleteKit(shown.name()))
+					.accent(QcUi.ERROR).tip("Delete the kit file " + shown.name() + " (click twice)"));
+		}
 		y += ROW;
 		this.kitName = new EditBox(this.font, this.left + 4, y, LEFT_W - 8 - 40, CHIP_H, Component.literal("kit name"));
 		this.kitName.setMaxLength(48);
@@ -218,7 +228,8 @@ public class QcBlockChooserScreen extends Screen {
 				this.addRenderableWidget(field);
 				this.addRenderableWidget(new Chip(fieldX + fieldW + 2, y, 16, CHIP_H, "⌕", () -> {
 					storeFields();
-					this.minecraft.setScreen(new QcBlockPickerScreen(this, role.name(), role.hint(), id -> choose(role.name(), id)));
+					this.minecraft.setScreen(new QcBlockPickerScreen(this, role.name(), role.hint(), this.work.get(role.name()),
+							id -> choose(role.name(), id)));
 				}).tip("Pick from all blocks"));
 				this.addRenderableWidget(new Chip(fieldX + fieldW + 20, y, 16, CHIP_H, "✋", () -> {
 					String held = heldBlock();
@@ -441,6 +452,23 @@ public class QcBlockChooserScreen extends Screen {
 		}
 	}
 
+	private void deleteKit(String name) {
+		if (!this.confirm.confirm("deletekit:" + name)) {
+			this.footer = "click ✕ again to delete kit " + name + " for good";
+			this.footerError = true;
+			return;
+		}
+		try {
+			QcKits.delete(name);
+			this.footer = "deleted kit " + name;
+			this.footerError = false;
+		} catch (RuntimeException e) {
+			this.footer = "could not delete kit " + name + ": " + e.getMessage();
+			this.footerError = true;
+		}
+		rebuild();
+	}
+
 	private void saveKit() {
 		if (this.work == null) {
 			return;
@@ -651,6 +679,29 @@ public class QcBlockChooserScreen extends Screen {
 			QcClientState.plan.styles().put(name, copy);
 			return true;
 		});
+	}
+
+	/**
+	 * Ctrl+Z/Y undo and redo plan edits here too, as in the other planning screens (not while typing in
+	 * a field). The role blocks typed or picked since the last step are committed first, so they are the
+	 * step an undo takes back; the style then reloads from the plan.
+	 */
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (!(this.getFocused() instanceof EditBox box && box.isFocused()) && hasControlDown()
+				&& (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_Z || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_Y)) {
+			storeFields();
+			commit();
+			if (QcInteraction.undoKeys(keyCode)) {
+				// an undone "+ bldg" takes its style away: init() then falls back to another one
+				this.work = null;
+				this.footer = "";
+				this.confirm.reset();
+				rebuild();
+				return true;
+			}
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	@Override
