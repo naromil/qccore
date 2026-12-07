@@ -19,7 +19,8 @@ import net.minecraft.world.level.block.Block;
  * A searchable grid of every block that has an item, modded ones included: type to filter by id,
  * click a block to choose it. Opened from the block chooser for one role; the role's hint
  * ({@code stairs}, {@code slab}, ...) pre-fills the search and can be cleared. The role's current block is marked
- * like a selected chip and the grid opens on its page.
+ * like a selected chip and the grid opens on its page; Enter picks the block whose id is typed in full, or the only
+ * match, as Enter confirms in the other screens.
  */
 public class QcBlockPickerScreen extends Screen {
 	private static final int CELL = 20;
@@ -31,6 +32,7 @@ public class QcBlockPickerScreen extends Screen {
 	/** The role's current block as the grid lists it (no {@code minecraft:}, no state), or {@code null}. */
 	private final String current;
 	private boolean opened;
+	private String note = "";
 	private EditBox search;
 	private String query;
 	private List<String> matches = List.of();
@@ -92,8 +94,10 @@ public class QcBlockPickerScreen extends Screen {
 		this.search.setResponder(text -> {
 			this.query = text;
 			this.page = 0;
+			this.note = "";
 			filter();
 		});
+		this.search.setTooltip(QcUi.tip("Enter picks the block when its whole id is typed or only one block matches"));
 		this.addRenderableWidget(this.search);
 		this.setInitialFocus(this.search);
 		int right = this.gridLeft + this.columns * CELL;
@@ -121,6 +125,20 @@ public class QcBlockPickerScreen extends Screen {
 	private void pick(String id) {
 		this.minecraft.setScreen(this.parent);
 		this.onPick.accept(id);
+	}
+
+	@Override
+	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+		if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
+			String id = QcPickerSearch.enterPick(this.query, this.matches);
+			if (id != null) {
+				pick(id);
+			} else {
+				this.note = this.matches.isEmpty() ? "no block matches" : this.matches.size() + " match: type more or click one";
+			}
+			return true;
+		}
+		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 
 	private void filter() {
@@ -159,11 +177,12 @@ public class QcBlockPickerScreen extends Screen {
 			}
 		}
 		int pages = Math.max(1, (this.matches.size() + perPage - 1) / perPage);
-		String line = this.matches.size() + " blocks · page " + (this.page + 1) + "/" + pages
+		String line = !this.note.isEmpty() ? this.note
+				: this.matches.size() + " blocks · page " + (this.page + 1) + "/" + pages
 						+ (this.current == null ? "" : " · now " + this.current);
 		int lineWidth = this.columns * CELL - 80;
 		g.drawString(this.font, this.font.plainSubstrByWidth(line, lineWidth),
-				this.gridLeft + 80, this.height - 15, QcUi.MUTED, false);
+				this.gridLeft + 80, this.height - 15, this.note.isEmpty() ? QcUi.MUTED : QcUi.WARN, false);
 		super.render(g, mouseX, mouseY, delta);
 		if (hovered != null) {
 			g.renderTooltip(this.font, Component.literal(hovered), mouseX, mouseY);

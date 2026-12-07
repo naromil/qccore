@@ -20,4 +20,13 @@ final class QcPickerSearch {
 		}
 		return bare.startsWith("minecraft:") ? bare.substring("minecraft:".length()) : bare;
 	}
+
+	/** The block Enter picks for {@code query} among {@code matches}: the whole id typed, or the only match. */
+	static String enterPick(String query, List<String> matches) {
+		String typed = listed(query);
+		if (typed != null && matches.contains(typed)) {
+			return typed;
+		}
+		return matches.size() == 1 ? matches.get(0) : null;
+	}
 }
