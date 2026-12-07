@@ -106,6 +106,23 @@ public final class QcUi {
 	}
 
 	/**
+	 * A centred status pill cut to {@code maxWidth} by {@link #fit}; while the pointer is on a pill whose text was
+	 * cut, {@code screen} shows the whole text as a tooltip.
+	 */
+	public static void status(GuiGraphics g, Font font, Screen screen, String text, int color, int centerX, int y,
+			int maxWidth, int mouseX, int mouseY) {
+		String shown = fit(font, text, maxWidth);
+		if (shown == null || shown.isEmpty()) {
+			return;
+		}
+		status(g, font, shown, color, centerX, y);
+		int w = font.width(shown) + 12;
+		if (!shown.equals(text) && Math.abs(mouseX - centerX) < w / 2 && mouseY >= y && mouseY < y + 13) {
+			screen.setTooltipForNextRenderPass(font.split(Component.literal(text), 240));
+		}
+	}
+
+	/**
 	 * {@link com.qccore.core.plan.QcPlan#summary()} shortened for narrow panels: "3 units in 1 bldg · 2 road". Road
 	 * and cleared counts appear only when there are some, so the panel heading that carries it fits at 427x240.
 	 */

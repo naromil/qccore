@@ -500,8 +500,8 @@ public class QcToolsScreen extends Screen {
 
 		String problem = QcBlockPreview.problem();
 		if (problem != null) {
-			QcUi.status(g, this.font, QcUi.fit(this.font, "⚠ " + problem, this.width - 24), QcUi.ERROR,
-					this.width / 2, this.height - 36);
+			QcUi.status(g, this.font, this, "⚠ " + problem, QcUi.ERROR,
+					this.width / 2, this.height - 36, this.width - 24, mouseX, mouseY);
 		}
 		super.render(g, mouseX, mouseY, delta);
 	}
