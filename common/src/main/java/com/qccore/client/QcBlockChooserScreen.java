@@ -228,7 +228,8 @@ public class QcBlockChooserScreen extends Screen {
 				this.addRenderableWidget(field);
 				this.addRenderableWidget(new Chip(fieldX + fieldW + 2, y, 16, CHIP_H, "⌕", () -> {
 					storeFields();
-					this.minecraft.setScreen(new QcBlockPickerScreen(this, role.name(), role.hint(), id -> choose(role.name(), id)));
+					this.minecraft.setScreen(new QcBlockPickerScreen(this, role.name(), role.hint(), this.work.get(role.name()),
+							id -> choose(role.name(), id)));
 				}).tip("Pick from all blocks"));
 				this.addRenderableWidget(new Chip(fieldX + fieldW + 20, y, 16, CHIP_H, "✋", () -> {
 					String held = heldBlock();

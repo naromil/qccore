@@ -18,7 +18,8 @@ import net.minecraft.world.level.block.Block;
 /**
  * A searchable grid of every block that has an item, modded ones included: type to filter by id,
  * click a block to choose it. Opened from the block chooser for one role; the role's hint
- * ({@code stairs}, {@code slab}, ...) pre-fills the search and can be cleared.
+ * ({@code stairs}, {@code slab}, ...) pre-fills the search and can be cleared. The role's current block is marked
+ * like a selected chip and the grid opens on its page.
  */
 public class QcBlockPickerScreen extends Screen {
 	private static final int CELL = 20;
@@ -27,6 +28,9 @@ public class QcBlockPickerScreen extends Screen {
 	private final Screen parent;
 	private final Consumer<String> onPick;
 	private final String role;
+	/** The role's current block as the grid lists it (no {@code minecraft:}, no state), or {@code null}. */
+	private final String current;
+	private boolean opened;
 	private EditBox search;
 	private String query;
 	private List<String> matches = List.of();
@@ -37,9 +41,15 @@ public class QcBlockPickerScreen extends Screen {
 	private int gridTop;
 
 	public QcBlockPickerScreen(Screen parent, String role, String hint, Consumer<String> onPick) {
+		this(parent, role, hint, null, onPick);
+	}
+
+	/** @param current the role's block now (any id form, state allowed), marked in the grid; {@code null} for none */
+	public QcBlockPickerScreen(Screen parent, String role, String hint, String current, Consumer<String> onPick) {
 		super(Component.literal("Choose a block"));
 		this.parent = parent;
 		this.role = role;
+		this.current = QcPickerSearch.listed(current);
 		this.onPick = onPick;
 		this.query = hint == null ? "" : switch (hint) {
 			case "stairs" -> "_stairs";
@@ -95,9 +105,22 @@ public class QcBlockPickerScreen extends Screen {
 		}));
 		this.addRenderableWidget(new Chip(this.gridLeft, this.height - 20, 70, 17, "Cancel", this::onClose));
 		filter();
-		// a smaller window holds fewer blocks per page: stay on a page that still exists
 		int perPage = this.columns * this.rows;
+		if (!this.opened) {
+			// first open: show the role's current block if the search lists it
+			this.opened = true;
+			int at = this.current == null ? -1 : this.matches.indexOf(this.current);
+			if (at >= 0) {
+				this.page = at / perPage;
+			}
+		}
+		// a smaller window holds fewer blocks per page: stay on a page that still exists
 		this.page = Math.min(this.page, Math.max(0, (this.matches.size() - 1) / perPage));
+	}
+
+	private void pick(String id) {
+		this.minecraft.setScreen(this.parent);
+		this.onPick.accept(id);
 	}
 
 	private void filter() {
@@ -124,6 +147,11 @@ public class QcBlockPickerScreen extends Screen {
 			int y = this.gridTop + (i / this.columns) * CELL;
 			boolean over = mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL;
 			g.fill(x, y, x + CELL - 2, y + CELL - 2, over ? 0x60FFFFFF : 0x30000000);
+			if (id.equals(this.current)) {
+				// marked like a selected chip: accent outline and bar
+				g.renderOutline(x - 1, y - 1, CELL, CELL, QcUi.ACCENT);
+				g.fill(x, y + CELL - 3, x + CELL - 2, y + CELL - 2, QcUi.ACCENT);
+			}
 			ItemStack stack = QcUi.blockIcon(id);
 			g.renderItem(stack, x + 1, y + 1);
 			if (over) {
@@ -131,7 +159,10 @@ public class QcBlockPickerScreen extends Screen {
 			}
 		}
 		int pages = Math.max(1, (this.matches.size() + perPage - 1) / perPage);
-		g.drawString(this.font, this.matches.size() + " blocks · page " + (this.page + 1) + "/" + pages,
+		String line = this.matches.size() + " blocks · page " + (this.page + 1) + "/" + pages
+						+ (this.current == null ? "" : " · now " + this.current);
+		int lineWidth = this.columns * CELL - 80;
+		g.drawString(this.font, this.font.plainSubstrByWidth(line, lineWidth),
 				this.gridLeft + 80, this.height - 15, QcUi.MUTED, false);
 		super.render(g, mouseX, mouseY, delta);
 		if (hovered != null) {
@@ -147,9 +178,7 @@ public class QcBlockPickerScreen extends Screen {
 		if (col >= 0 && col < this.columns && row >= 0 && row < this.rows) {
 			int index = this.page * perPage + row * this.columns + col;
 			if (index < this.matches.size()) {
-				String id = this.matches.get(index);
-				this.minecraft.setScreen(this.parent);
-				this.onPick.accept(id);
+				pick(this.matches.get(index));
 				return true;
 			}
 		}
