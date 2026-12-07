@@ -624,7 +624,7 @@ creative superflat one can be made by running the dedicated server with `gamemod
 
 - **JDK 21 is the build machine, Java 17 is the target bytecode.** `gradle.properties` holds every version
   (`minecraft_version=1.20.1`, `loom_version=1.17.487` (Architectury Loom), `loader_version=0.19.5`,
-  `fabric_api_version=0.92.12+1.20.1`, `forge_version=47.4.29`, `version=1.3.0` (the jar version; keep it equal to the newest `v*` tag when tagging), `group=com.qccore`,
+  `fabric_api_version=0.92.12+1.20.1`, `forge_version=47.4.29`, `version=1.3.1` (the jar version; keep it equal to the newest `v*` tag when tagging), `group=com.qccore`,
   `archives_base_name=qccore`) and is the single source of truth; the build files only read `rootProject.*`.
   `forge/gradle.properties` holds only `loom.platform=forge`. There is **no `toolchain` block** - the bytecode
   level comes from `tasks.withType(JavaCompile) { it.options.release = 17 }`.
