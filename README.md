@@ -94,8 +94,8 @@ already uses it.
    `bay|balcony` is a rhythm along the run), run ends and blind faces, piers (normal, dense, 2x2, thick),
    partition, doors, lights, and row / sills / plinth / stairs / portal. **Blocks…** opens the block
    chooser: the plan's styles on the left, the roles the plan actually reaches on the right, the ones still
-   missing in red. Type an id (states allowed, `oak_log[axis=x]`), **⌕** search every block, **✋** take
-   the held block. An empty optional role leaves its part out; an empty role with a fallback repeats it
+   missing in red. Type an id (states allowed, `oak_log[axis=x]`), **⌕** search every block (the
+   role's current block is outlined; Enter picks a whole id or the only match), **✋** take the held block. An empty optional role leaves its part out; an empty role with a fallback repeats it
    (beam = frame, wall_upper = wall, ...). Doors face the roads, so lay the roads before or after the
    building, the generator sees them either way. Every unit of a qckit building clears its footprint
    (cell + 2-block shell) when applied.
