@@ -8,7 +8,7 @@ chooser, then export it as a vanilla structure `.nbt` or apply it to the world i
 survival only when the player's inventory holds every block, which the apply takes, T40).
 
 **The QC rules come from qckit, not QCSimple.** The newest rules live in the user's `naromil/worldedit` repo
-(`~/Tools/worldedit`: `builds/QCSYSTEM.md`, the `quarterchunk-buildings` skill, `quarterchunk/qckit/` - `building.py`,
+(`~/Tools/worldedit`: `builds/QCSYSTEM.md` for the road's geometry only (see its status note), the `quarterchunk-buildings` skill, `quarterchunk/qckit/` - `building.py`,
 `facades.py`, `styles.py`, `road.py`, `plan.py`); `core/qc` is a port of them. QCSimple's nine-component model
 (column, row, inner column, ...) is outdated and survives only as the **legacy** `qcsimple` template, so old plans,
 layouts and the golden parity tests keep working (Design… offers it only to a building already using it, #111). When the rules change, port the change from qckit; do not invent

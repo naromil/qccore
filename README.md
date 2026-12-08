@@ -9,7 +9,7 @@ share their boundary planes). You queue up modifications as a **plan**, see them
 ghost blocks, and only then **apply** the whole plan to the world in one step (undoable; in survival only when your inventory holds the blocks, which it uses up)
 or **export** it as a vanilla structure `.nbt`.
 
-The QC rules are those of **qckit** (`naromil/worldedit`: `builds/QCSYSTEM.md`, `quarterchunk/qckit/`), ported
+The QC rules are those of **qckit** (`naromil/worldedit`: `quarterchunk/qckit/`, and `builds/QCSYSTEM.md` for the road's geometry), ported
 into the mod: a plan is made of **buildings** (units tagged with a building, each built from a qckit
 template - house, shop, hall, office, warehouse, tower, academy, townhouse, villa, chapel, manor, cottage,
 workshop, library, loft, qc_raw - with its own roof, facades, piers, partition, doors and lights) and
