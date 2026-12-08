@@ -169,7 +169,8 @@ public class QcConfigScreen extends Screen {
 			}
 		}
 		if (!this.footer.isEmpty()) {
-			QcUi.status(context, this.font, this.footer, this.footerError ? QcUi.ERROR : QcUi.OK, this.width / 2, this.height - 40);
+			QcUi.status(context, this.font, this, this.footer, this.footerError ? QcUi.ERROR : QcUi.OK, this.width / 2,
+					this.height - 40, this.width - 24, mouseX, mouseY);
 		}
 		super.render(context, mouseX, mouseY, delta);
 	}

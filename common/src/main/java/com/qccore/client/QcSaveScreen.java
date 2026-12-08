@@ -87,8 +87,8 @@ public class QcSaveScreen extends Screen {
 		QcUi.fitted(context, this.font, this, this.directory, x + 6, PANEL_TOP + QcUi.HEADER_HEIGHT + 86, PANEL_WIDTH - 12,
 				0xFF4A5260, mouseX, mouseY);
 		if (!this.footer.isEmpty()) {
-			QcUi.status(context, this.font, this.footer, this.footerError ? QcUi.ERROR : QcUi.OK, this.width / 2,
-					PANEL_TOP + PANEL_HEIGHT + 30);
+			QcUi.status(context, this.font, this, this.footer, this.footerError ? QcUi.ERROR : QcUi.OK, this.width / 2,
+					PANEL_TOP + PANEL_HEIGHT + 30, this.width - 24, mouseX, mouseY);
 		}
 		super.render(context, mouseX, mouseY, delta);
 	}

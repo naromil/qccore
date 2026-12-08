@@ -86,7 +86,8 @@ public class QcFileBrowserScreen extends Screen {
 		QcUi.fittedCentered(context, this.font, this, this.directory, this.width / 2, this.height + DIRECTORY_Y_OFFSET,
 				this.width - 16, 0xFF4A5260, mouseX, mouseY);
 		if (!this.error.isEmpty()) {
-			QcUi.status(context, this.font, this.error, QcUi.ERROR, this.width / 2, this.height + ERROR_Y_OFFSET);
+			QcUi.status(context, this.font, this, this.error, QcUi.ERROR, this.width / 2, this.height + ERROR_Y_OFFSET,
+					this.width - 24, mouseX, mouseY);
 		}
 	}
 

@@ -314,7 +314,8 @@ public class QcDesignScreen extends Screen {
 		renderPreview(g, mouseX, mouseY);
 		List<String> problems = design().problems();
 		if (!problems.isEmpty()) {
-			QcUi.status(g, this.font, "⚠ " + problems.get(0), QcUi.ERROR, this.width / 2, this.height - 36);
+			QcUi.status(g, this.font, this, "⚠ " + problems.get(0), QcUi.ERROR, this.width / 2, this.height - 36,
+					this.width - 24, mouseX, mouseY);
 		}
 		super.render(g, mouseX, mouseY, delta);
 	}
