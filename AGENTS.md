@@ -542,7 +542,7 @@ Paths are relative to `common/src/main/java/com/qccore/`, except where a project
 | `client/QcInteraction.java` | crosshair logic: `enterEditorMode`, `reanchor`, `adoptNearbyLattice`, `cursor`, `click`, keybind pump `onClientTick` |
 | `client/QcClientState.java` | the static client session (layers, palette, anchor, lattice, `nearbyUnits`, HUD message) and `reset()` |
 | `client/QcParkedPlans.java` | plans parked in other dimensions of the current world until the player returns (`switchDimension`) |
-| `client/QcUi.java` | the shared screen/HUD toolkit: theme colours, `panel`, `titleBar`, `status`, `Chip`, `Stepper`, tool colours, icons, tooltips; `fit`/`fitted` for any text that may not fit (a cut ends in …, and the whole text shows on hover), never a bare `plainSubstrByWidth` |
+| `client/QcUi.java` | the shared screen/HUD toolkit: theme colours, `panel`, `titleBar`, `status`, `Chip`, `Stepper`, tool colours, icons, tooltips; `fit`/`fitted` for any text that may not fit (a cut ends in …, and the whole text shows on hover), never a bare `plainSubstrByWidth`; screen pills use the width-capped hover `status(…, screen, …, maxWidth, mouseX, mouseY)` (centred) or `statusFrom` (from x) |
 | `client/QcHud.java` | the editor HUD panel (Left Alt swaps it for the controls list read from the live key bindings) and the fading message toast above the hotbar |
 | `client/QcOverlayRenderer.java` | the overlay after the translucent pass via `getBuffer(RenderType.lines())` + `LevelRenderer.renderLineBox`, flushed by itself; cells, plates, cursor, markers |
 | `platform/QcPlatform.java` | the common -> loader services (game dir, send packet) |

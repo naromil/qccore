@@ -106,6 +106,23 @@ public final class QcUi {
 	}
 
 	/**
+	 * {@link #status(GuiGraphics, Font, String, int, int, int, int)} (a pill from {@code x}, never wider than
+	 * {@code maxWidth}); while the pointer is on a pill whose text was cut, {@code screen} shows the whole text.
+	 */
+	public static void statusFrom(GuiGraphics g, Font font, Screen screen, String text, int color, int x, int y,
+			int maxWidth, int mouseX, int mouseY) {
+		if (text == null || text.isEmpty() || maxWidth <= 20) {
+			return;
+		}
+		status(g, font, text, color, x, y, maxWidth);
+		String shown = fit(font, text, maxWidth - 12);
+		int w = font.width(shown) + 12;
+		if (!shown.equals(text) && mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 13) {
+			screen.setTooltipForNextRenderPass(font.split(Component.literal(text), 240));
+		}
+	}
+
+	/**
 	 * A centred status pill cut to {@code maxWidth} by {@link #fit}; while the pointer is on a pill whose text was
 	 * cut, {@code screen} shows the whole text as a tooltip.
 	 */
