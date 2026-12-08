@@ -67,7 +67,7 @@ the original QCSimple-port spec, is no longer in the repo.)
   missing roles), `BlockStr` (blocks.py: stair/slab/door/cornice states, `oriented`, the connection pass),
   `District` (plan.py's build: generation, road layout round doors and thick columns, the outward-decoration
   merge, checks), `Decor` (decor.py: street props per building character on frontages, street edges, yards and
-  nodes, from the plan's decor style; seeded by `QcPlan.decorSeed`, `decorDensity` 0..100; characters per template
+  nodes, never the same kind at two neighbouring frontages of one street line (`Front.line`/`place`; door pots excepted), from the plan's decor style; seeded by `QcPlan.decorSeed`, `decorDensity` 0..100; characters per template
   are a registry). The ground storey of a building is its lowest layer; a column whose lowest unit stands higher is a
   span. **Bigger rooms** (qckit T60/T61, T62 here): `QcPlan.rooms` (cell -> `floorless | hollow | hollow_roof`,
   PlanCodec key `"rooms"`, optional; set per unit in the tweak screen's Room row) reach `Building` through

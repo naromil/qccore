@@ -140,7 +140,8 @@ already uses it.
 roles (pot, planter, flower, seat, goods, logs, bush, post, lamp, awning, trunk, crown, basin; `a,b,c` picks one
 per prop). The plan's streets then get props on the ground round the buildings: planters and benches in front of
 houses, stalls and crates by shops, lamps and benches by halls, potted plants beside doors, trees and flowers in
-grass yards, a fountain or tree at some crossings, never in a doorway. A prop whose roles are not all chosen is
+grass yards, a fountain or tree at some crossings, never in a doorway, and never the same prop twice running
+along a street side. A prop whose roles are not all chosen is
 left out. **decor on/off**, **density** and **seed** sit under the decor style's roles.
 
 **Templates** (tools screen → Templates; double-click a template to use it) save the plan's geometry —

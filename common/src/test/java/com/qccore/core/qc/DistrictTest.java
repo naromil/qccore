@@ -328,6 +328,41 @@ class DistrictTest {
     }
 
     @Test
+    void decorNeverPutsTheSamePropTwiceRunningAlongAStreetSide() {
+        // qckit decor.py since 2026-12-07 (worldedit a2bae94): frontages 8 apart on one street line are
+        // neighbours and never share a prop kind; door pots are excepted, they follow the door
+        java.util.List<Decor> passes = new java.util.ArrayList<>();
+        Decor.dressed = passes::add;
+        try {
+            int props = 0;
+            for (int seed = 0; seed < 40; seed++) {
+                QcPlan plan = house("house", 8, 1, 1);
+                plan.styles().put("props", decor());
+                plan.decorStyle = "props";
+                plan.decorDensity = 100;
+                plan.decorSeed = seed;
+                passes.clear();
+                assertTrue(District.build(plan).problems().isEmpty());
+                for (Decor d : passes) {
+                    for (Map.Entry<String, Map<Integer, Set<String>>> line : d.lines.entrySet()) {
+                        for (Map.Entry<Integer, Set<String>> here : line.getValue().entrySet()) {
+                            props += here.getValue().size();
+                            Set<String> next = line.getValue().getOrDefault(here.getKey() + 8, Set.of());
+                            for (String kind : here.getValue()) {
+                                assertFalse(next.contains(kind), "seed " + seed + ": " + kind + " twice running on "
+                                        + line.getKey() + " at " + here.getKey());
+                            }
+                        }
+                    }
+                }
+            }
+            assertTrue(props > 200, "a dense street of eight houses still gets props, got " + props);
+        } finally {
+            Decor.dressed = d -> { };
+        }
+    }
+
+    @Test
     void decorPutsNothingOnALiquidRoadFloor() {
         // qckit f1fc3d6 (T20): a field road's water medallion got trees with their trunks in the channel
         QcPlan plan = street();

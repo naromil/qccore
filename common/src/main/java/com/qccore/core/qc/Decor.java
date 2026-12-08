@@ -7,6 +7,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,7 +27,9 @@ import net.minecraft.core.BlockPos;
  *   <li><b>frontage</b>: each ground unit's face onto a road gets 0-2 props in the two lanes against
  *       it; the kind follows the building's character ({@link #registerCharacter}): a works yard stacks
  *       crates and logs, a house has planters and a bench, a hall benches and lamps, an arcade a stall;
- *       a door face gets potted plants beside the door; no prop twice running along a building;</li>
+ *       a door face gets potted plants beside the door; never the same prop twice running along a
+ *       building's street side (frontages 8 apart on one line are neighbours; door pots excepted, they
+ *       follow the door), the rule qckit's {@code decor.py} has had since 2026-12-07;</li>
  *   <li><b>yards</b>: a road cell whose middle is soil (grass, moss, podzol, mycelium) is open ground:
  *       a tree, bushes, flowers;</li>
  *   <li><b>nodes</b>: a bend, tee or crossing of a paved street may get a fountain or a tree on its medallion;</li>
@@ -96,6 +99,9 @@ public final class Decor {
 
     // --- one dressing pass: one road layer -------------------------------------------------
 
+    /** Tests only: sees each finished pass (its {@link #lines}). */
+    static java.util.function.Consumer<Decor> dressed = d -> { };
+
     private final Map<BlockPos, String> out;
     private final Map<BlockPos, String> owner;
     private final Map<String, String> blocks = new LinkedHashMap<>();
@@ -111,6 +117,8 @@ public final class Decor {
     private final Map<String, String> templates;
     private final Set<UnitPos> occupied;
     private final Set<Long> used = new HashSet<>();
+    /** Street line ({@code who|side|plane}) -> place along it -> prop kinds placed at that frontage. */
+    final Map<String, Map<Integer, Set<String>>> lines = new HashMap<>();
     final Map<String, Integer> count = new TreeMap<>();
     int placed;
 
@@ -149,6 +157,7 @@ public final class Decor {
         Decor d = new Decor(out, owner, style, density, seed, layer, roadCells, openings, made, templates, occupied);
         d.frontages();
         d.yardsAndNodes();
+        dressed.accept(d);
         return d.count;
     }
 
@@ -249,6 +258,16 @@ public final class Decor {
 
         int along(BlockPos q) {
             return side == Side.N || side == Side.S ? q.getX() - x0 : q.getZ() - z0;
+        }
+
+        /** The street line this frontage lies on, per owner ({@code who}): one plane, one way out. */
+        String line(String who) {
+            return who + "|" + side + "|" + (side == Side.N || side == Side.S ? z0 : x0);
+        }
+
+        /** Its place along {@link #line}: frontages 8 apart on one line are neighbours. */
+        int place() {
+            return side == Side.N || side == Side.S ? x0 : z0;
         }
     }
 
@@ -426,6 +445,11 @@ public final class Decor {
                        double density, Object... key) {
         Random r = rng(key);
         List<String> done = new ArrayList<>();
+        Map<Integer, Set<String>> line = lines.computeIfAbsent(fr.line(who), k -> new HashMap<>());
+        int at = fr.place();
+        Set<String> beside = new HashSet<>(line.getOrDefault(at - 8, Set.of()));
+        beside.addAll(line.getOrDefault(at + 8, Set.of()));
+        Set<String> here = line.computeIfAbsent(at, k -> new HashSet<>());
         if (door && can("pots") && r.nextDouble() < Math.min(1.0, density + 0.35)) {
             for (int a : new int[]{2, 6}) {
                 if (r.nextDouble() > 0.7) {
@@ -449,7 +473,7 @@ public final class Decor {
             List<String> kinds = new ArrayList<>();
             List<Double> w = new ArrayList<>();
             for (Map.Entry<String, Integer> e : weights.entrySet()) {
-                if (e.getValue() > 0 && can(e.getKey()) && !done.contains(e.getKey())) {
+                if (e.getValue() > 0 && can(e.getKey()) && !done.contains(e.getKey()) && !beside.contains(e.getKey())) {
                     kinds.add(e.getKey());
                     w.add(e.getValue() * (recent.contains(e.getKey()) ? 0.2 : 1.0));
                 }
@@ -484,6 +508,7 @@ public final class Decor {
                     if (inside) {
                         commit(c, who, kind, 1);
                         done.add(kind);
+                        here.add(kind);
                         recent.addLast(kind);
                         if (recent.size() > 2) {
                             recent.removeFirst();
