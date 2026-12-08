@@ -363,6 +363,20 @@ class DistrictTest {
     }
 
     @Test
+    void aWarehouseLaysACorniceAtEveryFloorLevelUnlessItSaysNot() {
+        // qckit building.py since 2026-12-06 (worldedit d34685e): QC Style Rules make the cornice compulsory
+        assertEquals("true", Templates.options("warehouse").get("row"));
+        QcPlan plan = house("warehouse", 2, 1, 2);
+        District.Result result = District.build(plan);
+        assertTrue(result.problems().isEmpty(), result.problems().toString());
+        long rows = result.blocks().values().stream().filter(b -> b.startsWith("minecraft:row_stairs")).count();
+        plan.buildings().get("A").options.put("row", "false");
+        long roofOnly = District.build(plan).blocks().values().stream().filter(b -> b.startsWith("minecraft:row_stairs")).count();
+        assertTrue(rows > roofOnly, "the storey cornice adds rows (" + rows + ") over the roof cornice alone ("
+                + roofOnly + "); row=false still leaves it out");
+    }
+
+    @Test
     void decorPutsNothingOnALiquidRoadFloor() {
         // qckit f1fc3d6 (T20): a field road's water medallion got trees with their trunks in the channel
         QcPlan plan = street();

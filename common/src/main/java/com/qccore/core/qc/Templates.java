@@ -29,7 +29,7 @@ public final class Templates {
         register("hall", base + ",partition=open,facade=band,roof=hip,piers=dense,door_width=3,sills=true");
         register("office", base + ",partition=open,facade=curtain,roof=flat,piers=normal,sills=false");
         register("warehouse", base + ",partition=open,facade=clerestory,roof=hip,piers=dense,door_width=3,"
-                + "row=false,sills=false,roof_rise=4");
+                + "sills=false,roof_rise=4");
         register("tower", base + ",partition=rooms,facade=tall,roof=hip,piers=2x2,sills=true,roof_rise=8");
         register("academy", base + ",partition=rooms,facade=punched,roof=garden,piers=2x2,sills=true");
         register("townhouse", base + ",partition=rooms,facade_ground=framed,facade=bay|balcony,facade_top=twin,"
