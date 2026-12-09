@@ -315,8 +315,8 @@ public class QcDesignScreen extends Screen {
 		renderPreview(g, mouseX, mouseY);
 		List<String> problems = design().problems();
 		if (!problems.isEmpty()) {
-			QcUi.status(g, this.font, this, "⚠ " + problems.get(0), QcUi.ERROR, this.width / 2, this.height - 36,
-					this.width - 24, mouseX, mouseY);
+			QcUi.status(g, this.font, this, "⚠ " + problems.get(0), QcUi.ERROR, this.right + COLUMN / 2,
+					this.height - 18, COLUMN, mouseX, mouseY);
 		} else {
 			renderNotes(g, mouseX, mouseY);
 		}
@@ -324,13 +324,14 @@ public class QcDesignScreen extends Screen {
 	}
 
 	/**
-	 * This building's notes from the live plan compile, where a problem would show: the apply names only the
+	 * This building's notes from the live plan compile, where a problem would show (under the right column, beside
+	 * Done, where no button lies at 427x240): the apply names only the
 	 * first note, after the blocks are placed, while here the design can still change. Hover lists them all.
 	 */
 	private void renderNotes(GuiGraphics g, int mouseX, int mouseY) {
 		List<String> notes = District.buildingNotes(QcBlockPreview.notes(), QcClientState.activeBuilding() == null ? null
 				: QcClientState.building);
-		QcUi.notes(g, this.font, this, notes, this.width / 2, this.height - 36, this.width - 24, mouseX, mouseY);
+		QcUi.notes(g, this.font, this, notes, this.right + COLUMN / 2, this.height - 18, COLUMN, mouseX, mouseY);
 	}
 
 	/** The design as a small building: its style's blocks where chosen, default blocks elsewhere. */
