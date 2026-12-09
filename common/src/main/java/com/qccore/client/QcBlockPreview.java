@@ -95,6 +95,15 @@ public final class QcBlockPreview {
 		return problem;
 	}
 
+	/**
+	 * The notes of the current plan's compile (doors onto nothing, unreachable units, one facade on every
+	 * face...), the ones the apply message would name only after K; empty without a compiled plan.
+	 */
+	public static List<String> notes() {
+		refresh();
+		return compiled == null ? List.of() : compiled.notes();
+	}
+
 	private static int rolesVersion = -1;
 	private static com.qccore.core.qc.District.Result roles;
 

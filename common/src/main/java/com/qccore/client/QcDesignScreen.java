@@ -5,6 +5,7 @@ import com.qccore.client.QcUi.Stepper;
 import com.qccore.core.plan.BuildingSpec;
 import com.qccore.core.qc.BlockChoice;
 import com.qccore.core.qc.Design;
+import com.qccore.core.qc.District;
 import com.qccore.core.qc.Facades;
 import com.qccore.core.qc.Preview;
 import com.qccore.core.qc.Roles;
@@ -316,8 +317,31 @@ public class QcDesignScreen extends Screen {
 		if (!problems.isEmpty()) {
 			QcUi.status(g, this.font, this, "⚠ " + problems.get(0), QcUi.ERROR, this.width / 2, this.height - 36,
 					this.width - 24, mouseX, mouseY);
+		} else {
+			renderNotes(g, mouseX, mouseY);
 		}
 		super.render(g, mouseX, mouseY, delta);
+	}
+
+	/**
+	 * This building's notes from the live plan compile, where a problem would show: the apply names only the
+	 * first note, after the blocks are placed, while here the design can still change. Hover lists them all.
+	 */
+	private void renderNotes(GuiGraphics g, int mouseX, int mouseY) {
+		List<String> notes = District.buildingNotes(QcBlockPreview.notes(), QcClientState.activeBuilding() == null ? null
+				: QcClientState.building);
+		if (notes.isEmpty()) {
+			return;
+		}
+		String text = "note: " + notes.get(0) + (notes.size() > 1 ? " (+" + (notes.size() - 1) + " more)" : "");
+		int maxWidth = this.width - 24;
+		int y = this.height - 36;
+		QcUi.status(g, this.font, this, text, QcUi.WARN, this.width / 2, y, maxWidth, mouseX, mouseY);
+		String shown = QcUi.fit(this.font, text, maxWidth);
+		int w = this.font.width(shown) + 12;
+		if (notes.size() > 1 && Math.abs(mouseX - this.width / 2) < w / 2 && mouseY >= y && mouseY < y + 13) {
+			this.setTooltipForNextRenderPass(this.font.split(Component.literal(String.join("\n", notes)), 240));
+		}
 	}
 
 	/** The design as a small building: its style's blocks where chosen, default blocks elsewhere. */

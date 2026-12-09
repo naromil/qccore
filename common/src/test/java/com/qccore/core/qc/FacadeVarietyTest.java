@@ -37,6 +37,16 @@ class FacadeVarietyTest {
     }
 
     @Test
+    void theDesignScreenGetsOneBuildingsNotesWithoutTheirPrefix() {
+        List<String> notes = List.of("building A: no door", "building AB: other", "road block at 1, 2, 3 gives way",
+                "building A: facade 'x' on all 6 faces");
+        assertEquals(List.of("no door", "facade 'x' on all 6 faces"), District.buildingNotes(notes, "A"));
+        assertEquals(List.of(), District.buildingNotes(notes, null));
+        List<String> own = District.buildingNotes(hall(2, "facade", "arched").notes(), "A");
+        assertTrue(own.stream().anyMatch(n -> n.startsWith("facade 'arched' on all ")), own.toString());
+    }
+
+    @Test
     void aSingleStoreyRunOfThreeIsNotedToo() {
         assertEquals(1, facadeNotes(hall(1, "facade", "arched")).size());
     }

@@ -161,7 +161,7 @@ public final class District {
                 missing.computeIfAbsent(spec.style, k -> new LinkedHashSet<>()).addAll(reader.missing());
             }
             for (String note : b.notes) {
-                notes.add("building " + key + ": " + note);
+                notes.add(notePrefix(key) + note);
             }
         }
 
@@ -521,5 +521,27 @@ public final class District {
             return true;
         }
         return underRoad(roadFloor, col, p.getY()) && !(b.thick.contains(col) && b.pier.containsKey(p));
+    }
+
+    private static String notePrefix(String key) {
+        return "building " + key + ": ";
+    }
+
+    /**
+     * The notes of building {@code key} in a {@link Result#notes()} list, without their "building key: " prefix;
+     * none for a {@code null} key. The design screen shows these before the apply would.
+     */
+    public static List<String> buildingNotes(List<String> notes, String key) {
+        if (key == null) {
+            return List.of();
+        }
+        String prefix = notePrefix(key);
+        List<String> out = new ArrayList<>();
+        for (String note : notes) {
+            if (note.startsWith(prefix)) {
+                out.add(note.substring(prefix.length()));
+            }
+        }
+        return out;
     }
 }
