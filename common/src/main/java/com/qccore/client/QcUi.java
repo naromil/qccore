@@ -123,6 +123,23 @@ public final class QcUi {
 	}
 
 	/**
+	 * The notes pill, where a problem pill would show when there is none: "note: first (+N more)" in
+	 * {@link #WARN}; while the pointer is on it, {@code screen} lists every note (or the whole cut text).
+	 */
+	public static void notes(GuiGraphics g, Font font, Screen screen, java.util.List<String> notes, int centerX, int y,
+			int maxWidth, int mouseX, int mouseY) {
+		if (notes.isEmpty()) {
+			return;
+		}
+		String text = "note: " + notes.get(0) + (notes.size() > 1 ? " (+" + (notes.size() - 1) + " more)" : "");
+		status(g, font, screen, text, WARN, centerX, y, maxWidth, mouseX, mouseY);
+		int w = font.width(fit(font, text, maxWidth)) + 12;
+		if (notes.size() > 1 && Math.abs(mouseX - centerX) < w / 2 && mouseY >= y && mouseY < y + 13) {
+			screen.setTooltipForNextRenderPass(font.split(Component.literal(String.join("\n", notes)), 240));
+		}
+	}
+
+	/**
 	 * A centred status pill cut to {@code maxWidth} by {@link #fit}; while the pointer is on a pill whose text was
 	 * cut, {@code screen} shows the whole text as a tooltip.
 	 */

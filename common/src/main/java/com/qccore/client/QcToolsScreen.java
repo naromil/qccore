@@ -502,6 +502,10 @@ public class QcToolsScreen extends Screen {
 		if (problem != null) {
 			QcUi.status(g, this.font, this, "⚠ " + problem, QcUi.ERROR,
 					this.width / 2, this.height - 36, this.width - 24, mouseX, mouseY);
+		} else {
+			// the plan's notes before Enter applies it (the apply message names only the first, afterwards)
+			QcUi.notes(g, this.font, this, QcBlockPreview.notes(), this.width / 2, this.height - 36, this.width - 24,
+					mouseX, mouseY);
 		}
 		super.render(g, mouseX, mouseY, delta);
 	}

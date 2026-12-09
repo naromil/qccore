@@ -330,18 +330,7 @@ public class QcDesignScreen extends Screen {
 	private void renderNotes(GuiGraphics g, int mouseX, int mouseY) {
 		List<String> notes = District.buildingNotes(QcBlockPreview.notes(), QcClientState.activeBuilding() == null ? null
 				: QcClientState.building);
-		if (notes.isEmpty()) {
-			return;
-		}
-		String text = "note: " + notes.get(0) + (notes.size() > 1 ? " (+" + (notes.size() - 1) + " more)" : "");
-		int maxWidth = this.width - 24;
-		int y = this.height - 36;
-		QcUi.status(g, this.font, this, text, QcUi.WARN, this.width / 2, y, maxWidth, mouseX, mouseY);
-		String shown = QcUi.fit(this.font, text, maxWidth);
-		int w = this.font.width(shown) + 12;
-		if (notes.size() > 1 && Math.abs(mouseX - this.width / 2) < w / 2 && mouseY >= y && mouseY < y + 13) {
-			this.setTooltipForNextRenderPass(this.font.split(Component.literal(String.join("\n", notes)), 240));
-		}
+		QcUi.notes(g, this.font, this, notes, this.width / 2, this.height - 36, this.width - 24, mouseX, mouseY);
 	}
 
 	/** The design as a small building: its style's blocks where chosen, default blocks elsewhere. */
