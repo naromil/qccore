@@ -36,6 +36,8 @@ import net.minecraft.network.chat.Component;
  */
 public class QcDesignScreen extends Screen {
 	private static final int COLUMN = 206;
+	/** The widest text of a pill under the right column: its 6 px padding each side keeps the pill inside the column. */
+	private static final int PILL = COLUMN - 12;
 	private static final int ROW = 15;
 	private static final int CHIP_H = 13;
 	private static final String[] FACADE_KEYS = {"facade_ground", "facade", "facade_top", "facade_end", "facade_blind"};
@@ -316,7 +318,7 @@ public class QcDesignScreen extends Screen {
 		List<String> problems = design().problems();
 		if (!problems.isEmpty()) {
 			QcUi.status(g, this.font, this, "⚠ " + problems.get(0), QcUi.ERROR, this.right + COLUMN / 2,
-					this.height - 18, COLUMN, mouseX, mouseY);
+					this.height - 18, PILL, mouseX, mouseY);
 		} else {
 			renderNotes(g, mouseX, mouseY);
 		}
@@ -331,7 +333,7 @@ public class QcDesignScreen extends Screen {
 	private void renderNotes(GuiGraphics g, int mouseX, int mouseY) {
 		List<String> notes = District.buildingNotes(QcBlockPreview.notes(), QcClientState.activeBuilding() == null ? null
 				: QcClientState.building);
-		QcUi.notes(g, this.font, this, notes, this.right + COLUMN / 2, this.height - 18, COLUMN, mouseX, mouseY);
+		QcUi.notes(g, this.font, this, notes, this.right + COLUMN / 2, this.height - 18, PILL, mouseX, mouseY);
 	}
 
 	/** The design as a small building: its style's blocks where chosen, default blocks elsewhere. */
