@@ -132,6 +132,8 @@ public final class Building {
     /** Relief elements of facade pieces, kept or dropped whole. */
     public final List<Set<BlockPos>> relief = new ArrayList<>();
     final Set<Door> pieceFaces = new HashSet<>();
+    /** Facade or piece name → the (unit, side) faces it drew that are not blind, for {@link #facadeVariety}. */
+    private final Map<String, Set<Door>> facadeSeen = new LinkedHashMap<>();
     private final List<Object[]> thickTops = new ArrayList<>();
 
     /** A door (or flight) on a side of a unit. */
@@ -520,7 +522,33 @@ public final class Building {
         if (!t.str("lights", "wall").equals("none")) {
             roofLights();
         }
+        facadeVariety();
         return this;
+    }
+
+    /**
+     * A note when one facade covers every non-blind face of a building that has two storeys or a run of three
+     * units: QC Style Rules ask for varied pieces per storey, along a run and at the ends ("Design the outer
+     * walls, don't just glaze them"). Only a note, never a problem: a deliberate single skin (a glasshouse)
+     * stays allowed. Port of qckit's {@code Building.facade_variety} (worldedit c708f09).
+     */
+    private void facadeVariety() {
+        if (facadeSeen.size() != 1) {
+            return;
+        }
+        Map.Entry<String, Set<Door>> only = facadeSeen.entrySet().iterator().next();
+        Set<Door> faces = only.getValue();
+        Set<Integer> storeys = new HashSet<>();
+        int run = 0;
+        for (Door f : faces) {
+            storeys.add(f.u().s);
+            run = Math.max(run, runPosition(f.u(), f.side())[1]);
+        }
+        if (storeys.size() >= 2 || run >= 3) {
+            notes.add("facade '" + only.getKey() + "' on all " + faces.size() + " faces (" + storeys.size()
+                    + " storey(s)): vary it per storey, along a run or at the ends (Facades: ground, top, run ends,"
+                    + " or an a|b rhythm)");
+        }
     }
 
     private int doorWidth() {
@@ -616,6 +644,9 @@ public final class Building {
             return;
         }
         String name = facadeName(u, side, k);
+        if (!k.equals("blind")) {
+            facadeSeen.computeIfAbsent(name, n -> new HashSet<>()).add(new Door(u, side));
+        }
         if (Facades.isPiece(name)) {
             Facades.place(this, u, side, k, name);
             pieceFaces.add(new Door(u, side));
