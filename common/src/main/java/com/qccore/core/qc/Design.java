@@ -38,6 +38,10 @@ public final class Design {
     /** The template's options with the overrides on top; unknown facade names are reported by {@link #problems()}. */
     public static Design of(String template, Map<String, String> overrides) {
         Map<String, String> map = new LinkedHashMap<>(Templates.options(template));
+        String facade = overrides == null ? null : overrides.get("facade");
+        if (facade == null || facade.isBlank()) {
+            map.putAll(Templates.pieces(template));
+        }
         if (overrides != null) {
             overrides.forEach((k, v) -> {
                 if (v != null && !v.isBlank()) {

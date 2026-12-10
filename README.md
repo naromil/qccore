@@ -91,7 +91,8 @@ already uses it.
    the turn, and the template being stamped. **Design…** sets the
    template and its overrides: roof (hip, gable, gambrel, mansard, flat, garden, none; rise and ridge),
    facades per storey (a mask or a qckit piece such as framed, arched, twin, bay, balcony, timber, arcade;
-   `bay|balcony` is a rhythm along the run), run ends and blind faces, piers (normal, dense, 2x2, thick),
+   `bay|balcony` is a rhythm along the run; each template has its own ground storey and run ends, so no plain
+   building is one facade all over), run ends and blind faces, piers (normal, dense, 2x2, thick),
    partition, doors, lights, and row / sills / plinth / stairs / portal. **Blocks…** opens the block
    chooser: the plan's styles on the left, the roles the plan actually reaches on the right, the ones still
    missing in red. Type an id (states allowed, `oak_log[axis=x]`), **⌕** search every block (the

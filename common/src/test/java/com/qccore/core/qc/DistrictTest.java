@@ -78,7 +78,10 @@ class DistrictTest {
 
     @Test
     void aHouseBuildsItsFrameFloorWallsDoorAndRoof() {
-        District.Result result = District.build(house("house", 2, 1, 2));
+        QcPlan plan = house("house", 2, 1, 2);
+        // flat masks, not the template's pieces (#150), so the wall mix below has nothing to weather
+        plan.buildings().get("A").options.put("facade", "punched");
+        District.Result result = District.build(plan);
         assertTrue(result.problems().isEmpty(), result.problems().toString());
         Map<BlockPos, String> b = result.blocks();
         // framework: corner posts upright, unit (0, 1, 0) has its origin at (0, 8, 0)
@@ -102,6 +105,8 @@ class DistrictTest {
     @Test
     void aPlanBelowLayerOneBuildsTheSameBlocksLower() {
         QcPlan high = house("house", 2, 2, 2);
+        // flat masks: pieces weather their walls by world position (as qckit does), so they differ lower
+        high.buildings().get("A").options.put("facade", "punched");
         QcPlan low = high.transformed(0, false, false, 0, -3, 0);
         assertTrue(low.cells().stream().allMatch(cell -> cell.layer() <= 0), "the moved plan should sit below layer 1");
         District.Result a = District.build(high);

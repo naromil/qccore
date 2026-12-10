@@ -2,6 +2,7 @@ package com.qccore.core.qc;
 
 import com.qccore.core.plan.QcPlan;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,5 +57,36 @@ class FacadeVarietyTest {
         assertEquals(List.of(), facadeNotes(hall(2, "facade", "arched", "facade_ground", "arcade")));
         assertEquals(List.of(), facadeNotes(hall(1, "facade", "arched", "facade_end", "oculus")));
         assertEquals(List.of(), facadeNotes(hall(2, "facade", "arched|twin")));
+    }
+
+    /** A 3 x 1 building of a template on {@code storeys} layers, nothing overridden. */
+    private static District.Result plain(String template, int storeys) {
+        QcPlan plan = DistrictTest.house(template, 3, 1, storeys);
+        District.Result result = District.build(plan);
+        return result;
+    }
+
+    @Test
+    void noTemplateIsOneFacadeAllOver() {
+        // review #150 option 1: the templates bring their own ground storey and end bays; qc_raw's
+        // blind walls are on purpose and never noted.
+        for (String template : Templates.names()) {
+            if (template.equals(Templates.LEGACY)) {
+                continue;
+            }
+            for (int storeys = 1; storeys <= 2; storeys++) {
+                assertEquals(List.of(), facadeNotes(plain(template, storeys)), template + " x" + storeys);
+            }
+        }
+    }
+
+    @Test
+    void aFacadeOfItsOwnTakesNoTemplatePieces() {
+        assertEquals("framed", Design.of("house", Map.of()).get("facade_ground"));
+        assertEquals("bay", Design.of("house", Map.of()).get("facade_end"));
+        assertEquals("arched", Design.of("house", Map.of("facade", "arched")).get("facade_ground"));
+        assertEquals(null, Design.of("house", Map.of("facade", "arched")).get("facade_end"));
+        assertEquals("bay", Design.of("house", Map.of("facade", "arched", "facade_end", "bay")).get("facade_end"));
+        assertEquals("framed", Design.of("house", Map.of("facade_top", "twin")).get("facade_ground"));
     }
 }

@@ -55,7 +55,7 @@ the original QCSimple-port spec, is no longer in the repo.)
   standing building/road cells, and within `STANDING_REACH` = 2 blocks of a standing building's box or in the cell
   over it goes to `Compiled.gentle`, cleared on apply only where the world is natural terrain, T32), then ground. Unchosen required
   roles are compile problems ("style 'x' has no block for frame, ..."); doors onto nothing, unreachable units, road
-  collisions and one facade on every face (qckit c708f09) are notes. `PlanCodec` is the wire/file format and loads pre-rework plans (units -> one `qcsimple`
+  collisions and one non-blind facade on every face (qckit c708f09) are notes; every template brings its own ground storey and end bays (`Templates.pieces`, qckit `TEMPLATE_PIECES`, #150), dropped when a building sets its own `facade` (the design screen then keeps the pieces it shows). `PlanCodec` is the wire/file format and loads pre-rework plans (units -> one `qcsimple`
   building, lane-list `roadStyles` -> road styles). Everything in `core/plan` and `core/qc` except
   `BlockIds`/`PlanCompiler` is registry-free and JUnit-tested.
 - **qckit port (`core/qc/`):** `Building` (building.py: floor, faces, framework, capitals, doors, portal, stairs,

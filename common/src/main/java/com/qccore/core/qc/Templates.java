@@ -21,6 +21,15 @@ public final class Templates {
 
     private static final Map<String, Map<String, String>> TEMPLATES = new LinkedHashMap<>();
 
+    /**
+     * The facade pieces each template brings so one of it is never one facade all over (review #150,
+     * option 1; QC Style Rules: "use varied facade pieces per storey, along a run and at the ends"): a
+     * ground storey and end bays of its own. Port of qckit's {@code building.TEMPLATE_PIECES} (worldedit
+     * 4d4517d). They go with the template's own facade: a building that sets {@code facade} gets none
+     * of them ({@link Design#of}). qc_raw has none: its blind walls are QCSimple's look on purpose.
+     */
+    private static final Map<String, Map<String, String>> PIECES = new LinkedHashMap<>();
+
     static {
         String base = "doors=one,door_width=1,lights=wall,stairs=true,row=true,plinth=false,roof_rise=6";
         register("house", base + ",partition=rooms,facade=punched,roof=hip,piers=normal,sills=true");
@@ -50,6 +59,21 @@ public final class Templates {
                 + "sills=false,portal=true");
         register("qc_raw", base + ",partition=rooms,facade=blind,roof=none,piers=dense,door_width=3,lights=none,"
                 + "stairs=false,sills=false,plinth=true,roof_rise=0");
+        pieces("house", "facade_ground=framed,facade_end=bay");
+        pieces("hall", "facade_ground=arcade,facade_end=arched");
+        pieces("office", "facade_ground=pilastered,facade_end=mullioned");
+        pieces("warehouse", "facade_ground=framed,facade_end=louvred");
+        pieces("tower", "facade_ground=arched,facade_end=twin");
+        pieces("academy", "facade_ground=arcade,facade_end=bay");
+        pieces("chapel", "facade_ground=arched");
+        pieces("loft", "facade_ground=french");
+        // the piece templates had a ground storey of their own but nothing at the ends
+        pieces("shop", "facade_end=framed");
+        pieces("townhouse", "facade_end=pilastered");
+        pieces("villa", "facade_end=bay");
+        pieces("cottage", "facade_end=bay");
+        pieces("workshop", "facade_end=louvred");
+        pieces("library", "facade_end=pilastered");
     }
 
     private Templates() {
@@ -57,6 +81,14 @@ public final class Templates {
 
     /** Registers a template from {@code key=value} pairs separated by commas ({@code |} separates a rhythm). */
     public static void register(String name, String options) {
+        TEMPLATES.put(name, parse(options));
+    }
+
+    private static void pieces(String name, String options) {
+        PIECES.put(name, parse(options));
+    }
+
+    private static Map<String, String> parse(String options) {
         Map<String, String> map = new LinkedHashMap<>();
         for (String pair : options.split(",")) {
             int eq = pair.indexOf('=');
@@ -64,7 +96,7 @@ public final class Templates {
                 map.put(pair.substring(0, eq).trim(), pair.substring(eq + 1).trim());
             }
         }
-        TEMPLATES.put(name, map);
+        return map;
     }
 
     public static boolean exists(String name) {
@@ -82,5 +114,11 @@ public final class Templates {
     public static Map<String, String> options(String name) {
         Map<String, String> options = TEMPLATES.get(name);
         return options == null ? Map.of() : options;
+    }
+
+    /** The facade pieces a template adds unless a building sets its own {@code facade}; empty for none. */
+    public static Map<String, String> pieces(String name) {
+        Map<String, String> pieces = PIECES.get(name);
+        return pieces == null ? Map.of() : pieces;
     }
 }

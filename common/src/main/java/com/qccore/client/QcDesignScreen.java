@@ -109,7 +109,8 @@ public class QcDesignScreen extends Screen {
 					})).selected(() -> name.equals(spec().template))
 					.accent(name.equals(Templates.LEGACY) ? QcUi.WARN : QcUi.color(QcTool.UNITS))
 					.tip(name.equals(Templates.LEGACY) ? "Legacy: QCSimple's nine components and the lattice-screen palette; kept for this building, not offered to new ones"
-							: "qckit template " + name + ": " + Templates.options(name)));
+							: "qckit template " + name + ": " + Templates.options(name)
+									+ (Templates.pieces(name).isEmpty() ? "" : " + pieces " + Templates.pieces(name))));
 		}
 
 		// 2. Roof
@@ -258,6 +259,16 @@ public class QcDesignScreen extends Screen {
 			boolean changed = false;
 			BuildingSpec spec = spec();
 			Design current = spec.design();
+			// A facade of its own drops the template's pieces (Design.of); keep the ones on screen (#150).
+			String facadeNow = current.get("facade");
+			if (!values.getOrDefault("facade", "").equals(facadeNow == null ? "" : facadeNow)) {
+				for (String key : Templates.pieces(spec.template).keySet()) {
+					String shown = values.get(key);
+					if (shown != null && !shown.isEmpty()) {
+						spec.options.putIfAbsent(key, shown);
+					}
+				}
+			}
 			for (Map.Entry<String, String> entry : values.entrySet()) {
 				String now = current.get(entry.getKey());
 				String typed = entry.getValue();

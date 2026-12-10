@@ -537,6 +537,9 @@ public final class Building {
             return;
         }
         Map.Entry<String, Set<Door>> only = facadeSeen.entrySet().iterator().next();
+        if (only.getKey().equals("blind")) {
+            return; // blind walls are chosen, not left unglazed (qc_raw)
+        }
         Set<Door> faces = only.getValue();
         Set<Integer> storeys = new HashSet<>();
         int run = 0;
