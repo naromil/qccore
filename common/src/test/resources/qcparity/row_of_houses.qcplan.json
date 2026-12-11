@@ -1,0 +1,817 @@
+{
+ "qcplan": 1,
+ "source": {
+  "tool": "qckit",
+  "plan": "row_of_houses",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "buildings": {
+   "a": "A:house",
+   "b": "B:shop",
+   "c": "C:tower"
+  }
+ },
+ "unsupported": [],
+ "units": {
+  "layers": [
+   {
+    "y": 1,
+    "units": [
+     {
+      "x": 1,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 1,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 2,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 2,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 3,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 3,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 4,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 4,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 5,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 5,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 6,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 6,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 7,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 7,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 8,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 8,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     }
+    ]
+   },
+   {
+    "y": 2,
+    "units": [
+     {
+      "x": 1,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 1,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 2,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 2,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 3,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 3,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 4,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 4,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 5,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 5,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 6,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 6,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 7,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 7,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 8,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 8,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     }
+    ]
+   },
+   {
+    "y": 3,
+    "units": [
+     {
+      "x": 3,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 3,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 4,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 4,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 5,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 5,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 6,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 6,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 7,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 7,
+      "z": 2,
+      "w": 0,
+      "g": 0
+     }
+    ]
+   },
+   {
+    "y": 4,
+    "units": [
+     {
+      "x": 6,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     },
+     {
+      "x": 7,
+      "z": 1,
+      "w": 0,
+      "g": 0
+     }
+    ]
+   }
+  ]
+ },
+ "unitBuildings": [
+  {
+   "x": 1,
+   "y": 1,
+   "z": 1,
+   "b": "a"
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "z": 2,
+   "b": "a"
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "z": 1,
+   "b": "a"
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "z": 2,
+   "b": "a"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": 1,
+   "b": "a"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": 2,
+   "b": "a"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "z": 1,
+   "b": "a"
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "z": 2,
+   "b": "a"
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "z": 1,
+   "b": "b"
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "z": 2,
+   "b": "b"
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "z": 1,
+   "b": "b"
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "z": 2,
+   "b": "b"
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "z": 1,
+   "b": "b"
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "z": 2,
+   "b": "b"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 1,
+   "b": "b"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 2,
+   "b": "b"
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "z": 1,
+   "b": "b"
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "z": 2,
+   "b": "b"
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "z": 1,
+   "b": "b"
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "z": 2,
+   "b": "b"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 1,
+   "b": "b"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 2,
+   "b": "b"
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "z": 1,
+   "b": "b"
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "z": 2,
+   "b": "b"
+  },
+  {
+   "x": 5,
+   "y": 3,
+   "z": 1,
+   "b": "b"
+  },
+  {
+   "x": 5,
+   "y": 3,
+   "z": 2,
+   "b": "b"
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "z": 1,
+   "b": "c"
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "z": 2,
+   "b": "c"
+  },
+  {
+   "x": 6,
+   "y": 2,
+   "z": 1,
+   "b": "c"
+  },
+  {
+   "x": 6,
+   "y": 2,
+   "z": 2,
+   "b": "c"
+  },
+  {
+   "x": 6,
+   "y": 3,
+   "z": 1,
+   "b": "c"
+  },
+  {
+   "x": 6,
+   "y": 3,
+   "z": 2,
+   "b": "c"
+  },
+  {
+   "x": 6,
+   "y": 4,
+   "z": 1,
+   "b": "c"
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "z": 1,
+   "b": "c"
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "z": 2,
+   "b": "c"
+  },
+  {
+   "x": 7,
+   "y": 2,
+   "z": 1,
+   "b": "c"
+  },
+  {
+   "x": 7,
+   "y": 2,
+   "z": 2,
+   "b": "c"
+  },
+  {
+   "x": 7,
+   "y": 3,
+   "z": 1,
+   "b": "c"
+  },
+  {
+   "x": 7,
+   "y": 3,
+   "z": 2,
+   "b": "c"
+  },
+  {
+   "x": 7,
+   "y": 4,
+   "z": 1,
+   "b": "c"
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "z": 1,
+   "b": "c"
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "z": 2,
+   "b": "c"
+  },
+  {
+   "x": 8,
+   "y": 2,
+   "z": 1,
+   "b": "c"
+  },
+  {
+   "x": 8,
+   "y": 2,
+   "z": 2,
+   "b": "c"
+  }
+ ],
+ "buildings": {
+  "a": {
+   "template": "house",
+   "style": "A_house",
+   "options": {}
+  },
+  "b": {
+   "template": "shop",
+   "style": "B_shop",
+   "options": {}
+  },
+  "c": {
+   "template": "tower",
+   "style": "A_house",
+   "options": {}
+  }
+ },
+ "styles": {
+  "A_house": {
+   "kind": "building",
+   "blocks": {
+    "frame": "minecraft:stripped_spruce_log",
+    "beam": "minecraft:spruce_log",
+    "quoin": "minecraft:polished_andesite",
+    "floor": "minecraft:spruce_planks",
+    "wall": "minecraft:bricks",
+    "wall_upper": "minecraft:white_terracotta",
+    "glass": "minecraft:glass_pane",
+    "row": "minecraft:brick_stairs",
+    "coping": "minecraft:stone_brick_stairs",
+    "roof": "minecraft:dark_oak_stairs",
+    "roof_slab": "minecraft:dark_oak_slab",
+    "roof_full": "minecraft:dark_oak_planks",
+    "sill": "minecraft:spruce_slab",
+    "capital": "minecraft:chiseled_stone_bricks",
+    "light": "minecraft:shroomlight",
+    "hang": "minecraft:lantern",
+    "door": "minecraft:spruce_door",
+    "parapet": "minecraft:brick_wall",
+    "flight": "minecraft:spruce_stairs",
+    "plinth": "minecraft:stone_bricks",
+    "bed": "minecraft:moss_block",
+    "plant": "minecraft:azalea",
+    "shutter": "minecraft:spruce_trapdoor",
+    "rail": "minecraft:spruce_fence",
+    "wall_mix": "minecraft:cracked_stone_bricks=0.15"
+   }
+  },
+  "B_shop": {
+   "kind": "building",
+   "blocks": {
+    "frame": "minecraft:stripped_spruce_log",
+    "beam": "minecraft:spruce_log",
+    "quoin": "minecraft:smooth_quartz",
+    "floor": "minecraft:spruce_planks",
+    "wall": "minecraft:calcite",
+    "wall_upper": "minecraft:calcite",
+    "glass": "minecraft:glass_pane",
+    "row": "minecraft:quartz_stairs",
+    "coping": "minecraft:quartz_stairs",
+    "roof": "minecraft:deepslate_tile_stairs",
+    "roof_slab": "minecraft:deepslate_tile_slab",
+    "roof_full": "minecraft:deepslate_tiles",
+    "sill": "minecraft:spruce_slab",
+    "capital": "minecraft:chiseled_stone_bricks",
+    "light": "minecraft:shroomlight",
+    "hang": "minecraft:lantern",
+    "door": "minecraft:spruce_door",
+    "parapet": "minecraft:brick_wall",
+    "flight": "minecraft:spruce_stairs",
+    "plinth": "minecraft:stone_bricks",
+    "bed": "minecraft:moss_block",
+    "plant": "minecraft:azalea",
+    "rail": "minecraft:spruce_fence"
+   }
+  },
+  "road_23": {
+   "kind": "road",
+   "blocks": {
+    "floor1": "minecraft:polished_granite",
+    "floor2": "minecraft:packed_mud",
+    "floor3": "minecraft:packed_mud",
+    "floor4": "minecraft:mud_bricks",
+    "joint1": "minecraft:shroomlight",
+    "post1": "minecraft:stone_brick_wall,minecraft:lantern",
+    "medallion": "minecraft:polished_granite",
+    "centre": "minecraft:shroomlight"
+   }
+  }
+ },
+ "masks": [],
+ "doors": [],
+ "rooms": [],
+ "clears": [],
+ "clearMargin": 2,
+ "ground": "",
+ "roads": [
+  {
+   "x": 0,
+   "y": 1,
+   "z": 0,
+   "s": "road_23"
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "z": 1,
+   "s": "road_23"
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "z": 2,
+   "s": "road_23"
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "z": 3,
+   "s": "road_23"
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "z": 0,
+   "s": "road_23"
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "z": 3,
+   "s": "road_23"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": 0,
+   "s": "road_23"
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": 3,
+   "s": "road_23"
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "z": 0,
+   "s": "road_23"
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "z": 3,
+   "s": "road_23"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 0,
+   "s": "road_23"
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 3,
+   "s": "road_23"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 0,
+   "s": "road_23"
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 3,
+   "s": "road_23"
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "z": 0,
+   "s": "road_23"
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "z": 3,
+   "s": "road_23"
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "z": 0,
+   "s": "road_23"
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "z": 3,
+   "s": "road_23"
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "z": 0,
+   "s": "road_23"
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "z": 3,
+   "s": "road_23"
+  },
+  {
+   "x": 9,
+   "y": 1,
+   "z": 0,
+   "s": "road_23"
+  },
+  {
+   "x": 9,
+   "y": 1,
+   "z": 1,
+   "s": "road_23"
+  },
+  {
+   "x": 9,
+   "y": 1,
+   "z": 2,
+   "s": "road_23"
+  },
+  {
+   "x": 9,
+   "y": 1,
+   "z": 3,
+   "s": "road_23"
+  }
+ ],
+ "decorStyle": "",
+ "decorDensity": 60,
+ "decorSeed": 0
+}
