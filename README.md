@@ -150,6 +150,11 @@ buildings with their designs and style names, partitions, roads, cleared cells �
 `<gameDir>/qccore/templates/<name>.qct.nbt`, **with every block choice stripped**. Stamping a template makes
 new buildings and adds its styles empty (a style of the same name you already filled is used as it is);
 fill them in the block chooser, then apply. Replacing a saved template or deleting one takes a second click.
+**Plan files** (`<name>.qcplan.json`) are listed there too: qckit writes one next to every QC Shorts build, so
+copy one into the templates folder to open that build's lot here, blocks included (everything stays yours to
+change; what qckit built that QCCore cannot, such as a build's own Python touch-ups, is named when you use it).
+*Export plan file* writes your plan, blocks kept, in the same form. The block chooser's **☰** opens every preset
+(one per style of every QC Shorts build) on one screen: search by build, style or block, see it built, load it.
 The template screen previews the selected template in 3D, built
 with default blocks (the brick-and-spruce house and high street of the QC Shorts brickworks build) where its
 styles are empty; the defaults are only for that picture and never go into your plan. **Kits** (block chooser → Kits) save one style's blocks as
