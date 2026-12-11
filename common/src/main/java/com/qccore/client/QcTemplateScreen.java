@@ -1,6 +1,7 @@
 package com.qccore.client;
 
 import com.qccore.client.QcUi.Chip;
+import com.qccore.core.QcResult;
 import com.qccore.core.plan.QcPlan;
 import com.qccore.core.qc.Preview;
 import java.nio.file.Path;
@@ -15,7 +16,8 @@ import net.minecraft.world.item.Items;
 
 /**
  * QC unit templates: pick one to stamp with the template tool, save the current plan as a template
- * (geometry and style names only: the chosen blocks are stripped), or delete one. A stamped
+ * (geometry and style names only: the chosen blocks are stripped), export it as a plan file (blocks kept,
+ * {@link QcTemplates#PLAN_SUFFIX}, the file qckit writes for every Short), or delete one. A stamped
  * template's styles are filled in the block chooser. The templates are a clickable
  * list (scroll with the wheel, double-click to use at once); the actions act on the selected one.
  * The selected template is previewed in 3D, built with default blocks wherever its styles are
@@ -115,8 +117,12 @@ public class QcTemplateScreen extends Screen {
 		this.nameField.setResponder(text -> this.typedName = text);
 		this.addRenderableWidget(this.nameField);
 		y += ROW + 2;
-		this.addRenderableWidget(new Chip(this.right + 4, y, inner, ROW, "Save plan as template", this::save)
+		this.addRenderableWidget(new Chip(this.right + 4, y, half, ROW, "Save as template", this::save)
 				.accent(QcUi.APPLY).tip("Saves buildings, partitions, roads and clears; the chosen blocks are stripped.\n"
+						+ QcTemplates.dir().toAbsolutePath()));
+		this.addRenderableWidget(new Chip(this.right + 6 + half, y, half, ROW, "Export plan file", this::export)
+				.tip("Writes the plan with its blocks as <name>" + QcTemplates.PLAN_SUFFIX + ", the plan file qckit"
+						+ " (worldedit) writes for every QC Short: it opens here like a template and keeps its blocks.\n"
 						+ QcTemplates.dir().toAbsolutePath()));
 
 		this.addRenderableWidget(new Chip(this.right + COLUMN - 100, this.height - 22, 100, 18, "Done", this::onClose)
@@ -155,7 +161,9 @@ public class QcTemplateScreen extends Screen {
 		int viewH = this.height - 26 - viewTop;
 		this.viewRect = null;
 		if (viewH >= 40 && !this.names.isEmpty()) {
-			QcUi.panel(g, this.font, this.right, viewTop, COLUMN, viewH, "Preview · default blocks", QcUi.color(QcTool.TEMPLATE));
+			QcUi.panel(g, this.font, this.right, viewTop, COLUMN, viewH,
+					QcTemplates.isPlanFile(current) ? "Preview · its blocks" : "Preview · default blocks",
+					QcUi.color(QcTool.TEMPLATE));
 			refreshView(current);
 			int innerTop = viewTop + QcUi.HEADER_HEIGHT + 3;
 			int innerH = viewH - QcUi.HEADER_HEIGHT - 6;
@@ -279,7 +287,9 @@ public class QcTemplateScreen extends Screen {
 			QcClientState.templateRotation = 0;
 			QcClientState.tool = QcTool.TEMPLATE;
 			QcClientState.points.clear();
-			this.footer = "template tool: " + name + " (" + template.plan().summary() + ")";
+			String lost = QcResult.first(template.unsupported());
+			this.footer = "template tool: " + name + " (" + template.plan().summary() + ")"
+					+ (lost == null ? "" : " · left out: " + lost);
 			this.footerError = false;
 		} catch (RuntimeException e) {
 			this.footer = "could not load " + name + ": " + e.getMessage();
@@ -313,6 +323,35 @@ public class QcTemplateScreen extends Screen {
 		this.selected = Math.min(this.selected, Math.max(0, this.names.size() - 1));
 		this.reveal = true;
 		rebuild();
+	}
+
+	/** Writes the current plan as a plan file (blocks kept), asking a second click before replacing one. */
+	private void export() {
+		if (QcClientState.plan.isEmpty()) {
+			this.footer = "the plan is empty";
+			this.footerError = true;
+			return;
+		}
+		String raw = this.nameField.getValue();
+		String file = QcTemplates.planFileName(raw);
+		if (QcTemplates.planExists(raw) && !this.confirm.confirm("export:" + file)) {
+			this.footer = file + " exists: click Export again to replace it with this plan";
+			this.footerError = true;
+			return;
+		}
+		try {
+			QcTemplates.export(raw, QcClientState.plan);
+			this.footer = "exported " + file;
+			this.footerError = false;
+			this.viewName = null;
+			this.names = QcTemplates.list();
+			this.selected = Math.max(0, this.names.indexOf(file));
+			this.reveal = true;
+			rebuild();
+		} catch (RuntimeException e) {
+			this.footer = "could not export: " + e.getMessage();
+			this.footerError = true;
+		}
 	}
 
 	private void save() {
