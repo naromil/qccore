@@ -1,5 +1,6 @@
 package com.qccore.core.qc;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,19 @@ class PresetsTest {
         assertTrue(Presets.names(Roles.BUILDING).size() >= 4, Presets.names(Roles.BUILDING).toString());
         assertTrue(Presets.names(Roles.ROAD).size() >= 4, Presets.names(Roles.ROAD).toString());
         assertTrue(Presets.names(Roles.DECOR).isEmpty());
+    }
+
+    /** Generated from every build (#130): the 16 once typed in by hand are among them, unchanged in name. */
+    @Test
+    void theGeneratedListHasEveryBuildsStyles() {
+        assertTrue(Presets.names(Roles.BUILDING).size() >= 100, "building presets: " + Presets.names(Roles.BUILDING).size());
+        for (String name : List.of("brickworks_house", "brickworks_high_street", "alpine_village_chalet",
+                "canal_harbour_quay", "college_quads_stone", "white_citadel_road")) {
+            assertNotNull(Presets.get(name), name);
+        }
+        assertEquals("minecraft:glass", Presets.get("brickworks_house").blocks().get("glass"), "Create's framed glass is vanilla glass");
+        assertTrue(Templates.exists(Presets.template("brickworks_house")), String.valueOf(Presets.template("brickworks_house")));
+        assertNull(Presets.template("brickworks_high_street"), "a road preset has no template");
     }
 
     @Test

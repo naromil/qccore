@@ -171,8 +171,18 @@ public class QcBlockChooserScreen extends Screen {
 		// a saved kit can be deleted from here, as a saved template can in the template screen; presets are read-only
 		KitEntry shown = kits.isEmpty() ? null : kits.get(this.kit);
 		boolean deletable = shown != null && !shown.preset();
-		int cyclerW = LEFT_W - 8 - 40 - (deletable ? 18 : 0);
-		this.addRenderableWidget(new Chip(this.left + 4, y, cyclerW, CHIP_H, "", () -> {
+		boolean presets = this.work != null && !Presets.names(this.work.kind()).isEmpty();
+		int cyclerW = LEFT_W - 8 - 40 - (deletable ? 18 : 0) - (presets ? 18 : 0);
+		if (presets) {
+			// every preset at once, searchable, with its 3D sample (#130: "a fullscreen or larger view of the presets")
+			String current = shown != null && shown.preset() ? shown.name() : null;
+			this.addRenderableWidget(new Chip(this.left + 4, y, 16, CHIP_H, "☰", () -> this.minecraft.setScreen(
+					new QcPresetScreen(this, this.work.kind(), this.style, current, this::loadPreset)))
+					.accent(QcUi.ACCENT).tip("All " + Presets.names(this.work.kind()).size() + " " + this.work.kind()
+							+ " presets on one screen: search them, see each one built, load one"));
+		}
+		int cyclerX = this.left + 4 + (presets ? 18 : 0);
+		this.addRenderableWidget(new Chip(cyclerX, y, cyclerW, CHIP_H, "", () -> {
 			this.kit++;
 			this.confirm.reset();
 			if (!kits.isEmpty()) {
@@ -188,7 +198,7 @@ public class QcBlockChooserScreen extends Screen {
 		this.addRenderableWidget(new Chip(this.left + LEFT_W - 42, y, 38, CHIP_H, "Load", () -> loadKit(kits))
 				.tip("Load the kit's blocks into the selected style"));
 		if (deletable) {
-			this.addRenderableWidget(new Chip(this.left + 6 + cyclerW, y, 16, CHIP_H, "✕", () -> deleteKit(shown.name()))
+			this.addRenderableWidget(new Chip(cyclerX + 2 + cyclerW, y, 16, CHIP_H, "✕", () -> deleteKit(shown.name()))
 					.accent(QcUi.ERROR).tip("Delete the kit file " + shown.name() + " (click twice)"));
 		}
 		y += ROW;
@@ -425,6 +435,17 @@ public class QcBlockChooserScreen extends Screen {
 			entries.add(new KitEntry(name, false));
 		}
 		return entries;
+	}
+
+	/** Loads a preset chosen in the {@link QcPresetScreen}, and leaves the cycler on it. */
+	private void loadPreset(String name) {
+		List<KitEntry> kits = kitEntries();
+		int at = kits.indexOf(new KitEntry(name, true));
+		if (at < 0) {
+			return;
+		}
+		this.kit = at;
+		loadKit(kits);
 	}
 
 	private void loadKit(List<KitEntry> kits) {
