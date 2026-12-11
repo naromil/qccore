@@ -181,13 +181,29 @@ public final class BlockStr {
         return cornice(id, s1);
     }
 
-    /** The state the game should not have to guess: leaves persistent, axis blocks upright. */
+    /**
+     * The state the game should not have to guess (qckit {@code blocks.complete}): slabs bottom, stairs
+     * facing north, a lantern standing, leaves persistent, grass-like blocks unsnowed, axis blocks upright.
+     */
     public static String complete(String s) {
         if (hasState(s)) {
             return s;
         }
-        if (s.contains("leaves")) {
+        String b = base(s);
+        if (b.endsWith("_slab")) {
+            return slab(s, "bottom");
+        }
+        if (b.endsWith("_stairs")) {
+            return stair(s, Side.N);
+        }
+        if (b.equals("minecraft:lantern")) {
+            return LANTERN;
+        }
+        if (b.contains("leaves")) {
             return leaves(s);
+        }
+        if (b.equals("minecraft:grass_block") || b.equals("minecraft:podzol") || b.equals("minecraft:mycelium")) {
+            return s + "[snowy=false]";
         }
         return oriented(s, "y");
     }

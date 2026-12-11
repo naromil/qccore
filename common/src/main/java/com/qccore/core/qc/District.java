@@ -92,6 +92,9 @@ public final class District {
             }
         }
         Set<Cell> roadCells = plan.roads().keySet();
+        // each building's ground layer: a column of it with no unit there is a span (qckit's span=)
+        Map<String, Integer> groundOf = new HashMap<>();
+        byBuilding.forEach((key, units) -> groundOf.put(key, units.stream().mapToInt(Building.Unit::s).min().orElse(0)));
 
         // 2. generate every building
         Map<String, Building> made = new LinkedHashMap<>();
@@ -129,11 +132,23 @@ public final class District {
                     int top = Integer.MIN_VALUE;
                     for (int layer : plan.units().layerKeys()) {
                         Cell cell = new Cell(cx, layer, cz);
-                        if (legacy.contains(cell) || owner.containsKey(cell) && !key.equals(owner.get(cell))) {
+                        String other = owner.get(cell);
+                        if (legacy.contains(cell) || other != null && !key.equals(other) && !span(other, cx, cz)) {
                             top = Math.max(top, layer * 8 + 8);
                         }
                     }
                     return top;
+                }
+
+                @Override
+                public boolean spanned(int cx, int layer, int cz) {
+                    String other = owner.get(new Cell(cx, layer, cz));
+                    return other != null && !key.equals(other) && span(other, cx, cz);
+                }
+
+                private boolean span(String other, int cx, int cz) {
+                    return !owner.containsKey(new Cell(cx, groundOf.get(other), cz))
+                            || !other.equals(owner.get(new Cell(cx, groundOf.get(other), cz)));
                 }
             };
             Building.Party party = new Building.Party() {

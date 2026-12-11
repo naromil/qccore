@@ -66,8 +66,16 @@ public final class Building {
         /** Another building has a unit at {@code (cx, layer, cz)}. */
         boolean occupied(int cx, int layer, int cz);
 
-        /** The highest top plane ({@code 8 * (layer + 1)}) another building reaches over a column, or {@code MIN_VALUE}. */
+        /**
+         * The highest top plane ({@code 8 * (layer + 1)}) another building standing on the ground reaches over a
+         * column, or {@code MIN_VALUE}. A span over the column is not counted here: see {@link #spanned}.
+         */
         int top(int cx, int cz);
+
+        /** Another building's span (a column of it off its ground layer) has a unit at {@code (cx, layer, cz)}. */
+        default boolean spanned(int cx, int layer, int cz) {
+            return false;
+        }
     }
 
     /**
@@ -1439,7 +1447,9 @@ public final class Building {
                     if (base.containsKey(key(cx, cz))) {
                         continue;
                     }
-                    if (ctx.top(cx, cz) >= y) {
+                    // qckit roof_regions: a neighbour building as high as the plane, or a span with a
+                    // storey right over it (qckit spanned(c, Y // 8); a span only as high as the plane is not)
+                    if (ctx.top(cx, cz) >= y || ctx.spanned(cx, Math.floorDiv(y, 8), cz)) {
                         blocked.add(c);
                     }
                 }

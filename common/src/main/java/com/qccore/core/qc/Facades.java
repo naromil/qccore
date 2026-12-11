@@ -159,7 +159,9 @@ public final class Facades {
             if (mix != null && s != null) {
                 BlockPos p = pos(a, y, 0);
                 CRC32 crc = new CRC32();
-                crc.update(("(" + p.getX() + ", " + p.getY() + ", " + p.getZ() + ")").getBytes());
+                // hashed at qckit's coordinates (its storey 0 is this plan's layer 1, 8 blocks up), so a
+                // wall weathers in the same places as the same plan built by qckit (QcParityTest)
+                crc.update(("(" + p.getX() + ", " + (p.getY() - 8) + ", " + p.getZ() + ")").getBytes());
                 double h = (crc.getValue() % 10000) / 10000.0;
                 double acc = 0.0;
                 for (Map.Entry<String, Double> share : shares(mix).entrySet()) {
