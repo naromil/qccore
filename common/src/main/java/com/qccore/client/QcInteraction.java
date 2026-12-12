@@ -622,7 +622,7 @@ public final class QcInteraction {
 			}
 		}
 		for (QcPlan placed : placements) {
-			QcClientState.plan.merge(placed.withFreshBuildings(QcClientState.plan));
+			QcClientState.plan.merge(placed.withFreshBuildings(QcClientState.plan).withFreshStyles(QcClientState.plan));
 		}
 		int unset = 0;
 		for (BlockChoice style : QcClientState.plan.styles().values()) {

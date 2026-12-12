@@ -7,6 +7,7 @@ import com.qccore.core.UnitSide;
 import com.qccore.core.qc.BlockChoice;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -649,6 +650,48 @@ public final class QcPlan {
         for (Map.Entry<Cell, String> entry : unitBuildings.entrySet()) {
             out.unitBuildings.put(entry.getKey(), renamed.getOrDefault(entry.getValue(), entry.getValue()));
         }
+        return out;
+    }
+
+    /**
+     * A copy whose styles with blocks are renamed where {@code target} already has a style of that
+     * name with other blocks ({@code road_23} becomes {@code road_23_2}), its buildings, roads and decor
+     * following. Plan files keep their blocks, and qckit names styles the same way in every file (every
+     * one has a {@code road_23}), so a second plan file stamped into the plan would otherwise be built
+     * in the first one's blocks. The target's styles are never changed; an empty style (a template's)
+     * still shares the name and is filled once, in the block chooser.
+     */
+    public QcPlan withFreshStyles(QcPlan target) {
+        Map<String, String> renamed = new HashMap<>();
+        Set<String> taken = new HashSet<>(target.styles.keySet());
+        taken.addAll(styles.keySet());
+        for (Map.Entry<String, BlockChoice> entry : styles.entrySet()) {
+            BlockChoice theirs = target.styles.get(entry.getKey());
+            if (theirs == null || entry.getValue().isEmpty() || theirs.equals(entry.getValue())) {
+                continue;
+            }
+            String fresh = null;
+            for (int n = 2; fresh == null; n++) {
+                String candidate = entry.getKey() + "_" + n;
+                BlockChoice existing = target.styles.get(candidate);
+                if (existing != null && existing.equals(entry.getValue()) && !styles.containsKey(candidate)) {
+                    fresh = candidate; // stamped before: share the earlier copy
+                } else if (!taken.contains(candidate)) {
+                    fresh = candidate;
+                }
+            }
+            taken.add(fresh);
+            renamed.put(entry.getKey(), fresh);
+        }
+        if (renamed.isEmpty()) {
+            return copy();
+        }
+        QcPlan out = copy();
+        out.styles.clear();
+        styles.forEach((k, v) -> out.styles.put(renamed.getOrDefault(k, k), v.copy()));
+        out.buildings.values().forEach(spec -> spec.style = renamed.getOrDefault(spec.style, spec.style));
+        out.roads.replaceAll((cell, style) -> renamed.getOrDefault(style, style));
+        out.decorStyle = renamed.getOrDefault(decorStyle, decorStyle);
         return out;
     }
 

@@ -236,6 +236,37 @@ class DistrictTest {
     }
 
     @Test
+    void aSecondPlanFileKeepsItsOwnBlocksUnderASharedStyleName() {
+        // qckit names styles the same in every plan file (road_23 in all 45): a stamp must not
+        // build the second file in the first one's blocks, nor change the player's styles
+        QcPlan target = house("house", 1, 1, 1);
+        BlockChoice mine = target.styles().get("street").copy();
+        QcPlan file = house("house", 1, 1, 1);
+        file.styles().get("street").set("floor", "minecraft:red_sandstone");
+        file.styles().get("s").set("wall", "minecraft:bricks");
+
+        QcPlan stamped = file.withFreshBuildings(target).withFreshStyles(target);
+        target.merge(stamped);
+        assertEquals(mine, target.styles().get("street"), "the player's style is untouched");
+        assertEquals(file.styles().get("street"), target.styles().get("street_2"));
+        assertEquals(file.styles().get("s"), target.styles().get("s_2"));
+        String key = stamped.buildings().keySet().iterator().next();
+        assertEquals("s_2", target.buildings().get(key).style);
+        assertTrue(stamped.roads().values().stream().allMatch("street_2"::equals));
+
+        QcPlan again = file.withFreshBuildings(target).withFreshStyles(target);
+        assertEquals(Set.of("street_2", "s_2"), again.styles().keySet().stream()
+                .filter(k -> !k.equals("street") && !k.equals("s")).collect(java.util.stream.Collectors.toSet()),
+                "the same file stamped again shares its earlier copy");
+        assertTrue(again.roads().values().stream().allMatch("street_2"::equals));
+
+        QcPlan same = target.withFreshStyles(target);
+        assertEquals(target.styles().keySet(), same.styles().keySet(), "equal blocks share the name");
+        assertTrue(target.stripped().withFreshStyles(target).styles().containsKey("street"),
+                "a template's empty style still shares the name");
+    }
+
+    @Test
     void plansFromBeforeTheReworkLoadAsOneLegacyBuilding() {
         QcPlan old = new QcPlan();
         old.addUnit(new Cell(0, 1, 0), 3);
