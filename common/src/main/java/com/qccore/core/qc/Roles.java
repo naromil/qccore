@@ -48,6 +48,8 @@ public final class Roles {
                 Role.required("quoin", "the outward pier mass (dense, 2x2 and thick piers)").fallsBackTo("frame"),
                 Role.required("crown", "the stepped head of a thick column").fallsBackTo("quoin"),
                 Role.optional("finial", "a light two above the roof on each crown (end_rod, lantern)").hint("light"),
+                Role.optional("column_base", "thick piers: a plinth course where each column starts"),
+                Role.optional("column_cap", "thick piers: stairs stepping a column's outer layer back where it ends").hint("stairs"),
                 Role.required("accent", "facade pieces: jambs, keystones, mullions, timber").fallsBackTo("quoin"),
                 Role.required("trim", "facade pieces: hoods, arch shoulders, canopies").fallsBackTo("row|coping").hint("stairs"),
                 Role.optional("shutter", "open shutters beside framed windows").hint("trapdoor"),

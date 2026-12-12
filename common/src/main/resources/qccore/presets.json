@@ -5,6 +5,8 @@
    "kind": "building",
    "source": "qc_alpine_village.py CHALET",
    "blocks": {
+    "column_cap": "minecraft:dark_oak_stairs",
+    "column_base": "minecraft:mossy_cobblestone",
     "frame": "minecraft:stripped_spruce_log",
     "beam": "minecraft:stripped_spruce_log",
     "quoin": "minecraft:stripped_spruce_log",
@@ -40,6 +42,8 @@
    "kind": "building",
    "source": "qc_alpine_village.py PLASTER",
    "blocks": {
+    "column_cap": "minecraft:dark_oak_stairs",
+    "column_base": "minecraft:mossy_cobblestone",
     "frame": "minecraft:stripped_spruce_log",
     "beam": "minecraft:stripped_spruce_log",
     "quoin": "minecraft:stripped_spruce_log",
@@ -75,6 +79,8 @@
    "kind": "building",
    "source": "qc_alpine_village.py CHURCH",
    "blocks": {
+    "column_cap": "minecraft:dark_oak_stairs",
+    "column_base": "minecraft:mossy_cobblestone",
     "frame": "minecraft:stripped_spruce_log",
     "beam": "minecraft:stripped_spruce_log",
     "quoin": "minecraft:stripped_spruce_log",
@@ -138,6 +144,8 @@
    "kind": "building",
    "source": "qc_aquarium.py HALL",
    "blocks": {
+    "column_cap": "minecraft:prismarine_brick_stairs",
+    "column_base": "minecraft:prismarine_bricks",
     "frame": "minecraft:dark_prismarine",
     "beam": "minecraft:dark_prismarine",
     "quoin": "minecraft:dark_prismarine",
@@ -520,6 +528,8 @@
    "kind": "building",
    "source": "qc_brewery.py BREW",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:polished_granite",
     "frame": "minecraft:stone_bricks",
     "beam": "minecraft:stone_bricks",
     "quoin": "minecraft:stone_bricks",
@@ -743,6 +753,8 @@
    "kind": "building",
    "source": "qc_brickworks.py HOUSE",
    "blocks": {
+    "column_cap": "minecraft:spruce_stairs",
+    "column_base": "minecraft:bricks",
     "frame": "minecraft:stripped_spruce_log",
     "beam": "minecraft:spruce_log",
     "floor": "minecraft:spruce_planks",
@@ -770,6 +782,8 @@
    "kind": "building",
    "source": "qc_brickworks.py MARKET",
    "blocks": {
+    "column_cap": "minecraft:dark_oak_stairs",
+    "column_base": "minecraft:mud_bricks",
     "frame": "minecraft:stripped_dark_oak_log",
     "beam": "minecraft:dark_oak_log",
     "floor": "minecraft:dark_oak_planks",
@@ -797,6 +811,7 @@
    "kind": "building",
    "source": "qc_brickworks.py TOWER",
    "blocks": {
+    "column_cap": "minecraft:granite_stairs",
     "frame": "minecraft:stripped_spruce_log",
     "beam": "minecraft:spruce_log",
     "floor": "minecraft:spruce_planks",
@@ -825,6 +840,8 @@
    "kind": "building",
    "source": "qc_brickworks.py ACADEMY",
    "blocks": {
+    "column_cap": "minecraft:brick_stairs",
+    "column_base": "minecraft:polished_granite",
     "frame": "minecraft:stripped_birch_log",
     "beam": "minecraft:birch_log",
     "floor": "minecraft:birch_planks",
@@ -854,6 +871,8 @@
    "kind": "building",
    "source": "qc_brickworks.py WORKSHOP",
    "blocks": {
+    "column_cap": "minecraft:birch_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:stripped_birch_log",
     "beam": "minecraft:stripped_birch_log",
     "floor": "minecraft:smooth_stone",
@@ -907,6 +926,8 @@
    "kind": "building",
    "source": "qc_canal_harbour.py HOUSE",
    "blocks": {
+    "column_cap": "minecraft:spruce_stairs",
+    "column_base": "minecraft:stone_bricks",
     "frame": "minecraft:stripped_spruce_log",
     "beam": "minecraft:spruce_log",
     "floor": "minecraft:spruce_planks",
@@ -939,6 +960,8 @@
    "kind": "building",
    "source": "qc_canal_harbour.py MARKET",
    "blocks": {
+    "column_cap": "minecraft:birch_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:stripped_birch_log",
     "beam": "minecraft:birch_log",
     "floor": "minecraft:polished_diorite",
@@ -971,6 +994,7 @@
    "kind": "building",
    "source": "qc_canal_harbour.py TOWER",
    "blocks": {
+    "column_cap": "minecraft:polished_deepslate_stairs",
     "frame": "minecraft:stripped_spruce_log",
     "beam": "minecraft:spruce_log",
     "floor": "minecraft:spruce_planks",
@@ -1005,6 +1029,8 @@
    "kind": "building",
    "source": "qc_canal_harbour.py MERCHANT",
    "blocks": {
+    "column_cap": "minecraft:spruce_stairs",
+    "column_base": "minecraft:stone_bricks",
     "frame": "minecraft:stripped_spruce_log",
     "beam": "minecraft:spruce_log",
     "floor": "minecraft:spruce_planks",
@@ -1037,6 +1063,8 @@
    "kind": "building",
    "source": "qc_canal_harbour.py WAREHOUSE",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:stripped_spruce_log",
     "beam": "minecraft:spruce_log",
     "floor": "minecraft:spruce_planks",
@@ -1132,10 +1160,52 @@
    "template": "house"
   },
   {
+   "name": "castle_wall_2",
+   "kind": "building",
+   "source": "qc_castle.py WALL",
+   "blocks": {
+    "column_cap": "minecraft:polished_blackstone_stairs",
+    "column_base": "minecraft:polished_deepslate",
+    "frame": "minecraft:polished_blackstone",
+    "beam": "minecraft:polished_blackstone",
+    "quoin": "minecraft:polished_blackstone",
+    "floor": "minecraft:dark_oak_planks",
+    "wall": "minecraft:deepslate_bricks",
+    "wall_mix": "minecraft:cracked_deepslate_bricks=0.2",
+    "glass": "minecraft:glass",
+    "row": "minecraft:deepslate_brick_stairs",
+    "coping": "minecraft:deepslate_brick_stairs",
+    "roof": "minecraft:deepslate_tile_stairs",
+    "roof_slab": "minecraft:deepslate_tile_slab",
+    "roof_full": "minecraft:deepslate_tiles",
+    "sill": "minecraft:deepslate_brick_slab",
+    "capital": "minecraft:gilded_blackstone",
+    "light": "minecraft:lantern",
+    "hang": "minecraft:lantern",
+    "door": "minecraft:dark_oak_door",
+    "parapet": "minecraft:deepslate_brick_wall",
+    "flight": "minecraft:deepslate_brick_stairs",
+    "bed": "minecraft:moss_block",
+    "plant": "minecraft:fern",
+    "deck": "minecraft:deepslate_bricks",
+    "finial": "minecraft:lantern",
+    "crown": "minecraft:gilded_blackstone",
+    "accent": "minecraft:gilded_blackstone",
+    "trim": "minecraft:polished_blackstone_stairs",
+    "rail": "minecraft:dark_oak_fence",
+    "balcony": "minecraft:deepslate_brick_slab",
+    "shutter": "minecraft:dark_oak_trapdoor",
+    "gable": "minecraft:deepslate_bricks"
+   },
+   "template": "tower"
+  },
+  {
    "name": "castle_cap",
    "kind": "building",
    "source": "qc_castle.py CAP",
    "blocks": {
+    "column_cap": "minecraft:polished_blackstone_stairs",
+    "column_base": "minecraft:polished_deepslate",
     "frame": "minecraft:polished_blackstone",
     "beam": "minecraft:polished_blackstone",
     "quoin": "minecraft:polished_blackstone",
@@ -1403,6 +1473,8 @@
    "kind": "building",
    "source": "qc_cathedral_close.py CATHEDRAL",
    "blocks": {
+    "column_cap": "minecraft:polished_andesite_stairs",
+    "column_base": "minecraft:andesite",
     "frame": "minecraft:polished_andesite",
     "beam": "minecraft:polished_andesite",
     "quoin": "minecraft:polished_andesite",
@@ -1433,6 +1505,8 @@
    "kind": "building",
    "source": "qc_cathedral_close.py CANONS",
    "blocks": {
+    "column_cap": "minecraft:dark_oak_stairs",
+    "column_base": "minecraft:andesite",
     "frame": "minecraft:dark_oak_log",
     "beam": "minecraft:dark_oak_log",
     "quoin": "minecraft:polished_andesite",
@@ -1465,6 +1539,8 @@
    "kind": "building",
    "source": "qc_cathedral_close.py PALACE",
    "blocks": {
+    "column_cap": "minecraft:polished_andesite_stairs",
+    "column_base": "minecraft:andesite",
     "frame": "minecraft:polished_andesite",
     "beam": "minecraft:polished_andesite",
     "quoin": "minecraft:polished_andesite",
@@ -1525,6 +1601,8 @@
    "kind": "building",
    "source": "qc_cherry_gardens.py TEA_HOUSE",
    "blocks": {
+    "column_cap": "minecraft:cherry_stairs",
+    "column_base": "minecraft:polished_blackstone_bricks",
     "frame": "minecraft:stripped_cherry_log",
     "beam": "minecraft:cherry_log",
     "floor": "minecraft:cherry_planks",
@@ -1589,6 +1667,8 @@
    "kind": "building",
    "source": "qc_cherry_gardens.py ACADEMY",
    "blocks": {
+    "column_cap": "minecraft:cherry_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:stripped_cherry_log",
     "beam": "minecraft:cherry_log",
     "floor": "minecraft:cherry_planks",
@@ -1650,6 +1730,8 @@
    "kind": "building",
    "source": "qc_civic_centre.py HALL",
    "blocks": {
+    "column_cap": "minecraft:quartz_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:quartz_pillar",
     "beam": "minecraft:quartz_pillar",
     "quoin": "minecraft:smooth_quartz",
@@ -1682,6 +1764,7 @@
    "kind": "building",
    "source": "qc_civic_centre.py TOWER",
    "blocks": {
+    "column_cap": "minecraft:polished_blackstone_stairs",
     "frame": "minecraft:quartz_pillar",
     "beam": "minecraft:quartz_pillar",
     "quoin": "minecraft:polished_blackstone",
@@ -1714,6 +1797,8 @@
    "kind": "building",
    "source": "qc_civic_centre.py OBELISK",
    "blocks": {
+    "column_cap": "minecraft:polished_blackstone_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:quartz_pillar",
     "beam": "minecraft:quartz_pillar",
     "quoin": "minecraft:polished_blackstone",
@@ -1931,6 +2016,8 @@
    "kind": "building",
    "source": "qc_coaching_inn.py TOWER",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:stone_bricks",
     "beam": "minecraft:stone_bricks",
     "quoin": "minecraft:stone_bricks",
@@ -2031,6 +2118,8 @@
    "kind": "building",
    "source": "qc_college_quads.py STONE",
    "blocks": {
+    "column_cap": "minecraft:smooth_sandstone_stairs",
+    "column_base": "minecraft:stone_bricks",
     "frame": "minecraft:cut_sandstone",
     "beam": "minecraft:cut_sandstone",
     "quoin": "minecraft:cut_sandstone",
@@ -2063,6 +2152,8 @@
    "kind": "building",
    "source": "qc_college_quads.py CHAPEL",
    "blocks": {
+    "column_cap": "minecraft:smooth_sandstone_stairs",
+    "column_base": "minecraft:stone_bricks",
     "frame": "minecraft:cut_sandstone",
     "beam": "minecraft:cut_sandstone",
     "quoin": "minecraft:cut_sandstone",
@@ -2094,6 +2185,8 @@
    "kind": "building",
    "source": "qc_college_quads.py LIBRARY",
    "blocks": {
+    "column_cap": "minecraft:smooth_sandstone_stairs",
+    "column_base": "minecraft:stone_bricks",
     "frame": "minecraft:cut_sandstone",
     "beam": "minecraft:cut_sandstone",
     "quoin": "minecraft:polished_diorite",
@@ -2180,6 +2273,8 @@
    "kind": "building",
    "source": "qc_copper_helix.py A:tower",
    "blocks": {
+    "column_cap": "minecraft:waxed_cut_copper_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:waxed_copper_block",
     "floor": "minecraft:smooth_stone",
     "wall": "minecraft:waxed_cut_copper",
@@ -2208,6 +2303,8 @@
    "kind": "building",
    "source": "qc_copper_helix.py D:tower",
    "blocks": {
+    "column_cap": "minecraft:waxed_exposed_cut_copper_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:waxed_exposed_copper",
     "floor": "minecraft:smooth_stone",
     "wall": "minecraft:waxed_exposed_cut_copper",
@@ -2236,6 +2333,8 @@
    "kind": "building",
    "source": "qc_copper_helix.py G:tower",
    "blocks": {
+    "column_cap": "minecraft:waxed_weathered_cut_copper_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:waxed_weathered_copper",
     "floor": "minecraft:smooth_stone",
     "wall": "minecraft:waxed_weathered_cut_copper",
@@ -2264,6 +2363,8 @@
    "kind": "building",
    "source": "qc_copper_helix.py J:tower",
    "blocks": {
+    "column_cap": "minecraft:waxed_oxidized_cut_copper_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:waxed_oxidized_copper",
     "floor": "minecraft:smooth_stone",
     "wall": "minecraft:waxed_oxidized_cut_copper",
@@ -2292,6 +2393,7 @@
    "kind": "building",
    "source": "qc_copper_helix.py PAVILION",
    "blocks": {
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:waxed_oxidized_copper",
     "floor": "minecraft:smooth_stone",
     "wall": "minecraft:smooth_quartz",
@@ -2428,6 +2530,8 @@
    "kind": "building",
    "source": "qc_deepslate_foundry.py CASTING",
    "blocks": {
+    "column_cap": "minecraft:deepslate_brick_stairs",
+    "column_base": "minecraft:polished_blackstone",
     "frame": "minecraft:stripped_dark_oak_log",
     "beam": "minecraft:dark_oak_log",
     "floor": "minecraft:smooth_stone",
@@ -2456,6 +2560,8 @@
    "kind": "building",
    "source": "qc_deepslate_foundry.py PATTERN",
    "blocks": {
+    "column_cap": "minecraft:deepslate_brick_stairs",
+    "column_base": "minecraft:polished_blackstone",
     "frame": "minecraft:stripped_dark_oak_log",
     "beam": "minecraft:dark_oak_log",
     "floor": "minecraft:smooth_stone",
@@ -2485,6 +2591,7 @@
    "kind": "building",
    "source": "qc_deepslate_foundry.py CHIMNEY",
    "blocks": {
+    "column_cap": "minecraft:polished_blackstone_brick_stairs",
     "frame": "minecraft:stripped_dark_oak_log",
     "beam": "minecraft:dark_oak_log",
     "floor": "minecraft:dark_oak_planks",
@@ -2518,6 +2625,8 @@
    "kind": "building",
    "source": "qc_deepslate_foundry.py FORGE",
    "blocks": {
+    "column_cap": "minecraft:cobbled_deepslate_stairs",
+    "column_base": "minecraft:polished_deepslate",
     "frame": "minecraft:stripped_dark_oak_log",
     "beam": "minecraft:dark_oak_log",
     "floor": "minecraft:smooth_stone",
@@ -2546,6 +2655,8 @@
    "kind": "building",
    "source": "qc_deepslate_foundry.py HOUSES",
    "blocks": {
+    "column_cap": "minecraft:spruce_stairs",
+    "column_base": "minecraft:deepslate_bricks",
     "frame": "minecraft:stripped_spruce_log",
     "beam": "minecraft:spruce_log",
     "floor": "minecraft:spruce_planks",
@@ -2702,6 +2813,8 @@
    "kind": "building",
    "source": "qc_dry_dock.py CHIMNEY",
    "blocks": {
+    "column_cap": "minecraft:brick_stairs",
+    "column_base": "minecraft:polished_deepslate",
     "frame": "minecraft:deepslate_bricks",
     "beam": "minecraft:deepslate_bricks",
     "quoin": "minecraft:deepslate_bricks",
@@ -2974,6 +3087,8 @@
    "kind": "building",
    "source": "qc_gasworks.py CHIMNEY",
    "blocks": {
+    "column_cap": "minecraft:polished_blackstone_brick_stairs",
+    "column_base": "minecraft:polished_blackstone",
     "frame": "minecraft:polished_blackstone",
     "beam": "minecraft:polished_blackstone",
     "quoin": "minecraft:polished_blackstone",
@@ -3108,6 +3223,8 @@
    "kind": "building",
    "source": "qc_gatehouse.py WALL",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:cobblestone",
     "frame": "minecraft:polished_deepslate",
     "beam": "minecraft:polished_deepslate",
     "quoin": "minecraft:stone_bricks",
@@ -3143,6 +3260,8 @@
    "kind": "building",
    "source": "qc_gatehouse.py GATE",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:cobblestone",
     "frame": "minecraft:polished_deepslate",
     "beam": "minecraft:polished_deepslate",
     "quoin": "minecraft:chiseled_stone_bricks",
@@ -3214,6 +3333,8 @@
    "kind": "building",
    "source": "qc_gatehouse.py TOLL",
    "blocks": {
+    "column_cap": "minecraft:polished_deepslate_stairs",
+    "column_base": "minecraft:cobblestone",
     "frame": "minecraft:polished_deepslate",
     "beam": "minecraft:polished_deepslate",
     "quoin": "minecraft:polished_deepslate",
@@ -3430,6 +3551,8 @@
    "kind": "building",
    "source": "qc_glass_arcade.py TOWER",
    "blocks": {
+    "column_cap": "minecraft:sandstone_stairs",
+    "column_base": "minecraft:polished_blackstone",
     "frame": "minecraft:polished_blackstone",
     "beam": "minecraft:polished_blackstone",
     "quoin": "minecraft:polished_blackstone",
@@ -3529,6 +3652,8 @@
    "kind": "building",
    "source": "qc_granary.py GRANARY",
    "blocks": {
+    "column_cap": "minecraft:spruce_stairs",
+    "column_base": "minecraft:cobblestone",
     "frame": "minecraft:spruce_log",
     "beam": "minecraft:spruce_log",
     "quoin": "minecraft:spruce_log",
@@ -3565,6 +3690,8 @@
    "kind": "building",
    "source": "qc_granary.py SILO",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:cobblestone",
     "frame": "minecraft:stone_bricks",
     "beam": "minecraft:stone_bricks",
     "quoin": "minecraft:stone_bricks",
@@ -3805,6 +3932,8 @@
    "kind": "building",
    "source": "qc_hanging_gardens.py GATE",
    "blocks": {
+    "column_cap": "minecraft:smooth_sandstone_stairs",
+    "column_base": "minecraft:cut_sandstone",
     "frame": "minecraft:cut_sandstone",
     "beam": "minecraft:cut_sandstone",
     "quoin": "minecraft:cut_sandstone",
@@ -3927,6 +4056,40 @@
    "kind": "building",
    "source": "qc_mudbrick_arena.py MUD",
    "blocks": {
+    "column_cap": "minecraft:smooth_sandstone_stairs",
+    "column_base": "minecraft:polished_granite",
+    "frame": "minecraft:smooth_sandstone",
+    "beam": "minecraft:smooth_sandstone",
+    "quoin": "minecraft:smooth_sandstone",
+    "floor": "minecraft:smooth_sandstone",
+    "deck": "minecraft:packed_mud",
+    "wall": "minecraft:mud_bricks",
+    "glass": "minecraft:glass",
+    "row": "minecraft:mud_brick_stairs",
+    "coping": "minecraft:mud_brick_stairs",
+    "roof": "minecraft:mud_brick_stairs",
+    "roof_slab": "minecraft:mud_brick_slab",
+    "roof_full": "minecraft:mud_bricks",
+    "sill": "minecraft:mud_brick_slab",
+    "capital": "minecraft:chiseled_sandstone",
+    "light": "minecraft:glowstone",
+    "hang": "minecraft:lantern",
+    "door": "minecraft:acacia_door",
+    "parapet": "minecraft:mud_brick_wall",
+    "flight": "minecraft:mud_brick_stairs",
+    "bed": "minecraft:moss_block",
+    "plant": "minecraft:azalea",
+    "finial": "minecraft:lantern",
+    "accent": "minecraft:smooth_sandstone",
+    "trim": "minecraft:smooth_sandstone_stairs"
+   },
+   "template": "house"
+  },
+  {
+   "name": "mudbrick_arena_mud_2",
+   "kind": "building",
+   "source": "qc_mudbrick_arena.py MUD",
+   "blocks": {
     "frame": "minecraft:smooth_sandstone",
     "beam": "minecraft:smooth_sandstone",
     "quoin": "minecraft:smooth_sandstone",
@@ -3959,6 +4122,8 @@
    "kind": "building",
    "source": "qc_mudbrick_arena.py COLUMN",
    "blocks": {
+    "column_cap": "minecraft:smooth_sandstone_stairs",
+    "column_base": "minecraft:polished_granite",
     "frame": "minecraft:smooth_sandstone",
     "beam": "minecraft:smooth_sandstone",
     "quoin": "minecraft:smooth_sandstone",
@@ -4019,6 +4184,8 @@
    "kind": "building",
    "source": "qc_museum.py MUSEUM",
    "blocks": {
+    "column_cap": "minecraft:smooth_sandstone_stairs",
+    "column_base": "minecraft:cut_sandstone",
     "frame": "minecraft:cut_sandstone",
     "beam": "minecraft:cut_sandstone",
     "quoin": "minecraft:cyan_terracotta",
@@ -4164,6 +4331,8 @@
    "kind": "building",
    "source": "qc_naval_dockyard.py TOWER",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:polished_andesite",
     "beam": "minecraft:polished_andesite",
     "quoin": "minecraft:polished_andesite",
@@ -4304,6 +4473,8 @@
    "kind": "building",
    "source": "qc_opera_house.py STONE",
    "blocks": {
+    "column_cap": "minecraft:smooth_sandstone_stairs",
+    "column_base": "minecraft:cut_red_sandstone",
     "frame": "minecraft:polished_granite",
     "beam": "minecraft:cut_sandstone",
     "quoin": "minecraft:polished_granite",
@@ -4372,6 +4543,8 @@
    "kind": "building",
    "source": "qc_opera_house.py FOYERS",
    "blocks": {
+    "column_cap": "minecraft:smooth_sandstone_stairs",
+    "column_base": "minecraft:cut_red_sandstone",
     "frame": "minecraft:polished_granite",
     "beam": "minecraft:cut_sandstone",
     "quoin": "minecraft:polished_granite",
@@ -4485,6 +4658,8 @@
    "kind": "building",
    "source": "qc_planetarium.py DOME",
    "blocks": {
+    "column_cap": "minecraft:smooth_quartz_stairs",
+    "column_base": "minecraft:quartz_bricks",
     "frame": "minecraft:smooth_quartz",
     "beam": "minecraft:smooth_quartz",
     "quoin": "minecraft:quartz_pillar",
@@ -4519,6 +4694,8 @@
    "kind": "building",
    "source": "qc_planetarium.py WING",
    "blocks": {
+    "column_cap": "minecraft:smooth_quartz_stairs",
+    "column_base": "minecraft:polished_diorite",
     "frame": "minecraft:smooth_quartz",
     "beam": "minecraft:smooth_quartz",
     "quoin": "minecraft:quartz_pillar",
@@ -4553,6 +4730,8 @@
    "kind": "building",
    "source": "qc_planetarium.py TOWER",
    "blocks": {
+    "column_cap": "minecraft:smooth_quartz_stairs",
+    "column_base": "minecraft:quartz_bricks",
     "frame": "minecraft:smooth_quartz",
     "beam": "minecraft:smooth_quartz",
     "quoin": "minecraft:quartz_pillar",
@@ -4665,6 +4844,8 @@
    "kind": "building",
    "source": "qc_power_station.py HALL",
    "blocks": {
+    "column_cap": "minecraft:brick_stairs",
+    "column_base": "minecraft:stone_bricks",
     "frame": "minecraft:stone_bricks",
     "beam": "minecraft:stone_bricks",
     "quoin": "minecraft:bricks",
@@ -4700,6 +4881,8 @@
    "kind": "building",
    "source": "qc_power_station.py CHIMNEY",
    "blocks": {
+    "column_cap": "minecraft:smooth_quartz_stairs",
+    "column_base": "minecraft:stone_bricks",
     "frame": "minecraft:smooth_quartz",
     "beam": "minecraft:smooth_quartz",
     "quoin": "minecraft:smooth_quartz",
@@ -4736,6 +4919,8 @@
    "kind": "building",
    "source": "qc_power_station.py SWITCH",
    "blocks": {
+    "column_cap": "minecraft:andesite_stairs",
+    "column_base": "minecraft:stone",
     "frame": "minecraft:stone_bricks",
     "beam": "minecraft:stone_bricks",
     "quoin": "minecraft:andesite",
@@ -4869,6 +5054,8 @@
    "kind": "building",
    "source": "qc_rail_terminus.py BRICK",
    "blocks": {
+    "column_cap": "minecraft:polished_diorite_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:polished_blackstone",
     "beam": "minecraft:polished_blackstone",
     "quoin": "minecraft:polished_diorite",
@@ -4902,6 +5089,8 @@
    "kind": "building",
    "source": "qc_rail_terminus.py SHED",
    "blocks": {
+    "column_cap": "minecraft:polished_blackstone_stairs",
+    "column_base": "minecraft:polished_blackstone",
     "frame": "minecraft:polished_blackstone",
     "beam": "minecraft:polished_blackstone",
     "quoin": "minecraft:polished_blackstone",
@@ -4934,6 +5123,8 @@
    "kind": "building",
    "source": "qc_rail_terminus.py HOTEL",
    "blocks": {
+    "column_cap": "minecraft:polished_diorite_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:polished_blackstone",
     "beam": "minecraft:polished_blackstone",
     "quoin": "minecraft:polished_diorite",
@@ -4967,6 +5158,8 @@
    "kind": "building",
    "source": "qc_rail_terminus.py GOODS",
    "blocks": {
+    "column_cap": "minecraft:polished_blackstone_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:polished_blackstone",
     "beam": "minecraft:polished_blackstone",
     "quoin": "minecraft:polished_blackstone",
@@ -5030,6 +5223,39 @@
    "template": "cottage"
   },
   {
+   "name": "rail_terminus_brick_2",
+   "kind": "building",
+   "source": "qc_rail_terminus.py BRICK",
+   "blocks": {
+    "frame": "minecraft:polished_blackstone",
+    "beam": "minecraft:polished_blackstone",
+    "quoin": "minecraft:polished_diorite",
+    "floor": "minecraft:polished_andesite",
+    "wall": "minecraft:bricks",
+    "glass": "minecraft:glass",
+    "row": "minecraft:polished_diorite_stairs",
+    "coping": "minecraft:polished_diorite_stairs",
+    "roof": "minecraft:waxed_oxidized_cut_copper_stairs",
+    "roof_slab": "minecraft:waxed_oxidized_cut_copper_slab",
+    "roof_full": "minecraft:waxed_oxidized_cut_copper",
+    "sill": "minecraft:polished_diorite_slab",
+    "capital": "minecraft:chiseled_stone_bricks",
+    "light": "minecraft:sea_lantern",
+    "hang": "minecraft:lantern",
+    "door": "minecraft:dark_oak_door",
+    "parapet": "minecraft:diorite_wall",
+    "flight": "minecraft:dark_oak_stairs",
+    "bed": "minecraft:moss_block",
+    "plant": "minecraft:azalea",
+    "finial": "minecraft:lantern",
+    "accent": "minecraft:polished_diorite",
+    "trim": "minecraft:polished_diorite_stairs",
+    "rail": "minecraft:diorite_wall",
+    "balcony": "minecraft:polished_diorite_slab"
+   },
+   "template": "tower"
+  },
+  {
    "name": "rail_terminus_street",
    "kind": "road",
    "source": "qc_rail_terminus.py STREET",
@@ -5090,6 +5316,8 @@
    "kind": "building",
    "source": "qc_royal_palace.py PALACE",
    "blocks": {
+    "column_cap": "minecraft:smooth_quartz_stairs",
+    "column_base": "minecraft:quartz_bricks",
     "frame": "minecraft:smooth_quartz",
     "beam": "minecraft:smooth_quartz",
     "quoin": "minecraft:smooth_quartz",
@@ -5319,6 +5547,8 @@
    "kind": "building",
    "source": "qc_sandstone_bazaar.py CARAVANSERAI",
    "blocks": {
+    "column_cap": "minecraft:sandstone_stairs",
+    "column_base": "minecraft:cut_red_sandstone",
     "frame": "minecraft:stripped_acacia_log",
     "beam": "minecraft:acacia_log",
     "floor": "minecraft:smooth_sandstone",
@@ -5349,6 +5579,8 @@
    "kind": "building",
    "source": "qc_sandstone_bazaar.py ZIGGURAT",
    "blocks": {
+    "column_cap": "minecraft:red_sandstone_stairs",
+    "column_base": "minecraft:cut_red_sandstone",
     "frame": "minecraft:stripped_acacia_log",
     "beam": "minecraft:acacia_log",
     "floor": "minecraft:acacia_planks",
@@ -5378,6 +5610,7 @@
    "kind": "building",
    "source": "qc_sandstone_bazaar.py MINARET",
    "blocks": {
+    "column_cap": "minecraft:red_sandstone_stairs",
     "frame": "minecraft:stripped_acacia_log",
     "beam": "minecraft:acacia_log",
     "floor": "minecraft:acacia_planks",
@@ -5408,6 +5641,8 @@
    "kind": "building",
    "source": "qc_sandstone_bazaar.py HOUSE",
    "blocks": {
+    "column_cap": "minecraft:acacia_stairs",
+    "column_base": "minecraft:cut_red_sandstone",
     "frame": "minecraft:stripped_acacia_log",
     "beam": "minecraft:acacia_log",
     "floor": "minecraft:acacia_planks",
@@ -5436,6 +5671,8 @@
    "kind": "building",
    "source": "qc_sandstone_bazaar.py BAZAAR",
    "blocks": {
+    "column_cap": "minecraft:sandstone_stairs",
+    "column_base": "minecraft:cut_sandstone",
     "frame": "minecraft:stripped_acacia_log",
     "beam": "minecraft:acacia_log",
     "floor": "minecraft:acacia_planks",
@@ -5493,6 +5730,8 @@
    "kind": "building",
    "source": "qc_sea_fort.py WALL",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:cobblestone",
     "frame": "minecraft:polished_andesite",
     "beam": "minecraft:polished_andesite",
     "quoin": "minecraft:stone_bricks",
@@ -5528,6 +5767,8 @@
    "kind": "building",
    "source": "qc_sea_fort.py BASTION",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:cobblestone",
     "frame": "minecraft:polished_andesite",
     "beam": "minecraft:polished_andesite",
     "quoin": "minecraft:chiseled_stone_bricks",
@@ -5564,6 +5805,8 @@
    "kind": "building",
    "source": "qc_sea_fort.py KEEP",
    "blocks": {
+    "column_cap": "minecraft:polished_deepslate_stairs",
+    "column_base": "minecraft:cobbled_deepslate",
     "frame": "minecraft:polished_blackstone",
     "beam": "minecraft:polished_blackstone",
     "quoin": "minecraft:polished_deepslate",
@@ -5892,6 +6135,8 @@
    "kind": "building",
    "source": "qc_steelworks.py WATER",
    "blocks": {
+    "column_cap": "minecraft:brick_stairs",
+    "column_base": "minecraft:polished_deepslate",
     "frame": "minecraft:polished_deepslate",
     "beam": "minecraft:polished_deepslate",
     "quoin": "minecraft:polished_deepslate",
@@ -5957,6 +6202,8 @@
    "kind": "building",
    "source": "qc_stone_bridge.py BRIDGE",
    "blocks": {
+    "column_cap": "minecraft:deepslate_tile_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:polished_deepslate",
     "beam": "minecraft:polished_deepslate",
     "quoin": "minecraft:polished_deepslate",
@@ -6034,6 +6281,8 @@
    "kind": "building",
    "source": "qc_town_hall.py HALL",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:stone_bricks",
     "frame": "minecraft:stone_bricks",
     "beam": "minecraft:stone_bricks",
     "quoin": "minecraft:chiseled_stone_bricks",
@@ -6068,6 +6317,8 @@
    "kind": "building",
    "source": "qc_town_hall.py ARCHIVE",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:stone_bricks",
     "frame": "minecraft:stone_bricks",
     "beam": "minecraft:stone_bricks",
     "quoin": "minecraft:chiseled_stone_bricks",
@@ -6102,6 +6353,8 @@
    "kind": "building",
    "source": "qc_town_hall.py COURTS",
    "blocks": {
+    "column_cap": "minecraft:andesite_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:stone_bricks",
     "beam": "minecraft:stone_bricks",
     "quoin": "minecraft:polished_andesite",
@@ -6215,6 +6468,8 @@
    "kind": "building",
    "source": "qc_tram_depot.py SHED",
    "blocks": {
+    "column_cap": "minecraft:polished_deepslate_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:polished_deepslate",
     "beam": "minecraft:polished_deepslate",
     "quoin": "minecraft:polished_deepslate",
@@ -6248,6 +6503,8 @@
    "kind": "building",
    "source": "qc_tram_depot.py OFFICE",
    "blocks": {
+    "column_cap": "minecraft:stone_brick_stairs",
+    "column_base": "minecraft:polished_andesite",
     "frame": "minecraft:polished_deepslate",
     "beam": "minecraft:polished_deepslate",
     "quoin": "minecraft:polished_deepslate",
@@ -6519,6 +6776,8 @@
    "kind": "building",
    "source": "qc_watermill.py MILL",
    "blocks": {
+    "column_cap": "minecraft:oak_stairs",
+    "column_base": "minecraft:mossy_cobblestone",
     "frame": "minecraft:stripped_oak_log",
     "beam": "minecraft:oak_log",
     "quoin": "minecraft:stripped_oak_log",
@@ -6554,6 +6813,8 @@
    "kind": "building",
    "source": "qc_watermill.py HOUSE",
    "blocks": {
+    "column_cap": "minecraft:dark_oak_stairs",
+    "column_base": "minecraft:cobblestone",
     "frame": "minecraft:stripped_dark_oak_log",
     "beam": "minecraft:dark_oak_log",
     "quoin": "minecraft:stripped_dark_oak_log",
@@ -6671,6 +6932,41 @@
     "shutter": "minecraft:spruce_trapdoor"
    },
    "template": "house"
+  },
+  {
+   "name": "white_citadel_stone_2",
+   "kind": "building",
+   "source": "qc_white_citadel.py STONE",
+   "blocks": {
+    "column_cap": "minecraft:polished_diorite_stairs",
+    "column_base": "minecraft:tuff",
+    "frame": "minecraft:tuff",
+    "beam": "minecraft:tuff",
+    "quoin": "minecraft:tuff",
+    "floor": "minecraft:spruce_planks",
+    "deck": "minecraft:polished_diorite",
+    "wall": "minecraft:calcite",
+    "glass": "minecraft:glass",
+    "row": "minecraft:polished_diorite_stairs",
+    "coping": "minecraft:polished_diorite_stairs",
+    "roof": "minecraft:prismarine_brick_stairs",
+    "roof_slab": "minecraft:prismarine_brick_slab",
+    "roof_full": "minecraft:prismarine_bricks",
+    "sill": "minecraft:polished_diorite_slab",
+    "capital": "minecraft:tuff",
+    "light": "minecraft:sea_lantern",
+    "hang": "minecraft:lantern",
+    "door": "minecraft:spruce_door",
+    "parapet": "minecraft:diorite_wall",
+    "flight": "minecraft:spruce_stairs",
+    "bed": "minecraft:moss_block",
+    "plant": "minecraft:azalea",
+    "finial": "minecraft:lantern",
+    "accent": "minecraft:tuff",
+    "trim": "minecraft:polished_diorite_stairs",
+    "shutter": "minecraft:spruce_trapdoor"
+   },
+   "template": "tower"
   },
   {
    "name": "white_citadel_road",

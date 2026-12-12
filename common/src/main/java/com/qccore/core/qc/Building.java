@@ -143,6 +143,10 @@ public final class Building {
     /** Facade or piece name → the (unit, side) faces it drew that are not blind, for {@link #facadeVariety}. */
     private final Map<String, Set<Door>> facadeSeen = new LinkedHashMap<>();
     private final List<Object[]> thickTops = new ArrayList<>();
+    /** qckit's {@code thick_runs}: {x, z, y0, y1, kind info} of each unbroken column run, bottom-up per column. */
+    private final List<Object[]> thickRuns = new ArrayList<>();
+    /** qckit's {@code crowned}: (x, z, y) of the run tops {@link #crown} carried on up. */
+    private final Set<BlockPos> crowned = new HashSet<>();
 
     /** A door (or flight) on a side of a unit. */
     public record Door(Unit u, Side side) {
@@ -529,6 +533,9 @@ public final class Building {
         }
         if (!t.str("lights", "wall").equals("none")) {
             roofLights();
+        }
+        if (piers.equals("thick")) {
+            softenColumns();
         }
         facadeVariety();
         return this;
@@ -1315,6 +1322,8 @@ public final class Building {
     private void thickPiers() {
         int top = top();
         String quoin = BlockStr.oriented(m.get("quoin"), "y");
+        Map<Long, TreeSet<Integer>> ys = new HashMap<>();
+        Map<Long, int[]> info = new HashMap<>();
         Map<Integer, Map<Long, int[]>> arms = new HashMap<>();
         for (int s = groundLayer; s <= top + 1; s++) {
             arms.put(s, thickArms(s));
@@ -1348,8 +1357,86 @@ public final class Building {
                 if (s == groundLayer) {
                     groundThick.add(c);
                 }
+                ys.computeIfAbsent(c, z -> new TreeSet<>()).addAll(range(y0, y1));
+                info.putIfAbsent(c, entry.getValue());
             }
         }
+        Map<Long, TreeSet<Integer>> sortedYs = new TreeMap<>(Comparator.comparingInt(Building::kx).thenComparingInt(Building::kz));
+        sortedYs.putAll(ys);
+        for (Map.Entry<Long, TreeSet<Integer>> entry : sortedYs.entrySet()) {
+            Integer start = null;
+            Integer prev = null;
+            for (int y : entry.getValue()) {
+                if (start == null) {
+                    start = y;
+                } else if (y != prev + 1) {
+                    thickRuns.add(new Object[]{kx(entry.getKey()), kz(entry.getKey()), start, prev, info.get(entry.getKey())});
+                    start = y;
+                }
+                prev = y;
+            }
+            if (start != null) {
+                thickRuns.add(new Object[]{kx(entry.getKey()), kz(entry.getKey()), start, prev, info.get(entry.getKey())});
+            }
+        }
+    }
+
+    private static List<Integer> range(int lo, int hi) {
+        List<Integer> out = new ArrayList<>();
+        for (int y = lo; y <= hi; y++) {
+            out.add(y);
+        }
+        return out;
+    }
+
+    /**
+     * The ends of the thick columns (qckit {@code soften_columns}, worldedit #161; was a {@code soften()} hook copied
+     * into each build file): {@code column_base} lays a plinth course where a run starts, two blocks at street level
+     * (floor + walk), one on a terrace or a lower roof; {@code column_cap} steps a run's outer layer (2 out, and the
+     * corner diagonal) back where it ends under no crown: its top block goes (or gives back what the pier overwrote)
+     * and the one under it becomes a stair sloping outward. Runs shorter than 4 keep a square top. Both optional.
+     */
+    private void softenColumns() {
+        String cap = m.peek("column_cap");
+        String foot = m.peek("column_base");
+        if (cap == null && foot == null) {
+            return;
+        }
+        String footId = foot == null ? null : BlockStr.oriented(foot, "y");
+        for (Object[] run : thickRuns) {
+            int x = (int) run[0];
+            int z = (int) run[1];
+            int y0 = (int) run[2];
+            int y1 = (int) run[3];
+            int[] k = (int[]) run[4];
+            boolean diag = k[0] == 1;
+            if (footId != null) {
+                for (int y = y0; y < y0 + (y0 == groundLayer * 8 ? 2 : 1); y++) {
+                    put(new BlockPos(x, y, z), footId);
+                }
+            }
+            if (cap != null && (diag || k[3] == 2) && y1 - y0 >= 4 && !crowned.contains(new BlockPos(x, y1, z))) {
+                BlockPos top = new BlockPos(x, y1, z);
+                String was = pier.get(top);
+                if (was == null) {
+                    blocks.remove(top);
+                } else {
+                    blocks.put(top, was);
+                }
+                put(new BlockPos(x, y1 - 1, z), capStair(cap, diag, k[1], k[2]));
+            }
+        }
+    }
+
+    /** The stair that ends a thick column's outer layer, sloping outward (qckit {@code _cap_stair}). */
+    static String capStair(String id, boolean diag, int ox, int oz) {
+        if (!diag) {
+            return BlockStr.stair(id, Side.of(ox, oz).opp());
+        }
+        Side sx = Side.of(ox, 0);
+        Side sz = Side.of(0, oz);
+        Side fac = sx.opp();
+        return BlockStr.stair(id, fac, "bottom", sz.opp() == fac.ccw() ? "outer_left" : "outer_right");
     }
 
     private void plinth() {
@@ -1871,6 +1958,7 @@ public final class Building {
             for (int yy = y; yy <= topY; yy++) {
                 put(new BlockPos(px, yy, pz), crownId);
             }
+            crowned.add(new BlockPos(px, y - 1, pz));
             if (diag) {
                 BlockPos notch = new BlockPos(px, topY + 1, pz);
                 blocks.remove(notch);
