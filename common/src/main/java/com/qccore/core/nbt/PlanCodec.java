@@ -19,7 +19,8 @@ import net.minecraft.nbt.Tag;
  *  "buildings":{key: {"template","style","options":{k: v}}}, "styles":{name: {"kind","blocks":{role: id}}},
  *  "masks":[{"x","y","z","m"}], "doors":[{"x","y","z","d": here bits 0-3 | never bits 4-7}] (optional),
  *  "rooms":[{"x","y","z","r": floorless | hollow | hollow_roof}] (optional), "clears":[{"x","y","z"}], "clearMargin":int, "ground":String,
- *  "roads":[{"x","y","z","s":style}], "roadStairs":[{"x","y","z","v": RoadStair bits}] (optional), "decorStyle":String, "decorDensity":0..100, "decorSeed":int}
+ *  "roads":[{"x","y","z","s":style}], "roadStairs":[{"x","y","z","v": RoadStair bits}] (optional), "decorStyle":String, "decorDensity":0..100, "decorSeed":int,
+ *  "tintRegions":true (optional, written only when on)}
  * </pre>
  * {@code y} is the editor layer. Masks (legacy units only) equal to all nine components are not
  * written.
@@ -52,6 +53,9 @@ public final class PlanCodec {
         tag.putString("decorStyle", plan.decorStyle == null ? "" : plan.decorStyle);
         tag.putInt("decorDensity", plan.decorDensity);
         tag.putInt("decorSeed", plan.decorSeed);
+        if (plan.tintRegions) {
+            tag.putBoolean("tintRegions", true);
+        }
         ListTag masks = new ListTag();
         for (Map.Entry<Cell, Integer> entry : plan.masks().entrySet()) {
             CompoundTag mask = cell(entry.getKey());
@@ -136,6 +140,7 @@ public final class PlanCodec {
         plan.decorStyle = tag.getString("decorStyle");
         plan.decorDensity = tag.contains("decorDensity") ? Math.max(0, Math.min(100, tag.getInt("decorDensity"))) : 60;
         plan.decorSeed = tag.getInt("decorSeed");
+        plan.tintRegions = tag.getBoolean("tintRegions");
         ListTag masks = tag.getList("masks", Tag.TAG_COMPOUND);
         for (int i = 0; i < masks.size(); i++) {
             CompoundTag mask = masks.getCompound(i);

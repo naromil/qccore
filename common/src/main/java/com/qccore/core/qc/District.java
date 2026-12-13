@@ -354,6 +354,12 @@ public final class District {
             by.put(p, "road");
         }
 
+        // 4b. colour by region (T71, worldedit qctint): about a third of the buildings in a near colour of
+        // their main fill; frameworks, trim, roads and decor keep their blocks
+        if (plan.tintRegions) {
+            Tint.apply(out, by, made.keySet(), plan.decorSeed);
+        }
+
         // 5. street decor round the buildings (decor.py), before the connection pass
         BlockChoice decor = plan.decorStyle == null || plan.decorStyle.isBlank() ? null : plan.styles().get(plan.decorStyle);
         if (plan.decorStyle != null && !plan.decorStyle.isBlank()) {

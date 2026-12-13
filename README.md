@@ -145,6 +145,13 @@ grass yards, a fountain or tree at some crossings, never in a doorway, and never
 along a street side. A prop whose roles are not all chosen is
 left out. **decor on/off**, **density** and **seed** sit under the decor style's roles.
 
+**Colour by region** (off by default; **tint on/off** under a building style's roles, for the whole plan): about a
+third of the plan's buildings are built in a near colour of their main blocks, as in the tinted QC Shorts: stone
+bricks to polished andesite, tuff or mossy bricks, oak planks to spruce or birch, a terracotta or concrete to the
+next shade, copper to the next weathering. Frameworks, glass, trim, roads and decor keep their blocks, stairs and
+slabs keep their shape, and your styles keep the blocks you chose; the decor seed picks which buildings turn. In
+survival the apply takes the tinted blocks.
+
 **Templates** (tools screen → Templates; double-click a template to use it) save the plan's geometry —
 buildings with their designs and style names, partitions, roads, cleared cells — to
 `<gameDir>/qccore/templates/<name>.qct.nbt`, **with every block choice stripped**. Stamping a template makes

@@ -271,6 +271,22 @@ public class QcBlockChooserScreen extends Screen {
 						rebuild();
 					}).selected(() -> this.show3d).tip("Show how the chosen blocks sit together (drag to turn)"));
 				}
+				int tintX = this.right + (this.side ? 80 : 110);
+				if (this.work.kind().equals(Roles.BUILDING) && tintX + 48 <= this.right + this.rightW - 70) {
+					this.addRenderableWidget(new Chip(tintX, navY, 48, CHIP_H, "", () -> {
+						storeFields();
+						commit();
+						QcInteraction.editFromScreen(() -> {
+							QcClientState.plan.tintRegions = !QcClientState.plan.tintRegions;
+							return true;
+						});
+					}).label(() -> QcClientState.plan.tintRegions ? "tint on" : "tint off")
+							.selected(() -> QcClientState.plan.tintRegions).accent(QcUi.WARN)
+							.tip("Colour by region, for the whole plan: about a third of the buildings are built in a near colour of"
+									+ " their main blocks (stone bricks to andesite or tuff, oak to spruce or birch, the next shade of"
+									+ " terracotta or concrete). Frameworks, glass and trim stay; your chosen blocks are not changed."
+									+ " The decor seed picks which buildings turn."));
+				}
 			}
 			if (pages > 1) {
 				this.addRenderableWidget(new Chip(this.right + this.rightW - 66, navY, 30, CHIP_H, "‹", () -> {

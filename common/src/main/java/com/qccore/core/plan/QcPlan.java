@@ -67,8 +67,13 @@ public final class QcPlan {
     public String decorStyle = "";
     /** How much decor, 0..100 (qckit's density 0..1). */
     public int decorDensity = 60;
-    /** The decor seed: the same plan and seed dress the same streets. */
+    /** The decor seed: the same plan and seed dress the same streets (and, with {@link #tintRegions}, tint the same buildings). */
     public int decorSeed;
+    /**
+     * Colour by region (T71): about a third of the buildings are built in a near colour of their main
+     * fill ({@link com.qccore.core.qc.Tint}); the styles keep the player's blocks. Off by default.
+     */
+    public boolean tintRegions;
     /** Block id filled into the air of a cleared cell's floor plane; blank = no levelling. */
     public String ground = "";
 
@@ -370,6 +375,7 @@ public final class QcPlan {
         copy.decorStyle = decorStyle;
         copy.decorDensity = decorDensity;
         copy.decorSeed = decorSeed;
+        copy.tintRegions = tintRegions;
         copy.clearMargin = clearMargin;
         copy.ground = ground;
         return copy;
@@ -385,6 +391,7 @@ public final class QcPlan {
         out.decorStyle = decorStyle;
         out.decorDensity = decorDensity;
         out.decorSeed = decorSeed;
+        out.tintRegions = tintRegions;
         out.clearMargin = clearMargin;
         out.ground = ground;
         return out;
@@ -489,6 +496,7 @@ public final class QcPlan {
         out.decorStyle = decorStyle;
         out.decorDensity = decorDensity;
         out.decorSeed = decorSeed;
+        out.tintRegions = tintRegions;
         out.clearMargin = clearMargin;
         out.ground = ground;
         return out;
