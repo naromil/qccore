@@ -420,7 +420,7 @@ it only behind `FMLEnvironment.dist == Dist.CLIENT` / `DistExecutor`, the Fabric
 
 ```bash
 ./gradlew build                 # all projects: :common:test, :fabric:runGameTest (through check), both remapJars
-./gradlew :common:test          # the JUnit tests (183 in 33 classes, v1.3.2, 2026-12-07): no game, no block registry
+./gradlew :common:test          # the JUnit tests (213 in 37 classes, v1.3.2, 2026-12-23): no game, no block registry
 ./gradlew :fabric:runGameTest   # the gametests in a real dev server world, ending "All 16 required tests passed :)" (`next`, 2026-12-03)
 ./gradlew :fabric:runClient     # dev Fabric client (needs a display); :forge:runClient for Forge
 ./gradlew :fabric:runServer     # dev dedicated server; /qc works from its console; :forge:runServer for Forge
