@@ -420,7 +420,7 @@ it only behind `FMLEnvironment.dist == Dist.CLIENT` / `DistExecutor`, the Fabric
 
 ```bash
 ./gradlew build                 # all projects: :common:test, :fabric:runGameTest (through check), both remapJars
-./gradlew :common:test          # the JUnit tests (183 in 33 classes, v1.3.1, 2026-12-07): no game, no block registry
+./gradlew :common:test          # the JUnit tests (183 in 33 classes, v1.3.2, 2026-12-07): no game, no block registry
 ./gradlew :fabric:runGameTest   # the gametests in a real dev server world, ending "All 16 required tests passed :)" (`next`, 2026-12-03)
 ./gradlew :fabric:runClient     # dev Fabric client (needs a display); :forge:runClient for Forge
 ./gradlew :fabric:runServer     # dev dedicated server; /qc works from its console; :forge:runServer for Forge
@@ -649,7 +649,7 @@ creative superflat one can be made by running the dedicated server with `gamemod
 
 - **JDK 21 is the build machine, Java 17 is the target bytecode.** `gradle.properties` holds every version
   (`minecraft_version=1.20.1`, `loom_version=1.17.487` (Architectury Loom), `loader_version=0.19.5`,
-  `fabric_api_version=0.92.12+1.20.1`, `forge_version=47.4.29`, `version=1.3.1` (the jar version; keep it equal to the newest `v*` tag when tagging), `group=com.qccore`,
+  `fabric_api_version=0.92.12+1.20.1`, `forge_version=47.4.29`, `version=1.3.2` (the jar version; keep it equal to the newest `v*` tag when tagging), `group=com.qccore`,
   `archives_base_name=qccore`) and is the single source of truth; the build files only read `rootProject.*`.
   `forge/gradle.properties` holds only `loom.platform=forge`. There is **no `toolchain` block** - the bytecode
   level comes from `tasks.withType(JavaCompile) { it.options.release = 17 }`.
